@@ -2,7 +2,12 @@
 
 Minecraft: Java Edition launcher for Android.
 
-**Alpha:** expect bugs and missing features.
+**Early alpha.** Many things are unfinished, some features may do nothing or be removed later, and there are bugs we do not know about yet. Back up your worlds.
+
+- Tested only on Mali GPUs. Adreno (including Turnip) is untested.
+- arm64 only.
+
+Bug reports are welcome in Issues: include your device model, Minecraft version, renderer and the log.
 
 Includes code from ZalithLauncher 2. Voxelith is not affiliated with its authors, Mojang or Microsoft.
 
