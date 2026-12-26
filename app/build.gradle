@@ -25,10 +25,10 @@ android {
 
     signingConfigs {
         release {
-            storeFile file(System.getProperty('user.home') + '/.android/debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
+            storeFile file(System.getProperty('user.home') + '/voxelith-release.jks')
+            storePassword findProperty('VX_STORE_PASSWORD')
+            keyAlias 'voxelith'
+            keyPassword findProperty('VX_STORE_PASSWORD')
         }
     }
     buildTypes {
