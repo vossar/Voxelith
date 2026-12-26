@@ -78,6 +78,7 @@ private fun AboutBody(full: Boolean, onToggle: () -> Unit) {
     val ctx = LocalContext.current
     val ver = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "?"
     var sel by remember { mutableStateOf<AboutLib?>(null) }
+    var lic by remember { mutableStateOf<AboutLib?>(null) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -96,7 +97,7 @@ private fun AboutBody(full: Boolean, onToggle: () -> Unit) {
             }
         }
         Text("Minecraft: Java Edition launcher for Android", color = VxText, fontSize = 12.sp)
-        Text("Licensed under GPL-3.0. Tap a line for its license and link.", color = VxTextMuted, fontSize = 11.sp)
+        Text("Licensed under GPL-3.0. Tap a line for its link, [license] for the text.", color = VxTextMuted, fontSize = 11.sp)
         ABOUT_LIBS.groupBy { it.group }.forEach { (g, items) ->
             Spacer(Modifier.height(8.dp))
             Box(Modifier.fillMaxWidth().height(1.dp).background(VxSurface3))
@@ -118,6 +119,12 @@ private fun AboutBody(full: Boolean, onToggle: () -> Unit) {
                         lib.license, color = VxTextSecondary, fontSize = 11.sp,
                         modifier = Modifier.padding(start = 8.dp).widthIn(max = 130.dp)
                     )
+                    if (lib.name.startsWith("MCIM")) {
+                        TileAct("[sponsor]", false) { sel = lib.copy(url = "https://www.mcimirror.top/sponsor") }
+                    }
+                    if (licenseKey(lib.license) != null) {
+                        TileAct("[license]", false) { lic = lib }
+                    }
                 }
             }
         }
@@ -130,6 +137,7 @@ private fun AboutBody(full: Boolean, onToggle: () -> Unit) {
         )
     }
     sel?.let { AboutLinkDialog(it) { sel = null } }
+    lic?.let { TileLicense(it) { lic = null } }
 }
 
 @Composable

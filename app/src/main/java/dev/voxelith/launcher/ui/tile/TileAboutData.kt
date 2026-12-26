@@ -3,10 +3,10 @@ package dev.voxelith.launcher.ui.tile
 internal data class AboutLib(val group: String, val name: String, val license: String, val copyright: String, val url: String)
 
 internal val ABOUT_LIBS = listOf(
-    AboutLib("BASE", "ZalithLauncher 2", "GPL-3.0", "Copyright © MovTery and ZalithLauncher 2 contributors", "https://github.com/ZalithLauncher/ZalithLauncher2"),
-    AboutLib("BASE", "PojavLauncher", "LGPL-3.0", "Copyright © PojavLauncher Team and contributors", "https://github.com/PojavLauncherTeam/PojavLauncher"),
-    AboutLib("BASE", "FCL (Fold Craft Launcher)", "GPL-3.0", "Copyright © Fold Craft Launcher contributors", "https://github.com/FCL-Team/FoldCraftLauncher"),
-    AboutLib("BASE", "HMCL (Hello Minecraft! Launcher)", "GPL-3.0", "Copyright © huangyuhui and HMCL contributors", "https://github.com/HMCL-dev/HMCL"),
+    AboutLib("CODE FROM", "ZalithLauncher 2", "GPL-3.0", "Copyright © MovTery and ZalithLauncher 2 contributors", "https://github.com/ZalithLauncher/ZalithLauncher2"),
+    AboutLib("CODE FROM", "PojavLauncher", "LGPL-3.0", "Copyright © PojavLauncher Team and contributors", "https://github.com/PojavLauncherTeam/PojavLauncher"),
+    AboutLib("CODE FROM", "FCL (Fold Craft Launcher)", "GPL-3.0", "Copyright © Fold Craft Launcher contributors", "https://github.com/FCL-Team/FoldCraftLauncher"),
+    AboutLib("CODE FROM", "HMCL (Hello Minecraft! Launcher)", "GPL-3.0", "Copyright © huangyuhui and HMCL contributors", "https://github.com/HMCL-dev/HMCL"),
     AboutLib("GRAPHICS", "Mesa (Zink, Kopper, Turnip, Panfrost, virgl, OSMesa)", "MIT", "Copyright © The Mesa Authors", "https://mesa3d.org/"),
     AboutLib("GRAPHICS", "virglrenderer", "MIT", "Copyright © Red Hat Inc. and virglrenderer contributors", "https://gitlab.freedesktop.org/virgl/virglrenderer"),
     AboutLib("GRAPHICS", "gl4es (gl4es_extra_extra)", "MIT", "Copyright © 2016-2018 Sebastien Chevalier; Copyright © 2013-2016 Ryan Hileman", "https://github.com/PojavLauncherTeam/gl4es_extra_extra"),
@@ -34,7 +34,7 @@ internal val ABOUT_LIBS = listOf(
     AboutLib("LIBRARIES", "XZ for Java", "0BSD", "Copyright © The XZ for Java authors and contributors", "https://tukaani.org/xz/java.html"),
     AboutLib("LIBRARIES", "Kotlin", "Apache-2.0", "Copyright © JetBrains s.r.o. and Kotlin contributors", "https://kotlinlang.org/"),
     AboutLib("GRAPHICS", "iTerm2-Color-Schemes (theme store)", "MIT (catalog); each theme has its own license", "Copyright © 2011 to Present Mark Badolato. Each theme belongs to its author (see licenses.yml)", "https://github.com/mbadolato/iTerm2-Color-Schemes"),
-    AboutLib("SERVICES", "Modrinth", "service", "API and content belong to their authors", "https://modrinth.com/"),
+    AboutLib("SERVICES", "Modrinth App", "GPL-3.0", "API and content belong to their authors", "https://github.com/modrinth/code"),
     AboutLib("SERVICES", "MCIM (CurseForge mirror)", "service", "Content belongs to its authors", "https://mod.mcimirror.top"),
     AboutLib("SERVICES", "Minecraft / Mojang services", "Minecraft EULA", "Minecraft is a trademark of Mojang Studios", "https://www.minecraft.net/")
 )
