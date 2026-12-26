@@ -19,6 +19,7 @@ internal val ABOUT_LIBS = listOf(
     AboutLib("GRAPHICS", "tinyfiledialogs (in LWJGL natives)", "zlib", "Copyright © Guillaume Vareille", "https://sourceforge.net/projects/tinyfiledialogs/"),
     AboutLib("GRAPHICS", "Vulkan Memory Allocator (in LWJGL natives)", "MIT", "Copyright © Advanced Micro Devices, Inc.", "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator"),
     AboutLib("NATIVE", "Terracotta (multiplayer)", "AGPL-3.0", "Copyright © 2025 Burning_TNT", "https://github.com/burningtnt/Terracotta"),
+    AboutLib("NATIVE", "SimpleFPEWrapper", "LGPL-3.0", "Copyright © 2026 MobileGL-Dev", "https://github.com/MobileGL-Dev/SimpleFPEWrapper"),
     AboutLib("NATIVE", "ByteHook", "MIT", "Copyright © 2020-2024 ByteDance, Inc.", "https://github.com/bytedance/bhook"),
     AboutLib("NATIVE", "OpenAL Soft", "LGPL-2.0-or-later (HRTF data: Apache-2.0)", "Copyright © Chris Robinson and the OpenAL team", "https://github.com/kcat/openal-soft"),
     AboutLib("NATIVE", "LLVM libc++", "Apache-2.0 with LLVM exception", "Copyright © LLVM Project contributors", "https://libcxx.llvm.org/"),
