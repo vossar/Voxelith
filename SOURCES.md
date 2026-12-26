@@ -42,7 +42,7 @@ Needs NDK 25.2.9519653 sysroot, Termux clang and ByteHook unpacked in ~/vxbh.
 ## Open items
 - OpenJDK build repository URL
 - Terracotta exact version
-- MioLibPatcher.jar source and license
+- MioLibPatcher.jar license: asked in https://github.com/ShirosakiMio/MioLibPatcher/issues/13
 - caciocavallo source and license
 - every UNCONFIRMED row below
 
