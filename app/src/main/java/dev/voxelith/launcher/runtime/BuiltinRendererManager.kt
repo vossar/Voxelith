@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.runtime
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.core.Prefs
 import android.content.Context
 import java.io.File
@@ -147,7 +148,7 @@ object BuiltinRendererManager {
             val filename = File(assetPath).name
             val output = File(destination, filename)
 
-            status?.invoke("Распаковка ${renderer.name}: $filename")
+            status?.invoke(tr("Unpacking {0}: {1}", renderer.name, filename))
 
             c.assets.open("renderers/$assetPath").use { input ->
                 output.outputStream().use { out ->

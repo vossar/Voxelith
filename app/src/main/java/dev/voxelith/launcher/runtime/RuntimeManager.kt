@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.runtime
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.core.Net
 import android.content.Context
 import java.io.File
@@ -67,14 +68,14 @@ object RuntimeManager {
         status: (String) -> Unit
     ) {
         val assetPath = ASSETS[name]
-            ?: throw IOException("$name: встроенный JRE не найден")
+            ?: throw IOException(tr("{0}: built-in JRE not found", name))
 
         val archive = File(
             c.cacheDir,
             "runtime-${name.replace(" ", "-")}.tar.xz"
         )
 
-        status("Подготовка $name...")
+        status(tr("Preparing {0}...", name))
 
         c.assets.open(assetPath).use { input ->
             archive.outputStream().use { output ->
@@ -95,7 +96,7 @@ object RuntimeManager {
                         else "?"
 
                     status(
-                        "Подготовка $name: " +
+                        tr("Preparing {0}: ", name) +
                         "$currentMb MB / $totalMb"
                     )
                 }
@@ -123,7 +124,7 @@ object RuntimeManager {
     ) {
         val d = dir(c, name)
 
-        status("Распаковка $name...")
+        status(tr("Unpacking {0}...", name))
 
         d.deleteRecursively()
         d.mkdirs()
@@ -139,7 +140,7 @@ object RuntimeManager {
         if (java == null) {
             d.deleteRecursively()
             throw IOException(
-                "$name: Android JRE не найден в архиве"
+                tr("{0}: no Android JRE in the archive", name)
             )
         }
 
@@ -147,6 +148,6 @@ object RuntimeManager {
             it.setExecutable(true, false)
         }
 
-        status("$name установлен")
+        status(tr("{0} installed", name))
     }
 }

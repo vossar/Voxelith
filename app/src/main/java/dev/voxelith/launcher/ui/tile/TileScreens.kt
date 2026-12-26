@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.tile
 
+import dev.voxelith.launcher.core.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -228,7 +229,7 @@ private fun TileLinkDialog(tab: String, text: String, onNote: (String) -> Unit, 
         ) {
             Text("upload $tab", color = VxGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
             Text(
-                if (busy) "uploading to mclo.gs..." else "Лог будет загружен на открытый сайт mclo.gs. Его увидит любой, у кого есть ссылка.",
+                if (busy) "uploading to mclo.gs..." else tr("The log will be uploaded to the public site mclo.gs. Anyone with the link can see it."),
                 color = VxText, fontSize = 12.sp, fontFamily = FontFamily.Monospace
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.engine
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.screens.TextButton
 import dev.voxelith.launcher.ui.screens.Slider
 import dev.voxelith.launcher.ui.screens.Switch
@@ -80,36 +81,36 @@ fun VxInspectorHost() {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(VxEditor.selectedTitle, color = VxText, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                TextButton(onClick = { VxOverrides.reset(id) }) { Text("Сбросить") }
+                TextButton(onClick = { VxOverrides.reset(id) }) { Text(tr("Reset")) }
                 if (id.startsWith("custom.")) TextButton(onClick = {
                     VxCustom.remove(id.removePrefix("custom.")); VxOverrides.reset(id); VxEditor.selectedId = null
-                }) { Text("Удалить") }
-                TextButton(onClick = { VxEditor.selectedId = null }) { Text("Готово") }
+                }) { Text(tr("Delete")) }
+                TextButton(onClick = { VxEditor.selectedId = null }) { Text(tr("Done")) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.weight(1f)) {
-                    InspRow("Масштаб", "${(o.scale * 100).toInt()}%", o.scale, 0.3f..2f) { VxOverrides.set(id, o.copy(scale = it)) }
-                    InspRow("Прозрачность", "${(o.alpha * 100).toInt()}%", o.alpha, 0f..1f) { VxOverrides.set(id, o.copy(alpha = it)) }
+                    InspRow(tr("Scale"), "${(o.scale * 100).toInt()}%", o.scale, 0.3f..2f) { VxOverrides.set(id, o.copy(scale = it)) }
+                    InspRow(tr("Opacity"), "${(o.alpha * 100).toInt()}%", o.alpha, 0f..1f) { VxOverrides.set(id, o.copy(alpha = it)) }
                 }
                 Column(Modifier.weight(1f)) {
-                    InspRow("Сдвиг по X", "${o.dx.toInt()}", o.dx, -300f..300f) { VxOverrides.set(id, o.copy(dx = it)) }
-                    InspRow("Сдвиг по Y", "${o.dy.toInt()}", o.dy, -300f..300f) { VxOverrides.set(id, o.copy(dy = it)) }
+                    InspRow(tr("X offset"), "${o.dx.toInt()}", o.dx, -300f..300f) { VxOverrides.set(id, o.copy(dx = it)) }
+                    InspRow(tr("Y offset"), "${o.dy.toInt()}", o.dy, -300f..300f) { VxOverrides.set(id, o.copy(dy = it)) }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.weight(1f)) {
-                    InspRow("Размытие", "${o.blur.toInt()}", o.blur, 0f..40f) { VxOverrides.set(id, o.copy(blur = it)) }
+                    InspRow(tr("Blur"), "${o.blur.toInt()}", o.blur, 0f..40f) { VxOverrides.set(id, o.copy(blur = it)) }
                 }
                 Column(Modifier.weight(1f)) {
-                    InspRow("Скругление", "${o.radius.toInt()}", o.radius, 0f..48f) { VxOverrides.set(id, o.copy(radius = it)) }
+                    InspRow(tr("Rounding"), "${o.radius.toInt()}", o.radius, 0f..48f) { VxOverrides.set(id, o.copy(radius = it)) }
                 }
                 Column(Modifier.weight(1f)) {
-                    InspRow("Подложка", "${(o.backdrop * 100).toInt()}%", o.backdrop, 0f..1f) { VxOverrides.set(id, o.copy(backdrop = it)) }
+                    InspRow(tr("Backdrop"), "${(o.backdrop * 100).toInt()}%", o.backdrop, 0f..1f) { VxOverrides.set(id, o.copy(backdrop = it)) }
                 }
             }
-            Text("Размытие работает на Android 12 и новее", color = VxTextMuted, fontSize = 11.sp)
+            Text(tr("Blur works on Android 12 and newer"), color = VxTextMuted, fontSize = 11.sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Скрыть элемент", color = VxText, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Text(tr("Hide element"), color = VxText, fontSize = 14.sp, modifier = Modifier.weight(1f))
                 Switch(thumbContent = vxThumb(o.hidden), checked = o.hidden, onCheckedChange = { VxOverrides.set(id, o.copy(hidden = it)) })
             }
         }

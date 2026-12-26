@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.engine.LocalTile
 import dev.voxelith.launcher.ui.tile.TileLogs
 
@@ -27,15 +28,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal val HINTS = listOf(
-    "UnsatisfiedLinkError" to "Не найдена нативная библиотека: проверьте java.library.path и jniLibs.",
-    "Bad native window" to "Окно рендера потеряно: перезапустите игру.",
-    "OutOfMemoryError" to "Не хватает памяти: увеличьте ОЗУ в настройках.",
-    "UnsupportedClassVersionError" to "Версия Java слишком старая для этой версии игры.",
-    "SIGSEGV" to "Краш JVM: см. раздел hs_err ниже.",
-    "Could not find or load main class" to "Не найден главный класс: проверьте версию и classpath.",
-    "Unrecognized VM option" to "JVM не принимает один из аргументов: уберите его из настроек.",
-    "NoClassDefFoundError" to "Не хватает класса: неверный набор LWJGL или библиотек.",
-    "LOW_MEMORY" to "Android убил процесс игры из-за нехватки памяти: уменьшите RAM."
+    "UnsatisfiedLinkError" to tr("Native library not found: check java.library.path and jniLibs."),
+    "Bad native window" to tr("The render window was lost: restart the game."),
+    "OutOfMemoryError" to tr("Out of memory: increase RAM in settings."),
+    "UnsupportedClassVersionError" to tr("The Java version is too old for this game version."),
+    "SIGSEGV" to tr("JVM crash: see the hs_err section below."),
+    "Could not find or load main class" to tr("Main class not found: check the version and classpath."),
+    "Unrecognized VM option" to tr("The JVM rejects one of the arguments: remove it from settings."),
+    "NoClassDefFoundError" to tr("A class is missing: wrong set of LWJGL or libraries."),
+    "LOW_MEMORY" to tr("Android killed the game process for lack of memory: reduce RAM.")
 )
 
 internal fun isErr(s: String) =
@@ -54,7 +55,7 @@ fun LogsScreen() {
     LaunchedEffect(tick) {
         text = withContext(Dispatchers.IO) {
             runCatching { Diagnostics.build(ctx, true) }
-                .getOrElse { "Ошибка сборки отчёта: ${it.message}" }
+                .getOrElse { tr("Report build error: {0}", it.message) }
         }
     }
 
@@ -66,18 +67,18 @@ fun LogsScreen() {
         Modifier.fillMaxSize().padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text("Отчёт", color = VxText, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text(tr("Report"), color = VxText, fontSize = 26.sp, fontWeight = FontWeight.Bold)
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { tick++; note = "" }) { Text("Обновить") }
+            OutlinedButton(onClick = { tick++; note = "" }) { Text(tr("Refresh")) }
             OutlinedButton(onClick = {
-                Diagnostics.copy(ctx, text); note = "Скопировано"
-            }) { Text("Копировать") }
+                Diagnostics.copy(ctx, text); note = tr("Copied")
+            }) { Text(tr("Copy")) }
             OutlinedButton(onClick = {
-                note = runCatching { "Сохранено: " + Diagnostics.save(ctx, text) }
-                    .getOrElse { "Ошибка: ${it.message}" }
-            }) { Text("Сохранить") }
-            FilterChip(selected = onlyErr, onClick = { onlyErr = !onlyErr }, label = { Text("Ошибки") })
+                note = runCatching { tr("Saved: ") + Diagnostics.save(ctx, text) }
+                    .getOrElse { tr("Error: {0}", it.message) }
+            }) { Text(tr("Save")) }
+            FilterChip(selected = onlyErr, onClick = { onlyErr = !onlyErr }, label = { Text(tr("Errors")) })
         }
 
         if (note.isNotEmpty()) Text(note, color = VxTextSecondary, fontSize = 13.sp)
@@ -88,7 +89,7 @@ fun LogsScreen() {
                 Modifier.fillMaxWidth().background(VxGreenDark, shape).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text("Возможные причины", color = VxGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(tr("Possible causes"), color = VxGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 hints.forEach { Text("• $it", color = VxText, fontSize = 13.sp) }
             }
         }

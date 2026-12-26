@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.engine.LocalTile
 import dev.voxelith.launcher.ui.tile.TileAbout
 
@@ -36,21 +37,21 @@ fun AboutScreen() {
     ) {
         VoxelCube(120.dp)
         Text("Voxelith", color = VxText, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        Text("Версия $ver", color = VxTextSecondary)
+        Text(tr("Version {0}", ver), color = VxTextSecondary)
         Text(
-            "Лаунчер Minecraft: Java Edition для Android",
+            tr("Minecraft: Java Edition launcher for Android"),
             color = VxTextSecondary, textAlign = TextAlign.Center
         )
 
         VxCard {
-            Text("ИСПОЛЬЗУЕТСЯ", color = VxGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(tr("IN USE"), color = VxGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             listOf(
                 "PojavLauncher" to "LGPL-3.0",
                 "ZalithLauncher 2" to "GPL-3.0",
                 "LWJGL 3" to "BSD-3-Clause",
                 "gl4es" to "MIT",
                 "OpenAL Soft" to "LGPL",
-                "MCIM (зеркало CurseForge)" to "mod.mcimirror.top"
+                tr("MCIM (CurseForge mirror)") to "mod.mcimirror.top"
             ).forEach { (n, l) ->
                 Row {
                     Text(n, color = VxText, modifier = Modifier.weight(1f))
@@ -60,7 +61,7 @@ fun AboutScreen() {
         }
 
         Text(
-            "Minecraft является торговой маркой Mojang Studios. Voxelith не связан с Mojang и Microsoft.",
+            tr("Minecraft is a trademark of Mojang Studios. Voxelith is not affiliated with Mojang or Microsoft."),
             color = VxTextMuted, fontSize = 12.sp, textAlign = TextAlign.Center
         )
     }

@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.controls
 
+import androidx.compose.runtime.mutableFloatStateOf
 import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
@@ -34,21 +35,23 @@ class BridgeSink : InputSink {
     }
 
     override fun key(code: Int, down: Boolean) {
-        runCatching { CallbackBridge.nativeSendKey(code, 0, if (down) 1 else 0, 0) }
+        if (BridgeReady.check()) runCatching { CallbackBridge.nativeSendKey(code, 0, if (down) 1 else 0, 0) }
     }
 
     override fun mouse(button: Int, down: Boolean) {
-        runCatching { CallbackBridge.nativeSendMouseButton(button, if (down) 1 else 0, 0) }
+        if (BridgeReady.check()) runCatching { CallbackBridge.nativeSendMouseButton(button, if (down) 1 else 0, 0) }
     }
 
     override fun cursor(x: Float, y: Float) {
-        runCatching { CallbackBridge.nativeSendCursorPos(gameX(x), gameY(y)) }
+        if (BridgeReady.check()) runCatching { CallbackBridge.nativeSendCursorPos(gameX(x), gameY(y)) }
     }
 
     override fun scroll(dy: Double) {
-        runCatching { CallbackBridge.nativeSendScroll(0.0, dy) }
+        if (BridgeReady.check()) runCatching { CallbackBridge.nativeSendScroll(0.0, dy) }
     }
 }
+
+object BridgeReady { var check: () -> Boolean = { false } }
 
 class ControlEngine(
     private val sink: InputSink,
@@ -58,7 +61,16 @@ class ControlEngine(
 ) {
     // настройки (подключаются из Prefs позже)
     var sens = 1f
-    var ptrSpeed = 1.5f
+    var ptrSpeed = 1f
+    var mouseSize by mutableStateOf(24)
+    var hideMouse by mutableStateOf(false)
+    var clickOn = true
+    var mouseHoldMs = 300
+    var blockHalf = 0
+    var gestures = true
+    var gestureHoldMs = 300
+    var tapButton = 1
+    var holdButton = 0
     var gestureScroll = true
     var haptics = true
     var slideButtons = true
@@ -70,8 +82,7 @@ class ControlEngine(
     // состояние для рисования
     var hidden by mutableStateOf(false)
         private set
-    var mouseMode by mutableStateOf(false)
-        private set
+    var mouseMode by mutableStateOf(true)
     var holdLmb by mutableStateOf(false)
         private set
     val pressed = mutableStateMapOf<Int, Boolean>()
@@ -89,6 +100,7 @@ class ControlEngine(
         var moved = false
         var holding = false
         var slot = -1
+        var btn = 0
         var longPress: Runnable? = null
         var pen: Item? = null
     }
@@ -116,8 +128,12 @@ class ControlEngine(
     private var d = 1f
     private var sw = 1f
     private var sh = 1f
-    private var mx = 0f
-    private var my = 0f
+    var mx by mutableFloatStateOf(0f)
+        private set
+    var my by mutableFloatStateOf(0f)
+        private set
+
+    fun centerCursor() = setPos(sw / 2f, sh / 2f)
     private var scrollAcc = 0f
     private var sized = false
 
@@ -152,8 +168,7 @@ class ControlEngine(
 
     private fun layerOk(l: Layer): Boolean {
         if (!(layerVis[l.id] ?: l.visible)) return false
-        if (l.hideMouse && mouseMode) return false
-        return when (l.show) { Show.ALWAYS -> true; Show.GAME -> grabbed(); Show.MENU -> !grabbed() }
+                return when (l.show) { Show.ALWAYS -> true; Show.GAME -> grabbed(); Show.MENU -> !grabbed() }
     }
 
     private fun hit(i: Item, x: Float, y: Float): Boolean =
@@ -318,8 +333,9 @@ class ControlEngine(
         return r
     }
 
-    private fun startHold(r: Role, delay: Long) {
-        val lp = Runnable { if (!r.moved) { r.holding = true; mouseDown(0) } }
+    private fun startHold(r: Role, delay: Long, button: Int) {
+        r.btn = button
+        val lp = Runnable { if (!r.moved) { r.holding = true; mouseDown(button) } }
         r.longPress = lp
         handler.postDelayed(lp, delay)
     }
@@ -400,10 +416,11 @@ class ControlEngine(
             }
         }
         if (!grabbed()) {
+            if ((blockHalf == 1 && x < sw / 2f) || (blockHalf == 2 && x > sw / 2f)) return
             if (mouseMode) {
                 if (roles.values.any { it.kind == R_PAD }) return
                 val r = newRole(R_PAD, x, y)
-                startHold(r, 450)
+                startHold(r, mouseHoldMs.toLong(), 0)
                 roles[id] = r
             } else {
                 if (roles.values.any { it.kind == R_CURSOR }) return
@@ -419,7 +436,7 @@ class ControlEngine(
                 val lr = look.value
                 val lookId = look.key
                 stopHold(lr)
-                if (lr.holding) mouseUp(0)
+                if (lr.holding) mouseUp(lr.btn)
                 roles[lookId] = newRole(R_SCROLL, lr.lastX, lr.lastY).also { it.pen = lr.pen }
                 roles[id] = newRole(R_SCROLL, x, y)
                 scrollAcc = 0f
@@ -427,7 +444,7 @@ class ControlEngine(
             return
         }
         val r = newRole(R_LOOK, x, y)
-        startHold(r, 380)
+        if (gestures) startHold(r, gestureHoldMs.toLong(), holdButton)
         roles[id] = r
     }
 
@@ -491,11 +508,16 @@ class ControlEngine(
             R_CURSOR -> { setPos(x, y); mouseUp(0) }
             R_PAD -> {
                 stopHold(r)
-                if (r.holding) mouseUp(0) else if (quick) clickLmb()
+                if (r.holding) mouseUp(r.btn) else if (quick && clickOn) clickLmb()
             }
             R_LOOK -> {
                 stopHold(r)
-                if (r.holding) mouseUp(0) else if (quick) clickLmb()
+                if (r.holding) mouseUp(r.btn)
+                else if (quick && gestures) {
+                    val b = tapButton
+                    mouseDown(b)
+                    handler.postDelayed({ mouseUp(b) }, 50)
+                }
             }
         }
     }

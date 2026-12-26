@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -99,7 +100,7 @@ object ThemeStore {
     /** Только https и два известных хоста, ограничение размера ответа. */
     private fun http(url: String, maxBytes: Int): String {
         val u = java.net.URL(url)
-        require(u.protocol == "https" && (u.host == "api.github.com" || u.host == "raw.githubusercontent.com")) { "хост не разрешён" }
+        require(u.protocol == "https" && (u.host == "api.github.com" || u.host == "raw.githubusercontent.com")) { tr("host not allowed") }
         val c = u.openConnection() as java.net.HttpURLConnection
         c.connectTimeout = 10000
         c.readTimeout = 15000
@@ -115,7 +116,7 @@ object ThemeStore {
                     val n = ins.read(buf)
                     if (n < 0) break
                     total += n
-                    if (total > maxBytes) error("слишком большой ответ")
+                    if (total > maxBytes) error(tr("response too large"))
                     out.write(buf, 0, n)
                 }
             }
@@ -127,7 +128,7 @@ object ThemeStore {
 
     /** Список имён файлов. Хранится сутки; при сбое сети берётся прошлая копия. */
     suspend fun list(): List<String> = withContext(Dispatchers.IO) {
-        val d = dir ?: error("магазин не инициализирован")
+        val d = dir ?: error(tr("the store is not initialized"))
         val f = File(d, "_list.json")
         val fresh = f.isFile && System.currentTimeMillis() - f.lastModified() < DAY
         val text = if (fresh) f.readText()

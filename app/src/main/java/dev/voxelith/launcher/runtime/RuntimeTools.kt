@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.runtime
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -73,7 +74,7 @@ object RuntimeTools {
     /** Распаковывает архив JRE (tar.xz или zip), проверяет и ставит как импортированную. Возвращает имя. */
     fun importArchive(c: Context, src: File, displayName: String, status: (String) -> Unit): String {
         val lower = displayName.lowercase()
-        require(lower.endsWith(".tar.xz") || lower.endsWith(".zip")) { "Поддерживаются архивы .tar.xz и .zip" }
+        require(lower.endsWith(".tar.xz") || lower.endsWith(".zip")) { tr("Only .tar.xz and .zip archives are supported") }
         val base = if (lower.endsWith(".zip")) displayName.dropLast(4) else displayName.dropLast(7)
         val clean = base.replace(Regex("[^A-Za-z0-9._-]"), "-").trim('-', '.').ifEmpty { "java" }.take(40)
         var name = clean
@@ -83,14 +84,14 @@ object RuntimeTools {
         val tmp = File(root(c), ".import-tmp")
         tmp.deleteRecursively(); tmp.mkdirs()
         try {
-            status("Распаковка…")
+            status(tr("Unpacking…"))
             if (lower.endsWith(".zip")) Net.unzip(src, tmp) else Net.untarXz(src, tmp)
-            val java = RuntimeManager.findJava(tmp) ?: error("В архиве нет bin/java")
+            val java = RuntimeManager.findJava(tmp) ?: error(tr("No bin/java in the archive"))
             val home = java.parentFile.parentFile
-            val jvm = findLibJvm(home) ?: error("В архиве нет libjvm.so: это не JRE для Android")
+            val jvm = findLibJvm(home) ?: error(tr("No libjvm.so in the archive: this is not an Android JRE"))
             val arch = archOf(jvm)
-            if (arch != "aarch64") error("Неподходящая архитектура: ${arch ?: "неизвестна"} (нужна aarch64)")
-            status("Установка…")
+            if (arch != "aarch64") error(tr("Wrong architecture: {0} (aarch64 is needed)", arch ?: tr("unknown")))
+            status(tr("Installing…"))
             val dest = RuntimeManager.dir(c, name)
             dest.deleteRecursively()
             if (!home.renameTo(dest)) { home.copyRecursively(dest, true) }

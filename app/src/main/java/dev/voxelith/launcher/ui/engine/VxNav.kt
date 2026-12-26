@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.engine
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.screens.TextButton
 import dev.voxelith.launcher.ui.screens.Switch
 import dev.voxelith.launcher.ui.components.VxField
@@ -85,10 +86,10 @@ fun VxNavEditDialog(onClose: () -> Unit) {
             Modifier.fillMaxWidth(0.8f).fillMaxHeight(0.92f).clip(shape).background(VxSurface2).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text("Верхняя панель", color = VxText, fontSize = 19.sp)
+            Text(tr("Top bar"), color = VxText, fontSize = 19.sp)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Заголовок главной: " + VxNav.title("home", "Voxelith"), color = VxText, fontSize = 15.sp,
+                    Text(tr("Home title: ") + VxNav.title("home", "Voxelith"), color = VxText, fontSize = 15.sp,
                         modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     TextButton(onClick = { renaming = "home"; text = VxNav.title("home", "Voxelith") }, contentPadding = tight) { VxMiniIcon(VxMini.PENCIL) }
                 }
@@ -108,15 +109,15 @@ fun VxNavEditDialog(onClose: () -> Unit) {
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { VxNav.resetAll() }) { Text("Сбросить панель") }
-                TextButton(onClick = onClose) { Text("Готово") }
+                TextButton(onClick = { VxNav.resetAll() }) { Text(tr("Reset bar")) }
+                TextButton(onClick = onClose) { Text(tr("Done")) }
             }
         }
     }
     renaming?.let { id ->
         dev.voxelith.launcher.ui.tile.TileAlertDialog(
             onDismissRequest = { renaming = null },
-            title = { Text("Название") },
+            title = { Text(tr("Name")) },
             text = { VxField(value = text, onValueChange = { text = it }, singleLine = true) },
             confirmButton = { dev.voxelith.launcher.ui.tile.DlgBtn("done", onClick = { VxNav.setTitle(id, text); renaming = null }) },
             dismissButton = { dev.voxelith.launcher.ui.tile.DlgBtn("default", onClick = { VxNav.setTitle(id, ""); renaming = null }, muted = true) }

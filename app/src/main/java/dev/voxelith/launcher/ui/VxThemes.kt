@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui
 
+import dev.voxelith.launcher.core.tr
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,15 +18,15 @@ class VxThemeDef(val id: String, val name: String, val hue: Float, val sat: Floa
 object VxThemes {
     val list = listOf(
         VxThemeDef("default", "Default", 0f, 0f),
-        VxThemeDef("dynamic", "Динамическая (Android 12+)", 0f, 0f),
-        VxThemeDef("ember", "Эмбермайр", 14f, 0.45f),
-        VxThemeDef("rose", "Бархатная роза", 335f, 0.40f),
-        VxThemeDef("mist", "Туманная волна", 225f, 0.30f),
-        VxThemeDef("glacier", "Ледник", 200f, 0.50f),
-        VxThemeDef("dusk", "Зелёные сумерки", 140f, 0.35f),
-        VxThemeDef("city", "Городской серый", 215f, 0.08f),
-        VxThemeDef("dawn", "Безмолвный рассвет", 275f, 0.30f),
-        VxThemeDef("custom", "Пользовательский", 0f, 0f)
+        VxThemeDef("dynamic", tr("Dynamic (Android 12+)"), 0f, 0f),
+        VxThemeDef("ember", tr("Embermire"), 14f, 0.45f),
+        VxThemeDef("rose", tr("Velvet Rose"), 335f, 0.40f),
+        VxThemeDef("mist", tr("Misty Wave"), 225f, 0.30f),
+        VxThemeDef("glacier", tr("Glacier"), 200f, 0.50f),
+        VxThemeDef("dusk", tr("Green Dusk"), 140f, 0.35f),
+        VxThemeDef("city", tr("Urban Gray"), 215f, 0.08f),
+        VxThemeDef("dawn", tr("Silent Dawn"), 275f, 0.30f),
+        VxThemeDef("custom", tr("Custom"), 0f, 0f)
     )
 
     var id by mutableStateOf(runCatching { Prefs.themeId }.getOrDefault("default"))

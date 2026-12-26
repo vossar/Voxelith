@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.engine.VxCustomRow
 
 import dev.voxelith.launcher.ui.engine.vxEdit
@@ -106,7 +107,7 @@ fun HomeScreen(
             Modifier.align(Alignment.CenterStart).padding(start = 24.dp, end = 334.dp).widthIn(max = 460.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            VxCard(modifier = Modifier.vxEdit("home.version", "Карточка версии"), onClick = { pickOpen = true }, tint = VxGreenDark) {
+            VxCard(modifier = Modifier.vxEdit("home.version", tr("Version card")), onClick = { pickOpen = true }, tint = VxGreenDark) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     VersionIcon(version, 52.dp) {
                         if (detectLoaderId(version) != null) LoaderBadge(version, size = 52.dp)
@@ -115,7 +116,7 @@ fun HomeScreen(
                     Spacer(Modifier.width(6.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            if (version.isEmpty()) "Версия не выбрана" else mcPart,
+                            if (version.isEmpty()) tr("No version selected") else mcPart,
                             color = VxText, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold,
                             maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
@@ -128,15 +129,15 @@ fun HomeScreen(
             if (UiCfg.bool("home.stats") && Prefs.launches > 0) {
                 val last = Prefs.lastLaunch
                 val lastText = if (last > 0)
-                    java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale("ru")).format(java.util.Date(last))
+                    java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.forLanguageTag(dev.voxelith.launcher.core.I18n.code)).format(java.util.Date(last))
                 else "—"
-                Row(Modifier.vxEdit("home.stats", "Статистика запусков"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.vxEdit("home.stats", tr("Launch statistics")), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     VxCard(Modifier.weight(1f)) {
-                        Text("Запусков", color = VxTextMuted, fontSize = 11.sp)
+                        Text(tr("Launches"), color = VxTextMuted, fontSize = 11.sp)
                         Text("${Prefs.launches}", color = VxText, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                     }
                     VxCard(Modifier.weight(1.4f)) {
-                        Text("Последний запуск", color = VxTextMuted, fontSize = 11.sp)
+                        Text(tr("Last launch"), color = VxTextMuted, fontSize = 11.sp)
                         Text(lastText, color = VxText, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -144,8 +145,8 @@ fun HomeScreen(
             VxCustomRow()
             val quick = remember(tick, VersionsRepo.revState.intValue) { installedBuilds(ctx).take(12) }
             if (quick.size > 1) {
-                Text("Быстрый выбор", color = VxTextMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp, start = 4.dp))
-                LazyRow(modifier = androidx.compose.ui.Modifier.vxEdit("home.quick", "Быстрый выбор").fadingEdgesH(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(tr("Quick pick"), color = VxTextMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp, start = 4.dp))
+                LazyRow(modifier = androidx.compose.ui.Modifier.vxEdit("home.quick", tr("Quick pick")).fadingEdgesH(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(quick, key = { it }) { id ->
                         VxCard(Modifier.width(112.dp), onClick = { onSelectVersion(id) }, accent = id == version) {
                             Column(
@@ -165,7 +166,7 @@ fun HomeScreen(
             }
         }
         Column(
-            Modifier.align(Alignment.CenterEnd).padding(16.dp).width(290.dp).vxEdit("home.account", "Панель аккаунта и запуска")
+            Modifier.align(Alignment.CenterEnd).padding(16.dp).width(290.dp).vxEdit("home.account", tr("Account and launch bar"))
                 .glass(28.dp).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -181,13 +182,13 @@ fun HomeScreen(
                     Text(accName.take(1).uppercase().ifEmpty { "?" }, color = VxGreen, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(accName.ifEmpty { "Аккаунт" }, color = VxText, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("Оффлайн", color = VxGreen, fontSize = 11.sp, modifier = Modifier.background(VxGreenDark, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp))
+                Text(accName.ifEmpty { tr("Account") }, color = VxText, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(tr("Offline"), color = VxGreen, fontSize = 11.sp, modifier = Modifier.background(VxGreenDark, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp))
                 DropdownMenu(expanded = accOpen, onDismissRequest = { accOpen = false }) {
                     Accounts.list(ctx).forEach { a ->
                         DropdownMenuItem(text = { Text(a.name) }, onClick = { accOpen = false; onPickAccount(a.key) })
                     }
-                    DropdownMenuItem(text = { Text("Управление аккаунтами") }, onClick = { accOpen = false; onAccounts() })
+                    DropdownMenuItem(text = { Text(tr("Manage accounts")) }, onClick = { accOpen = false; onAccounts() })
                 }
             }
 
@@ -198,7 +199,7 @@ fun HomeScreen(
                 VersionIcon(version, 30.dp) { LoaderBadge(version, size = 30.dp) }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(if (version.isEmpty()) "Версия не выбрана" else mcPart, color = VxText, fontSize = 14.sp,
+                    Text(if (version.isEmpty()) tr("No version selected") else mcPart, color = VxText, fontSize = 14.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (extra.isNotEmpty()) Text(extra, color = VxTextSecondary, fontSize = 11.sp, maxLines = 1,
                         overflow = TextOverflow.Ellipsis)
@@ -222,7 +223,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth().height(56.dp).graphicsLayer { scaleX = playScale; scaleY = playScale },
                 colors = ButtonDefaults.buttonColors(containerColor = VxGreen, contentColor = Color.Black)
             ) {
-                Text(if (version.isEmpty()) "Выбрать версию" else "Запустить", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (version.isEmpty()) tr("Choose version") else tr("Launch"), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -243,7 +244,7 @@ fun HomeScreen(
     toDelete?.let { id ->
         dev.voxelith.launcher.ui.tile.TileAlertDialog(
             onDismissRequest = { toDelete = null },
-            title = { Text("Удалить сборку?") },
+            title = { Text(tr("Delete build?")) },
             text = { Text(id) },
             confirmButton = {
                 dev.voxelith.launcher.ui.tile.DlgBtn("delete", onClick = {
@@ -273,7 +274,7 @@ private fun JavaHint(version: String) {
             Text("Java: $rec", color = VxTextMuted, style = MaterialTheme.typography.bodySmall)
         } else {
             Text(
-                "Рекомендуется $rec (сейчас $current). Нажмите, чтобы применить",
+                tr("Recommended: {0} (now {1}). Tap to apply", rec, current),
                 color = VxGreen, style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.clickable { Prefs.javaVer = rec; current = rec }
             )
@@ -296,7 +297,7 @@ private fun bLoader(id: String): String = when {
 private fun bLoaderName(k: String) = when (k) {
     "legacy-fabric" -> "Legacy Fabric"; "neoforge" -> "NeoForge"; "quilt" -> "Quilt"
     "fabric" -> "Fabric"; "forge" -> "Forge"; "optifine" -> "OptiFine"; "cleanroom" -> "Cleanroom"
-    else -> "Ванилла"
+    else -> tr("Vanilla")
 }
 
 private fun bType(id: String): String = when {
@@ -334,14 +335,14 @@ private fun BuildsDialog(
     val root = remember { VersionsRepo.gameRoot(ctx).absolutePath }
     fun copy(t: String) {
         clip.setText(androidx.compose.ui.text.AnnotatedString(t))
-        android.widget.Toast.makeText(ctx, "Путь скопирован", android.widget.Toast.LENGTH_SHORT).show()
+        android.widget.Toast.makeText(ctx, tr("Path copied"), android.widget.Toast.LENGTH_SHORT).show()
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), shape = androidx.compose.ui.graphics.RectangleShape, color = VxBackground) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
                     VxCloseButton(onDismiss)
-                    Text("Список сборок", color = VxText, fontSize = 20.sp, fontWeight = FontWeight.Medium,
+                    Text(tr("Build list"), color = VxText, fontSize = 20.sp, fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(start = 12.dp))
                 }
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -350,12 +351,12 @@ private fun BuildsDialog(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(VxSurface2).padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text("Папка игры", color = VxText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(tr("Game folder"), color = VxText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Text(root, color = VxTextSecondary, fontSize = 11.sp, maxLines = 5, overflow = TextOverflow.Ellipsis)
                         }
                         Spacer(Modifier.weight(1f))
                         dev.voxelith.launcher.ui.tile.TTonal(onClick = { copy(root) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Скопировать путь", maxLines = 1)
+                            Text(tr("Copy path"), maxLines = 1)
                         }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -364,15 +365,15 @@ private fun BuildsDialog(
                                 Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).background(VxSurface2).padding(horizontal = 8.dp, vertical = 4.dp),
                                 horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically
                             ) {
-                                TextButton(onClick = onRefresh) { Text("Обновить") }
-                                TextButton(onClick = onInstall) { Text("Установить новую") }
+                                TextButton(onClick = onRefresh) { Text(tr("Refresh")) }
+                                TextButton(onClick = onInstall) { Text(tr("Install new")) }
                             }
                             Row(
                                 Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).background(VxSurface2)
                                     .horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 6.dp),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically
                             ) {
-                                FilterChip(selected = filter == "all", onClick = { filter = "all" }, label = { Text("Все (${builds.size})") })
+                                FilterChip(selected = filter == "all", onClick = { filter = "all" }, label = { Text(tr("All ({0})", builds.size)) })
                                 kinds.forEach { k ->
                                     FilterChip(selected = filter == k && filter != "all", onClick = { filter = k },
                                         label = { Text("${bLoaderName(k)} (${builds.count { bLoader(it) == k }})") })
@@ -381,7 +382,7 @@ private fun BuildsDialog(
                         }
                         if (shown.isEmpty()) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text("Нет установленных версий", color = VxTextSecondary, fontSize = 15.sp)
+                                Text(tr("No installed versions"), color = VxTextSecondary, fontSize = 15.sp)
                             }
                         } else androidx.compose.foundation.lazy.LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(shown.size, key = { shown[it] }) { n ->
@@ -416,8 +417,8 @@ private fun BuildsDialog(
                                             contentAlignment = Alignment.Center
                                         ) { Text("\u22EF", color = VxTextSecondary, fontSize = 22.sp) }
                                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                                            DropdownMenuItem(text = { Text("Скопировать путь") }, onClick = { menu = false; copy(VersionsRepo.gameDir(ctx, id).absolutePath) })
-                                            DropdownMenuItem(text = { Text("Удалить") }, onClick = { menu = false; onDelete(id) })
+                                            DropdownMenuItem(text = { Text(tr("Copy path")) }, onClick = { menu = false; copy(VersionsRepo.gameDir(ctx, id).absolutePath) })
+                                            DropdownMenuItem(text = { Text(tr("Delete")) }, onClick = { menu = false; onDelete(id) })
                                         }
                                     }
                                 }

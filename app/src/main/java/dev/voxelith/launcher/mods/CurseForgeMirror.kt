@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.mods
 
+import dev.voxelith.launcher.core.tr
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
@@ -116,7 +117,7 @@ object CurseForgeMirror {
 
     fun project(id: String): ProjectInfo {
         val o = JsonParser.parseString(get("$BASE/mods/${enc(id)}")).asJsonObject.getAsJsonObject("data")
-            ?: error("CurseForge (MCIM): пустой ответ")
+            ?: error(tr("CurseForge (MCIM): empty response"))
         val links = o.getAsJsonObject("links")
         fun l(k: String): String? = links?.str(k)?.ifEmpty { null }
         return ProjectInfo(

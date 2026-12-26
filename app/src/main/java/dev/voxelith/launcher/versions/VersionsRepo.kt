@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.versions
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.core.Net
 import android.content.Context
 import com.google.gson.JsonArray
@@ -127,6 +128,17 @@ object VersionsRepo {
 
         val vjson = JsonParser.parseString(Net.getString(v.url)).asJsonObject
         vjson.addProperty("id", name)
+        // как у ZL2: без assetIndex берётся индекс по полю assets, по умолчанию legacy
+        if (!vjson.has("assetIndex")) {
+            val fallbackAssets = mapOf("1.7.10" to "1863782e33ce7b584fc45b037325a1964e095d3e", "1.7.3" to "f6cf726f4747128d13887010c2cbc44ba83504d9", "1.7.4" to "545510a60f526b9aa8a38f9c0bc7a74235d21675", "1.8" to "f6ad102bcaa53b1a58358f16e376d548d44933ec", "14w25a" to "32ff354a3be1c4dd83027111e6d79ee4d701d2c0", "14w31a" to "10a2a0e75b03cfb5a7196abbdf43b54f7fa61deb", "legacy" to "770572e819335b6c0a053f8378ad88eda189fc14", "pre-1.6" to "3d8e55480977e32acd9844e545177e69a52f594b")
+            val wanted = vjson.get("assets")?.asString ?: "legacy"
+            val aid = if (wanted in fallbackAssets) wanted else "legacy"
+            vjson.add("assetIndex", JsonObject().apply {
+                addProperty("id", aid)
+                addProperty("url", "https://launchermeta.mojang.com/v1/packages/" + fallbackAssets.getValue(aid) + "/" + aid + ".json")
+            })
+            vjson.addProperty("assets", aid)
+        }
         File(vdir, "$name.json").writeText(vjson.toString())
 
         val nativesDir = File(vdir, "natives")
@@ -135,14 +147,25 @@ object VersionsRepo {
         val jobs = ArrayList<DlJob>()
 
         val client = vjson.getAsJsonObject("downloads").getAsJsonObject("client")
-        jobs.add(DlJob("Клиент", client.get("url").asString, File(vdir, "$name.jar"), client.get("sha1")?.asString, sz(client)))
+        jobs.add(DlJob(tr("Client"), client.get("url").asString, File(vdir, "$name.jar"), client.get("sha1")?.asString, sz(client)))
 
         for (el in vjson.getAsJsonArray("libraries")) {
             val lib = el.asJsonObject
             if (!rulesAllow(lib.getAsJsonArray("rules"))) continue
             val name = lib.get("name")?.asString ?: ""
             if (name.startsWith("org.lwjgl")) continue // заменяется на android-порт
-            val downloads = lib.getAsJsonObject("downloads") ?: continue
+            val downloads = lib.getAsJsonObject("downloads")
+            if (downloads == null) {
+                // старый формат без downloads: путь строится из имени, как у ZL2
+                val parts = name.split(":")
+                if (parts.size >= 3 && !lib.has("natives")) {
+                    val path = parts[0].replace('.', '/') + "/" + parts[1] + "/" + parts[2] + "/" +
+                        parts[1] + "-" + parts[2] + (if (parts.size > 3) "-" + parts[3] else "") + ".jar"
+                    val base = lib.get("url")?.asString ?: "https://libraries.minecraft.net/"
+                    jobs.add(DlJob("Libraries", base.trimEnd('/') + "/" + path, File(librariesRoot(c), path), null, 0L))
+                }
+                continue
+            }
             downloads.getAsJsonObject("artifact")?.let { a ->
                 jobs.add(DlJob("Libraries", a.get("url").asString, File(librariesRoot(c), a.get("path").asString), a.get("sha1")?.asString, sz(a)))
             }
@@ -197,7 +220,7 @@ object VersionsRepo {
             if (p > pv && lastPct.compareAndSet(pv, p)) progress(stage, p, 100)
         }
         fun fetch(j: DlJob) {
-            if (DlCtl.cancel) throw java.util.concurrent.CancellationException("Отменено")
+            if (DlCtl.cancel) throw java.util.concurrent.CancellationException(tr("Cancelled"))
             if (j.size > 0 && j.file.exists() && j.file.length() == j.size) {
                 addBytes(j.stage, j.size)
             } else {
@@ -206,7 +229,7 @@ object VersionsRepo {
                 for (attempt in 1..2) {
                     try {
                         Net.download(j.url, j.file, j.sha1) { read, _ ->
-                            if (DlCtl.cancel) throw java.util.concurrent.CancellationException("Отменено")
+                            if (DlCtl.cancel) throw java.util.concurrent.CancellationException(tr("Cancelled"))
                             val d = read - counted.get()
                             if (d > 0 && (j.size <= 0 || read <= j.size + (1L shl 20))) { counted.set(read); addBytes(j.stage, d) }
                         }
@@ -222,7 +245,7 @@ object VersionsRepo {
             if (j.natives) synchronized(nativesDir) { Net.unzip(j.file, nativesDir) }
         }
 
-        progress("Клиент", 0, 100)
+        progress(tr("Client"), 0, 100)
         val pool = java.util.concurrent.Executors.newFixedThreadPool(Net.THREADS)
         // как BatchDownloader у ZL2: сбои копятся, остальные файлы докачиваются, в конце один отчёт;
         // если ни одного успеха и 5 сбоев подряд, партия прерывается сразу
@@ -265,7 +288,7 @@ object VersionsRepo {
             throw java.io.IOException(prefix + head + more, failures.values.first())
         }
         partial.delete()
-        progress("Готово", 100, 100)
+        progress(tr("Done"), 100, 100)
     }
 
     fun rulesAllow(rules: JsonArray?): Boolean {

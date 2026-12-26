@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.loaders
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
@@ -84,7 +85,7 @@ object LoaderExtras {
         val ofDates = ofDateMap()
         return items
             .sortedWith(compareBy<Pair<String, String>> { it.second.contains("pre", true) }.thenByDescending { key(it.second) })
-            .map { val pre = it.second.contains("pre", true); LV(it.first + " " + it.second, forgeOf[it.first + " " + it.second].let { f -> if (f == null) "" else if (f.contains("N/A", true)) "✕ несовместим с Forge" else "✓ совместим с " + f }, tag = if (pre) "preview" else "release", date = fileOf[it.first + " " + it.second]?.let { f -> ofDates[f] } ?: "", full = "OptiFine " + it.first + " " + it.second) }
+            .map { val pre = it.second.contains("pre", true); LV(it.first + " " + it.second, forgeOf[it.first + " " + it.second].let { f -> if (f == null) "" else if (f.contains("N/A", true)) tr("✕ not compatible with Forge") else tr("✓ compatible with ") + f }, tag = if (pre) "preview" else "release", date = fileOf[it.first + " " + it.second]?.let { f -> ofDates[f] } ?: "", full = "OptiFine " + it.first + " " + it.second) }
     }
 
     private const val FORGE_PROMOS = "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json"
@@ -229,27 +230,27 @@ object LoaderCompat {
     data class R(val rel: Rel, val why: String)
 
     private val M: Map<Set<String>, R> = mapOf(
-        setOf("forge", "optifine") to R(Rel.OK, "OptiFine ставится как мод Forge"),
-        setOf("forge", "cleanroom") to R(Rel.NO, "Cleanroom заменяет Forge, нужен один из двух"),
-        setOf("forge", "neoforge") to R(Rel.NO, "отдельные ветки, моды не взаимозаменяемы"),
-        setOf("forge", "fabric") to R(Rel.NO, "разные загрузчики"),
-        setOf("forge", "quilt") to R(Rel.NO, "разные загрузчики"),
-        setOf("forge", "legacy-fabric") to R(Rel.NO, "разные загрузчики"),
-        setOf("neoforge", "optifine") to R(Rel.PARTIAL, "официальной поддержки нет, зависит от версии"),
-        setOf("neoforge", "cleanroom") to R(Rel.NO, "разные загрузчики"),
-        setOf("neoforge", "fabric") to R(Rel.NO, "разные загрузчики"),
-        setOf("neoforge", "quilt") to R(Rel.NO, "разные загрузчики"),
-        setOf("neoforge", "legacy-fabric") to R(Rel.NO, "разные загрузчики"),
-        setOf("fabric", "quilt") to R(Rel.OK, "Quilt запускает большинство модов Fabric"),
-        setOf("fabric", "legacy-fabric") to R(Rel.NO, "Legacy Fabric для старых версий, моды другие"),
-        setOf("fabric", "optifine") to R(Rel.NO, "вместо него Sodium и Iris"),
-        setOf("fabric", "cleanroom") to R(Rel.NO, "разные загрузчики"),
-        setOf("quilt", "legacy-fabric") to R(Rel.NO, "разные загрузчики"),
-        setOf("quilt", "optifine") to R(Rel.NO, "вместо него Sodium и Iris"),
-        setOf("quilt", "cleanroom") to R(Rel.NO, "разные загрузчики"),
-        setOf("legacy-fabric", "optifine") to R(Rel.NO, "разные загрузчики"),
-        setOf("legacy-fabric", "cleanroom") to R(Rel.NO, "разные загрузчики"),
-        setOf("optifine", "cleanroom") to R(Rel.PARTIAL, "не проверено")
+        setOf("forge", "optifine") to R(Rel.OK, tr("OptiFine installs as a Forge mod")),
+        setOf("forge", "cleanroom") to R(Rel.NO, tr("Cleanroom replaces Forge, pick one")),
+        setOf("forge", "neoforge") to R(Rel.NO, tr("separate branches, mods are not interchangeable")),
+        setOf("forge", "fabric") to R(Rel.NO, tr("different loaders")),
+        setOf("forge", "quilt") to R(Rel.NO, tr("different loaders")),
+        setOf("forge", "legacy-fabric") to R(Rel.NO, tr("different loaders")),
+        setOf("neoforge", "optifine") to R(Rel.PARTIAL, tr("no official support, depends on the version")),
+        setOf("neoforge", "cleanroom") to R(Rel.NO, tr("different loaders")),
+        setOf("neoforge", "fabric") to R(Rel.NO, tr("different loaders")),
+        setOf("neoforge", "quilt") to R(Rel.NO, tr("different loaders")),
+        setOf("neoforge", "legacy-fabric") to R(Rel.NO, tr("different loaders")),
+        setOf("fabric", "quilt") to R(Rel.OK, tr("Quilt runs most Fabric mods")),
+        setOf("fabric", "legacy-fabric") to R(Rel.NO, tr("Legacy Fabric is for old versions, mods differ")),
+        setOf("fabric", "optifine") to R(Rel.NO, tr("use Sodium and Iris instead")),
+        setOf("fabric", "cleanroom") to R(Rel.NO, tr("different loaders")),
+        setOf("quilt", "legacy-fabric") to R(Rel.NO, tr("different loaders")),
+        setOf("quilt", "optifine") to R(Rel.NO, tr("use Sodium and Iris instead")),
+        setOf("quilt", "cleanroom") to R(Rel.NO, tr("different loaders")),
+        setOf("legacy-fabric", "optifine") to R(Rel.NO, tr("different loaders")),
+        setOf("legacy-fabric", "cleanroom") to R(Rel.NO, tr("different loaders")),
+        setOf("optifine", "cleanroom") to R(Rel.PARTIAL, tr("not tested"))
     )
 
     fun relation(a: String, b: String): R? = M[setOf(a, b)]
@@ -276,22 +277,22 @@ object LoaderInstaller {
     ): String {
         val mc = item.id
         require(LoaderExtras.isLegacyForgeMc(mc)) {
-            "Для этой версии Forge ставится установщиком с запуском Java (пока недоступно)"
+            tr("Forge for this version is installed by an installer that runs Java (not available yet)")
         }
         val root = VersionsRepo.gameRoot(ctx)
         val libRoot = VersionsRepo.librariesRoot(ctx)
 
         if (!VersionsRepo.isInstalled(ctx, mc)) {
-            onStatus("Скачивание Minecraft $mc…")
+            onStatus(tr("Downloading Minecraft {0}…", mc))
             VersionsRepo.download(ctx, item) { _, done, total ->
                 val p = if (total > 0) done * 100 / total else 0
-                onStatus("Скачивание Minecraft $mc… $p%")
+                onStatus(tr("Downloading Minecraft {0}… {1}%", mc, p))
             }
         }
 
         val full = "$mc-$verStr"
         val tmp = File(ctx.cacheDir, "forge-$full-installer.jar")
-        onStatus("Загрузка установщика Forge…")
+        onStatus(tr("Downloading the Forge installer…"))
         Net.download(
             "https://maven.minecraftforge.net/net/minecraftforge/forge/$full/forge-$full-installer.jar",
             tmp, null
@@ -299,14 +300,14 @@ object LoaderInstaller {
 
         val forgeJson: JsonObject = java.util.zip.ZipFile(tmp).use { zip ->
             fun text(name: String): String {
-                val e = zip.getEntry(name) ?: error("В установщике нет файла $name")
+                val e = zip.getEntry(name) ?: error(tr("The installer has no file {0}", name))
                 return zip.getInputStream(e).bufferedReader().use { it.readText() }
             }
             fun extract(e: java.util.zip.ZipEntry, target: File) {
                 target.parentFile?.mkdirs()
                 zip.getInputStream(e).use { i -> target.outputStream().use { o -> i.copyTo(o) } }
             }
-            onStatus("Чтение установщика…")
+            onStatus(tr("Reading the installer…"))
             val profile = JsonParser.parseString(text("install_profile.json")).asJsonObject
             if (!profile.has("install")) {
                 val json = JsonParser.parseString(text(profile.get("json").asString.trimStart('/'))).asJsonObject
@@ -321,7 +322,7 @@ object LoaderInstaller {
             } else {
                 val inst = profile.getAsJsonObject("install")
                 val fileName = inst.get("filePath").asString
-                val e = zip.getEntry(fileName) ?: error("В установщике нет файла $fileName")
+                val e = zip.getEntry(fileName) ?: error(tr("The installer has no file {0}", fileName))
                 extract(e, File(libRoot, mavenPath(inst.get("path").asString)))
                 profile.getAsJsonObject("versionInfo")
             }
@@ -364,7 +365,7 @@ object LoaderInstaller {
                 val url = artUrl ?: ((repo?.let { fixForgeHost(it) } ?: "https://libraries.minecraft.net/").let {
                     (if (it.endsWith("/")) it else "$it/") + path
                 })
-                onStatus("Библиотека $idx/${src.size()}: ${name.split(":")[1]}")
+                onStatus(tr("Library {0}/{1}: {2}", idx, src.size(), name.split(":")[1]))
                 target.parentFile?.mkdirs()
                 Net.download(url, target, dl?.get("sha1")?.asString)
             }
@@ -383,7 +384,7 @@ object LoaderInstaller {
         base.getAsJsonArray("libraries")?.forEach { libs.add(it) }
         base.add("libraries", libs)
 
-        onStatus("Сборка версии…")
+        onStatus(tr("Building the version…"))
         val vdir = File(root, "versions/$newId").apply { mkdirs() }
         File(root, "versions/$mc/$mc.jar").copyTo(File(vdir, "$newId.jar"), overwrite = true)
         File(vdir, "$newId.json").writeText(base.toString())
@@ -406,10 +407,10 @@ object LoaderInstaller {
         val libRoot = VersionsRepo.librariesRoot(ctx)
 
         if (!VersionsRepo.isInstalled(ctx, mc)) {
-            onStatus("Скачивание Minecraft $mc…")
+            onStatus(tr("Downloading Minecraft {0}…", mc))
             VersionsRepo.download(ctx, item) { _, done, total ->
                 val p = if (total > 0) done * 100 / total else 0
-                onStatus("Скачивание Minecraft $mc… $p%")
+                onStatus(tr("Downloading Minecraft {0}… {1}%", mc, p))
             }
         }
 
@@ -419,7 +420,7 @@ object LoaderInstaller {
         var lwOfVer = "2.3"
         if (oldOf) {
             if (!ofFile.isFile) {
-                onStatus("Загрузка OptiFine…")
+                onStatus(tr("Downloading OptiFine…"))
                 ofFile.parentFile?.mkdirs()
                 Net.download(LoaderExtras.optifineModUrl(mc, type, patch), ofFile, null)
             }
@@ -430,7 +431,7 @@ object LoaderInstaller {
         val lwName = if (oldOf) "net.minecraft:launchwrapper:1.12" else "optifine:launchwrapper-of:$lwOfVer"
         val lwFile = File(libRoot, lwPath)
         if (oldOf && !lwFile.isFile) {
-            onStatus("Загрузка launchwrapper…")
+            onStatus(tr("Downloading launchwrapper…"))
             lwFile.parentFile?.mkdirs()
             Net.download("https://libraries.minecraft.net/$lwPath", lwFile, null)
         }
@@ -468,7 +469,7 @@ object LoaderInstaller {
             }
         }
 
-        onStatus("Сборка версии…")
+        onStatus(tr("Building the version…"))
         val vdir = File(root, "versions/$newId").apply { mkdirs() }
         File(root, "versions/$mc/$mc.jar").copyTo(File(vdir, "$newId.jar"), overwrite = true)
         File(vdir, "$newId.json").writeText(base.toString())
@@ -488,13 +489,13 @@ object LoaderInstaller {
         }
         ofFile.parentFile?.mkdirs()
         val installer = File(ctx.cacheDir, "optifine-installer-$mc-$type-$patch.jar")
-        onStatus("Загрузка установщика OptiFine…")
+        onStatus(tr("Downloading the OptiFine installer…"))
         Net.download(LoaderExtras.optifineModUrl(mc, type, patch), installer, null)
         val vanilla = File(root, "versions/$mc/$mc.jar")
-        require(vanilla.isFile) { "Нет клиента Minecraft $mc" }
+        require(vanilla.isFile) { tr("No Minecraft {0} client", mc) }
         val out = File(ofFile.parentFile, ofFile.name + ".tmp")
         out.delete()
-        onStatus("Патч OptiFine (запуск Java)…")
+        onStatus(tr("Patching OptiFine (running Java)…"))
         val code = dev.voxelith.launcher.JvmRun.runRetry(
             ctx,
             listOf("-cp", installer.absolutePath, "optifine.Patcher", vanilla.absolutePath, installer.absolutePath, out.absolutePath),
@@ -503,8 +504,8 @@ object LoaderInstaller {
         ) { _ -> }
         if (code != 0 || !out.isFile || out.length() == 0L) {
             out.delete()
-            error("Патчер OptiFine завершился с кодом $code.\n" + dev.voxelith.launcher.JvmRun.tail(ctx, 10) +
-                "\nПолный лог: " + dev.voxelith.launcher.JvmRun.logFile.absolutePath)
+            error(tr("The OptiFine patcher exited with code {0}.\n", code) + dev.voxelith.launcher.JvmRun.tail(ctx, 10) +
+                tr("\nFull log: ") + dev.voxelith.launcher.JvmRun.logFile.absolutePath)
         }
         ofFile.delete()
         if (!out.renameTo(ofFile)) { out.copyTo(ofFile, overwrite = true); out.delete() }
@@ -512,7 +513,7 @@ object LoaderInstaller {
             val v = z.getEntry("launchwrapper-of.txt")
                 ?.let { z.getInputStream(it).bufferedReader().readText().trim() }
                 ?.takeIf { it.matches(Regex("[0-9.]+")) } ?: "2.3"
-            val e = z.getEntry("launchwrapper-of-$v.jar") ?: error("В установщике нет launchwrapper-of-$v.jar")
+            val e = z.getEntry("launchwrapper-of-$v.jar") ?: error(tr("The installer has no launchwrapper-of-{0}.jar", v))
             val tgt = File(libRoot, "optifine/launchwrapper-of/$v/launchwrapper-of-$v.jar")
             if (!tgt.isFile) {
                 tgt.parentFile?.mkdirs()
@@ -531,7 +532,7 @@ object LoaderInstaller {
         val patch = ver.substringAfter(' ')
         val dir = File(VersionsRepo.gameDir(ctx, versionId), "mods").apply { mkdirs() }
         val target = File(dir, "OptiFine_${mc}_${type}_${patch}.jar")
-        onStatus("Загрузка OptiFine…")
+        onStatus(tr("Downloading OptiFine…"))
         Net.download(LoaderExtras.optifineModUrl(mc, type, patch), target, null)
         return target
     }
@@ -542,7 +543,7 @@ object LoaderInstaller {
         "fabric" -> "https://meta.fabricmc.net/v2/versions/loader/${enc(mc)}/${enc(lv)}/profile/json"
         "quilt" -> "https://meta.quiltmc.org/v3/versions/loader/${enc(mc)}/${enc(lv)}/profile/json"
         "legacy-fabric" -> "https://meta.legacyfabric.net/v2/versions/loader/${enc(mc)}/${enc(lv)}/profile/json"
-        else -> error("Установка \"$type\" пока не поддерживается")
+        else -> error(tr("Installing \"{0}\" is not supported yet", type))
     }
 
     /** Собирает самостоятельную версию (без inheritsFrom) и возвращает её id. */
@@ -557,14 +558,14 @@ object LoaderInstaller {
         val root = VersionsRepo.gameRoot(ctx)
 
         if (!VersionsRepo.isInstalled(ctx, mc)) {
-            onStatus("Скачивание Minecraft $mc…")
+            onStatus(tr("Downloading Minecraft {0}…", mc))
             VersionsRepo.download(ctx, item) { _, done, total ->
                 val p = if (total > 0) done * 100 / total else 0
-                onStatus("Скачивание Minecraft $mc… $p%")
+                onStatus(tr("Downloading Minecraft {0}… {1}%", mc, p))
             }
         }
 
-        onStatus("Загрузка профиля загрузчика…")
+        onStatus(tr("Downloading the loader profile…"))
         val prof = JsonParser.parseString(Net.getString(profileUrl(type, mc, lv))).asJsonObject
         val base = JsonParser.parseString(File(root, "versions/$mc/$mc.json").readText()).asJsonObject
 
@@ -593,7 +594,7 @@ object LoaderInstaller {
             val sha1 = o.get("sha1")?.takeIf { it.isJsonPrimitive }?.asString
             val target = File(VersionsRepo.librariesRoot(ctx), path)
             if (!target.isFile) {
-                onStatus("Библиотека $i/${src.size()}: $a")
+                onStatus(tr("Library {0}/{1}: {2}", i, src.size(), a))
                 target.parentFile?.mkdirs()
                 Net.download(url, target, sha1)
             }
@@ -621,7 +622,7 @@ object LoaderInstaller {
             }
         }
 
-        onStatus("Сборка версии…")
+        onStatus(tr("Building the version…"))
         val vdir = File(root, "versions/$newId").apply { mkdirs() }
         File(root, "versions/$mc/$mc.jar").copyTo(File(vdir, "$newId.jar"), overwrite = true)
         File(vdir, "$newId.json").writeText(base.toString())

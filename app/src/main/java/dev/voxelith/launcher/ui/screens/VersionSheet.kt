@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.components.pingPong
 import dev.voxelith.launcher.ui.engine.LocalTile
 import dev.voxelith.launcher.ui.tile.TileLoaderRow
@@ -60,8 +61,8 @@ private fun fullCount(d: String): String =
 
 /** Превращает текстовые статусы установщика в этапы: смена этапа закрывает предыдущий. */
 private fun pushStage(list: MutableList<InstStage>, s: String) {
-    val failed = s.startsWith("Ошибка")
-    val ready = s.startsWith("Готово")
+    val failed = (s.startsWith(tr("Error")) || s.startsWith("\u041e\u0448\u0438\u0431\u043a\u0430"))
+    val ready = (s.startsWith(tr("Done")) || s.startsWith("\u0413\u043e\u0442\u043e\u0432\u043e"))
     var key = s
     var label = s
     var detail = ""
@@ -72,11 +73,11 @@ private fun pushStage(list: MutableList<InstStage>, s: String) {
         p = (pm.groupValues[1].toFloat() / 100f).coerceIn(0f, 1f)
         label = s.removeRange(pm.range).trimEnd(' ', '…', '.') + "…"
         key = label
-    } else if (fm != null && s.startsWith("Библиотека")) {
+    } else if (fm != null && (s.startsWith(tr("Library")) || s.startsWith("\u0411\u0438\u0431\u043b\u0438\u043e\u0442\u0435\u043a\u0430"))) {
         val a = fm.groupValues[1].toFloat()
         val b = fm.groupValues[2].toFloat()
         if (b > 0f) p = (a / b).coerceIn(0f, 1f)
-        key = "libs"; label = "Загрузка библиотек"; detail = fm.value
+        key = "libs"; label = tr("Downloading libraries"); detail = fm.value
     }
     val last = list.lastOrNull()
     if (last != null && !last.done && !last.failed && last.key == key && !failed && !ready) {
@@ -96,7 +97,7 @@ private fun finishStages(list: MutableList<InstStage>, id: String) {
     if (last != null && !last.done && !last.failed) {
         list[list.lastIndex] = InstStage(last.key, last.label, 1f, true, false, fullCount(last.detail))
     }
-    list.add(InstStage("done", "Готово: $id", 1f, true))
+    list.add(InstStage("done", tr("Done: {0}", id), 1f, true))
     VersionsRepo.bump()
     dev.voxelith.launcher.ui.tile.InstallNotice.done = id
 }
@@ -109,7 +110,7 @@ private fun dlLine(s: DlSnap): String {
     val sp = if (s.speed > 0) "  ·  " + String.format(java.util.Locale.US, "%.2f", s.speed / 1048576.0) + " MB/s" else ""
     val eta = if (s.speed > 0 && s.total > s.done) {
         val sec = (s.total - s.done) / s.speed
-        "  ·  ещё " + (if (sec >= 60) "${sec / 60} мин " else "") + "${sec % 60} с"
+        tr("  ·  left ") + (if (sec >= 60) tr("{0} min ", sec / 60) else "") + tr("{0} s", sec % 60)
     } else ""
     return fmtMb(s.done) + " / " + fmtMb(s.total) + sp + eta
 }
@@ -188,9 +189,9 @@ fun VersionSheet(
     var vname by InstallSession.vnameS
     val vtrim = vname.trim()
     val vnameErr: String? = when {
-        vtrim.isEmpty() -> "Введите название версии"
-        vtrim.startsWith(".") || vtrim.any { it in "/\\:*?\"<>|" } -> "Недопустимые символы в названии"
-        VersionsRepo.nameTaken(ctx, vtrim) -> "Версия с таким названием уже существует!"
+        vtrim.isEmpty() -> tr("Enter a version name")
+        vtrim.startsWith(".") || vtrim.any { it in "/\\:*?\"<>|" } -> tr("Invalid characters in the name")
+        VersionsRepo.nameTaken(ctx, vtrim) -> tr("A version with this name already exists!")
         else -> null
     }
     var sel by InstallSession.selS
@@ -232,10 +233,10 @@ fun VersionSheet(
 
     fun unavailable(id: String): String? = when (id) {
         "vanilla" -> null
-        "cleanroom" -> if (mc != "1.12.2") "только 1.12.2" else null
+        "cleanroom" -> if (mc != "1.12.2") tr("1.12.2 only") else null
         else -> when (avail[id]?.size) {
-            null -> "проверка…"
-            0 -> "недоступно"
+            null -> tr("checking…")
+            0 -> tr("unavailable")
             else -> null
         }
     }
@@ -244,19 +245,19 @@ fun VersionSheet(
 
     fun subtitle(id: String): Pair<String, Color> {
         unavailable(id)?.let { return it to VxTextMuted }
-        if (id == sel) return "выбрано" to VxGreen
+        if (id == sel) return tr("selected") to VxGreen
         if (sel == "vanilla" || id == "vanilla") {
             return when (id) {
-                "vanilla" -> (if (installed) "установлена" else "чистая игра") to VxTextSecondary
-                "cleanroom" -> "скоро" to VxTextMuted
-                else -> "${avail[id]?.size ?: 0} верс." to VxTextSecondary
+                "vanilla" -> (if (installed) tr("installed") else tr("vanilla game")) to VxTextSecondary
+                "cleanroom" -> tr("soon") to VxTextMuted
+                else -> tr("{0} ver.", avail[id]?.size ?: 0) to VxTextSecondary
             }
         }
         val r = LoaderCompat.relation(sel, id) ?: return "" to VxTextMuted
         return when (r.rel) {
-            LoaderCompat.Rel.OK -> "совместим" to VxGreen
-            LoaderCompat.Rel.PARTIAL -> "не проверено" to AMBER
-            LoaderCompat.Rel.NO -> "не совместим" to RED
+            LoaderCompat.Rel.OK -> tr("compatible") to VxGreen
+            LoaderCompat.Rel.PARTIAL -> tr("not tested") to AMBER
+            LoaderCompat.Rel.NO -> tr("incompatible") to RED
         }
     }
 
@@ -266,16 +267,16 @@ fun VersionSheet(
         val ok = pick(LoaderCompat.Rel.OK)
         val part = pick(LoaderCompat.Rel.PARTIAL)
         val no = pick(LoaderCompat.Rel.NO)
-        if (ok.isNotEmpty()) append("Совместим: ").append(ok.joinToString(", ") {
+        if (ok.isNotEmpty()) append(tr("Compatible: ")).append(ok.joinToString(", ") {
             it.name + (LoaderCompat.relation(sel, it.id)?.why?.let { w -> " ($w)" } ?: "")
         }).append(". ")
-        if (part.isNotEmpty()) append("Не проверено: ").append(part.joinToString(", ") { it.name }).append(". ")
-        if (no.isNotEmpty()) append("Не совместим: ").append(no.joinToString(", ") { it.name }).append(". ")
+        if (part.isNotEmpty()) append(tr("Not tested: ")).append(part.joinToString(", ") { it.name }).append(". ")
+        if (no.isNotEmpty()) append(tr("Incompatible: ")).append(no.joinToString(", ") { it.name }).append(". ")
         if ((sel == "forge" && !LoaderExtras.isLegacyForgeMc(mc)) || sel == "neoforge") {
-            append("Установка запускает Java-процессоры: нужна Java 8, держите лаунчер открытым, это несколько минут. ")
+            append(tr("Installation runs Java processors: Java 8 is needed, keep the launcher open, it takes a few minutes. "))
         }
         if (sel == "optifine") {
-            append("Модом: в папку mods, работает с Forge. Версией: отдельная сборка без Forge (1.13 и старше).")
+            append(tr("As a mod: goes into the mods folder, works with Forge. As a version: a separate build without Forge (1.13 and older)."))
         }
     }
 
@@ -289,7 +290,7 @@ fun VersionSheet(
     fun install(asVersion: Boolean) {
         val v = picked ?: return
         dev.voxelith.launcher.ui.tile.InstallNotice.launchInstall(ctx, "Minecraft $mc · $sel") {
-            InstallSession.title = "Установка · Minecraft $mc · ${nameOf(sel)} ${picked ?: ""}"; busy = true; stages.clear(); finished = false; cancelling = false; if (embedded) showInstall = true; status = "Подготовка…"
+            InstallSession.title = tr("Installing · Minecraft {0} · {1} {2}", mc, nameOf(sel), picked ?: ""); busy = true; stages.clear(); finished = false; cancelling = false; if (embedded) showInstall = true; status = tr("Preparing…")
             InstallSession.lock.lock()
             this.coroutineContext[kotlinx.coroutines.Job]?.invokeOnCompletion { InstallSession.lock.unlock() }
             if (!busy) return@launchInstall // отменили, пока ждали
@@ -313,7 +314,7 @@ fun VersionSheet(
                     }
                     dev.voxelith.launcher.versions.DlCtl.check()
                     if (sel == "forge" && withOf) {
-                        status = "Загрузка OptiFine…"
+                        status = tr("Downloading OptiFine…")
                         val ofv = ofPick ?: avail["optifine"]?.firstOrNull { !it.note.startsWith("✕") }?.version
                         if (ofv != null) {
                             vxWatch(vxId)
@@ -323,10 +324,10 @@ fun VersionSheet(
                     if ((sel == "fabric" || sel == "quilt") && withApi) {
                         val apiV = apiPick ?: apiAvail[sel]?.firstOrNull()?.version
                         if (apiV != null) {
-                            status = "Загрузка " + dev.voxelith.launcher.loaders.ApiAddons.title(sel) + "…"
+                            status = tr("Downloading ") + dev.voxelith.launcher.loaders.ApiAddons.title(sel) + "…"
                             vxWatch(vxId)
                             runCatching { dev.voxelith.launcher.loaders.ApiAddons.install(ctx, sel, mc, apiV, vxId) }
-                                .onFailure { status = "Ошибка API: ${it.message}" }
+                                .onFailure { status = tr("API error: {0}", it.message) }
                         }
                     }
                     dev.voxelith.launcher.versions.DlCtl.check()
@@ -350,19 +351,19 @@ fun VersionSheet(
             vxRes?.onSuccess { id ->
                 dev.voxelith.launcher.ui.tile.InstallNotice.ok = id
                 if (sel == "optifine" && !asVersion) {
-                    status = "Готово: $id добавлен в моды"; if (embedded) finished = true
+                    status = tr("Done: {0} added to mods", id); if (embedded) finished = true
                 } else {
                     onLoaderInstalled(id)
                     if (embedded) { finishStages(stages, id); finished = true } else onDismiss()
                 }
-            }?.onFailure { status = if (it is java.util.concurrent.CancellationException) "Ошибка: отменено пользователем" else "Ошибка: ${it.message ?: it.javaClass.simpleName}" }
+            }?.onFailure { status = if (it is java.util.concurrent.CancellationException) tr("Error: cancelled by user") else tr("Error: {0}", it.message ?: it.javaClass.simpleName) }
         }
     }
 
     fun installVanilla() {
         dev.voxelith.launcher.ui.tile.InstallNotice.launchInstall(ctx, vname.trim().ifEmpty { mc }) {
             val target = vname.trim()
-            InstallSession.title = "Установка · Minecraft $mc · ${nameOf(sel)} ${picked ?: ""}"; busy = true; stages.clear(); finished = false; cancelling = false; showInstall = true; status = "Подготовка…"
+            InstallSession.title = tr("Installing · Minecraft {0} · {1} {2}", mc, nameOf(sel), picked ?: ""); busy = true; stages.clear(); finished = false; cancelling = false; showInstall = true; status = tr("Preparing…")
             InstallSession.lock.lock()
             this.coroutineContext[kotlinx.coroutines.Job]?.invokeOnCompletion { InstallSession.lock.unlock() }
             if (!busy) return@launchInstall // отменили, пока ждали
@@ -370,7 +371,7 @@ fun VersionSheet(
             val vxBefore = VersionsRepo.versionDirs(ctx)
             val res = withContext(Dispatchers.IO) {
                 runCatching {
-                    VersionsRepo.downloadAs(ctx, item, target) { _, p, _ -> if (!dev.voxelith.launcher.versions.DlCtl.cancel) status = "Скачивание Minecraft $target… $p%" }
+                    VersionsRepo.downloadAs(ctx, item, target) { _, p, _ -> if (!dev.voxelith.launcher.versions.DlCtl.cancel) status = tr("Downloading Minecraft {0}… {1}%", target, p) }
                 }
             }
             if (!dev.voxelith.launcher.versions.DlCtl.cancel) busy = false
@@ -384,7 +385,7 @@ fun VersionSheet(
                 dev.voxelith.launcher.ui.tile.InstallNotice.ok = target
                 onLoaderInstalled(target)
                 finishStages(stages, target); finished = true
-            }?.onFailure { status = if (it is java.util.concurrent.CancellationException) "Ошибка: отменено пользователем" else "Ошибка: ${it.message ?: it.javaClass.simpleName}" }
+            }?.onFailure { status = if (it is java.util.concurrent.CancellationException) tr("Error: cancelled by user") else tr("Error: {0}", it.message ?: it.javaClass.simpleName) }
         }
     }
 
@@ -403,7 +404,7 @@ fun VersionSheet(
                             .border(1.dp, if (vnameErr != null) bad else VxBorder, fieldShape)
                             .padding(horizontal = 10.dp, vertical = 8.dp)
                     ) {
-                        if (vname.isEmpty()) Text("Название версии", color = VxTextMuted, fontSize = 13.sp)
+                        if (vname.isEmpty()) Text(tr("Version name"), color = VxTextMuted, fontSize = 13.sp)
                         inner()
                     }
                 }
@@ -427,7 +428,7 @@ fun VersionSheet(
                                 .border(1.dp, VxBorder, fieldShape)
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
                         ) {
-                            if (query.isEmpty()) Text("Поиск версии", color = VxTextMuted, fontSize = 13.sp)
+                            if (query.isEmpty()) Text(tr("Search versions"), color = VxTextMuted, fontSize = 13.sp)
                             inner()
                         }
                     }
@@ -462,9 +463,9 @@ fun VersionSheet(
                     }
                 }
                 sel == "vanilla" ->
-                    Text("Чистая игра без модов. Выберите загрузчик слева.", color = VxTextSecondary, fontSize = 13.sp)
+                    Text(tr("Vanilla game without mods. Pick a loader on the left."), color = VxTextSecondary, fontSize = 13.sp)
                 sel == "cleanroom" ->
-                    Text(un ?: "Установка появится позже.", color = VxTextSecondary, fontSize = 13.sp)
+                    Text(un ?: tr("Installation is coming later."), color = VxTextSecondary, fontSize = 13.sp)
                 un != null -> Text(un, color = VxTextSecondary, fontSize = 13.sp)
                 else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     items(shown, key = { it.version }) { v ->
@@ -489,7 +490,7 @@ fun VersionSheet(
                                 Spacer(Modifier.width(8.dp))
                             }
                             if (v.version == list.first().version) {
-                                Text("последняя", color = VxGreen, fontSize = 11.sp)
+                                Text(tr("latest"), color = VxGreen, fontSize = 11.sp)
                                 Spacer(Modifier.width(8.dp))
                             }
                             if (on) Text("✓", color = VxGreen, fontSize = 14.sp)
@@ -500,7 +501,7 @@ fun VersionSheet(
         }
         if (busy) WavyProgress(null)
         if (status.isNotEmpty()) {
-            Text(status, color = if (status.startsWith("Ошибка")) RED else VxGreen, fontSize = 11.sp, maxLines = 2,
+            Text(status, color = if ((status.startsWith(tr("Error")) || status.startsWith("\u041e\u0448\u0438\u0431\u043a\u0430"))) RED else VxGreen, fontSize = 11.sp, maxLines = 2,
                 overflow = TextOverflow.Ellipsis)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -519,21 +520,21 @@ fun VersionSheet(
                             "+ " + dev.voxelith.launcher.loaders.ApiAddons.title(apiKey) + " " + (apiPick ?: apiList.first().version),
                             color = VxText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = (Modifier.weight(1f, fill = false)).pingPong()
                         )
-                        Text(" [версия]", color = VxGreen, fontSize = 12.sp, maxLines = 1, softWrap = false, modifier = (Modifier.clickable { if (!busy) apiOpen = !apiOpen }).pingPong())
+                        Text(tr(" [version]"), color = VxGreen, fontSize = 12.sp, maxLines = 1, softWrap = false, modifier = (Modifier.clickable { if (!busy) apiOpen = !apiOpen }).pingPong())
                     }
                 }
                 if (apiKey != null && apiList != null && apiList.isEmpty()) {
                     Text(
-                        dev.voxelith.launcher.loaders.ApiAddons.title(apiKey) + ": нет версий для $mc",
+                        dev.voxelith.launcher.loaders.ApiAddons.title(apiKey) + tr(": no versions for {0}", mc),
                         color = VxTextMuted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                 }
                 val ofAll = avail["optifine"]
                 if (sel == "forge" && ofAll != null) {
                     if (ofAll.isEmpty()) {
-                        Text("OptiFine: нет версий для $mc", color = VxTextMuted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(tr("OptiFine: no versions for {0}", mc), color = VxTextMuted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     } else if (ofAll.none { !it.note.startsWith("✕") }) {
-                        Text("OptiFine: нет версий, совместимых с Forge (список OptiFine слева)", color = VxTextMuted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(tr("OptiFine: no versions compatible with Forge (see the OptiFine list on the left)"), color = VxTextMuted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 val ofList = avail["optifine"]
@@ -546,7 +547,7 @@ fun VersionSheet(
                         Text(if (withOf) "[x]" else "[ ]", color = if (withOf) VxGreen else VxTextMuted, fontSize = 13.sp)
                         Spacer(Modifier.width(8.dp))
                         Text("+ OptiFine ${ofPick ?: ofList.firstOrNull { !it.note.startsWith("✕") }?.version ?: ofList.first().version}", color = VxText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = (Modifier.weight(1f, fill = false)).pingPong())
-                        Text(" [версия]", color = VxGreen, fontSize = 12.sp, maxLines = 1, softWrap = false, modifier = (Modifier.clickable { if (!busy) ofOpen = !ofOpen }).pingPong())
+                        Text(tr(" [version]"), color = VxGreen, fontSize = 12.sp, maxLines = 1, softWrap = false, modifier = (Modifier.clickable { if (!busy) ofOpen = !ofOpen }).pingPong())
                     }
                 }
             }
@@ -557,7 +558,7 @@ fun VersionSheet(
                 OutlinedButton(
                     enabled = !busy, modifier = Modifier.height(40.dp),
                     onClick = { install(true) }
-                ) { Text("Версией", maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong()) }
+                ) { Text(tr("As version"), maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong()) }
             }
             dev.voxelith.launcher.ui.tile.TButton(
                 enabled = if (sel == "vanilla") (!busy && (!embedded || vnameErr == null)) else canInstall,
@@ -572,10 +573,10 @@ fun VersionSheet(
             ) {
                 Text(
                     when {
-                        sel == "vanilla" -> if (installed && !embedded) "Выбрать" else "Скачать"
-                        sel == "optifine" -> if (ofBad) "Не для Forge" else "Модом ${picked ?: ""}"
-                        sel == "forge" || sel == "neoforge" || sel in INSTALLABLE -> "Установить ${picked ?: ""}"
-                        else -> "Скоро"
+                        sel == "vanilla" -> if (installed && !embedded) tr("Choose") else tr("Download")
+                        sel == "optifine" -> if (ofBad) tr("Not for Forge") else tr("As mod {0}", picked ?: "")
+                        sel == "forge" || sel == "neoforge" || sel in INSTALLABLE -> tr("Install {0}", picked ?: "")
+                        else -> tr("Soon")
                     },
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = androidx.compose.ui.Modifier.pingPong()
                 )
@@ -606,7 +607,7 @@ fun VersionSheet(
                 }
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    InstallSession.title.ifEmpty { "Установка · Minecraft $mc" },
+                    InstallSession.title.ifEmpty { tr("Installing · Minecraft {0}", mc) },
                     color = VxText, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, modifier = androidx.compose.ui.Modifier.pingPong()
                 )
@@ -621,7 +622,7 @@ fun VersionSheet(
                 Text(dlLine(dl), color = VxTextSecondary, fontSize = 11.sp)
             }
             if (busy) {
-                TileTagBtn(if (cancelling) "[ отмена… ]" else "[ cancel ]", false, pad = 8) {
+                TileTagBtn(if (cancelling) tr("[ cancelling… ]") else "[ cancel ]", false, pad = 8) {
                     dev.voxelith.launcher.versions.DlCtl.cancel = true; busy = false; finished = false; status = ""; stages.clear(); showInstall = false
                 }
             }
@@ -637,7 +638,7 @@ fun VersionSheet(
                 Spacer(Modifier.width(6.dp))
                 Text("Minecraft $mc", color = VxText, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong())
                 Spacer(Modifier.width(8.dp))
-                Text(if (installed) "установлена" else "не скачана", color = VxTextSecondary, fontSize = 11.sp, maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong())
+                Text(if (installed) tr("installed") else tr("not downloaded"), color = VxTextSecondary, fontSize = 11.sp, maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong())
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 if (maxWidth > 440.dp) {
@@ -685,13 +686,13 @@ fun VersionSheet(
                 Spacer(Modifier.width(10.dp))
                 Text("Minecraft $mc", color = VxText, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong())
                 Spacer(Modifier.width(8.dp))
-                Text(if (installed) "установлена" else "не скачана", color = VxTextSecondary, fontSize = 11.sp, maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong())
+                Text(if (installed) tr("installed") else tr("not downloaded"), color = VxTextSecondary, fontSize = 11.sp, maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong())
                 Spacer(Modifier.weight(1f))
                 if (installed && showSettings) {
                     TextButton(
                         enabled = !busy,
                         onClick = { VersionConfigStore.ensureExists(ctx, mc); configOpen = true }
-                    ) { Text("Настройки") }
+                    ) { Text(tr("Settings")) }
                 }
                 VxCloseButton({ if (!busy) onDismiss() })
             }
@@ -802,7 +803,7 @@ fun OwnBuildCard(id: String, selected: Boolean, onClick: () -> Unit) {
         if (icon.isEmpty()) GrassIcon(size = 32.dp) else LoaderIcon(icon, size = 32.dp)
         Column(Modifier.weight(1f)) {
             Text(id, color = VxText, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = androidx.compose.ui.Modifier.pingPong())
-            Text(if (selected) "Выбрана" else "Установлена", color = if (selected) VxGreen else VxTextSecondary, fontSize = 12.sp)
+            Text(if (selected) tr("Selected") else tr("Installed"), color = if (selected) VxGreen else VxTextSecondary, fontSize = 12.sp)
         }
     }
 }

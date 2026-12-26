@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.terracotta
 
+import dev.voxelith.launcher.core.tr
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -100,7 +101,7 @@ class TerracottaVpnService : VpnService() {
         }
         return Notification.Builder(this, CH)
             .setSmallIcon(android.R.drawable.stat_notify_sync)
-            .setContentTitle("Terracotta: мультиплеер")
+            .setContentTitle(tr("Terracotta: multiplayer"))
             .setContentText(text)
             .setWhen(System.currentTimeMillis())
             .setOngoing(true)
@@ -126,7 +127,7 @@ class TerracottaVpnService : VpnService() {
 
         fun channel(c: Context) {
             c.getSystemService(NotificationManager::class.java)
-                .createNotificationChannel(NotificationChannel(CH, "Мультиплеер (Terracotta)", NotificationManager.IMPORTANCE_LOW))
+                .createNotificationChannel(NotificationChannel(CH, tr("Multiplayer (Terracotta)"), NotificationManager.IMPORTANCE_LOW))
         }
 
         fun start(c: Context) {

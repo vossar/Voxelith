@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.account.microsoft
 
+import dev.voxelith.launcher.core.tr
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import dev.voxelith.launcher.account.Account
@@ -64,11 +65,11 @@ object MicrosoftAuth {
                 if (i < times - 1) Thread.sleep(700L * (i + 1))
             }
         }
-        throw MsAuthException("network", "Нет связи с серверами Microsoft: " + (last?.message ?: ""))
+        throw MsAuthException("network", tr("Cannot reach Microsoft servers: ") + (last?.message ?: ""))
     }
 
     private fun clientId(): String {
-        if (MS_CLIENT_ID.isEmpty()) throw MsAuthException("config", "Вход Microsoft не настроен: нет client_id")
+        if (MS_CLIENT_ID.isEmpty()) throw MsAuthException("config", tr("Microsoft sign-in is not configured: no client_id"))
         return MS_CLIENT_ID
     }
 
@@ -77,8 +78,8 @@ object MicrosoftAuth {
         val r = retry { request("$TENANT/devicecode", "POST", form("client_id" to clientId(), "scope" to SCOPE), FORM) }
         val o = obj(r.body)
         if (r.code != 200) throw MsAuthException("devicecode", o.str("error_description") ?: "HTTP ${r.code}")
-        val user = o.str("user_code") ?: throw MsAuthException("devicecode", "Пустой ответ сервера")
-        val dev = o.str("device_code") ?: throw MsAuthException("devicecode", "Пустой ответ сервера")
+        val user = o.str("user_code") ?: throw MsAuthException("devicecode", tr("Empty server response"))
+        val dev = o.str("device_code") ?: throw MsAuthException("devicecode", tr("Empty server response"))
         return MsDeviceCode(
             user, dev,
             o.str("verification_uri") ?: "https://www.microsoft.com/link",
@@ -111,16 +112,16 @@ object MicrosoftAuth {
                 when (val err = o.str("error")) {
                     "authorization_pending" -> {}
                     "slow_down" -> interval += 5000L
-                    "authorization_declined" -> throw MsAuthException("poll", "Вход отклонён на странице Microsoft")
-                    "expired_token", "bad_verification_code" -> throw MsAuthException("poll", "Код устарел, начните вход заново")
+                    "authorization_declined" -> throw MsAuthException("poll", tr("Sign-in was declined on the Microsoft page"))
+                    "expired_token", "bad_verification_code" -> throw MsAuthException("poll", tr("The code expired, start signing in again"))
                     else -> throw MsAuthException("poll", o.str("error_description") ?: (err ?: "HTTP ${r.code}"))
                 }
             } catch (e: IOException) {
                 failures++
-                if (failures > 5) throw MsAuthException("network", "Нет связи с серверами Microsoft: ${e.message}")
+                if (failures > 5) throw MsAuthException("network", tr("Cannot reach Microsoft servers: {0}", e.message))
             }
         }
-        throw MsAuthException("poll", "Время ввода кода истекло, начните вход заново")
+        throw MsAuthException("poll", tr("Time to enter the code ran out, start signing in again"))
     }
 
     fun refreshTokens(refresh: String): MsTokens {
@@ -150,7 +151,7 @@ object MicrosoftAuth {
         val o = obj(r.body)
         val uhs = o.getAsJsonObject("DisplayClaims")?.getAsJsonArray("xui")?.firstOrNull()?.asJsonObject?.str("uhs")
         val token = o.str("Token")
-        if (token == null || uhs == null) throw MsAuthException("xbox", "Неожиданный ответ Xbox Live")
+        if (token == null || uhs == null) throw MsAuthException("xbox", tr("Unexpected Xbox Live response"))
         return token to uhs
     }
 
@@ -163,18 +164,18 @@ object MicrosoftAuth {
         if (r.code != 200) {
             val x = o.get("XErr")?.takeIf { it.isJsonPrimitive }?.asString
             throw MsAuthException("xsts", when (x) {
-                "2148916227" -> "Аккаунт Xbox заблокирован"
-                "2148916229" -> "Аккаунт Xbox ограничен: проверьте настройки на xbox.com"
-                "2148916233" -> "У этого аккаунта Microsoft нет профиля Xbox. Создайте его на xbox.com"
-                "2148916234" -> "Примите условия использования Xbox на xbox.com"
-                "2148916235" -> "Xbox Live недоступен в стране аккаунта"
-                "2148916236" -> "Для аккаунта нужна проверка возраста Xbox"
-                "2148916237" -> "Достигнут лимит игрового времени аккаунта"
-                "2148916238" -> "Детский аккаунт: добавьте его в семейную группу и разрешите онлайн-игры"
+                "2148916227" -> tr("The Xbox account is banned")
+                "2148916229" -> tr("The Xbox account is restricted: check the settings on xbox.com")
+                "2148916233" -> tr("This Microsoft account has no Xbox profile. Create one on xbox.com")
+                "2148916234" -> tr("Accept the Xbox terms of use on xbox.com")
+                "2148916235" -> tr("Xbox Live is not available in the account's country")
+                "2148916236" -> tr("The account needs Xbox age verification")
+                "2148916237" -> tr("The account reached its play time limit")
+                "2148916238" -> tr("Child account: add it to a family group and allow online games")
                 else -> "Xbox XSTS: HTTP ${r.code}" + (if (x != null) " (XErr $x)" else "")
             })
         }
-        val t = o.str("Token") ?: throw MsAuthException("xsts", "Неожиданный ответ Xbox XSTS")
+        val t = o.str("Token") ?: throw MsAuthException("xsts", tr("Unexpected Xbox XSTS response"))
         return Xsts(t, uhs)
     }
 
@@ -183,8 +184,8 @@ object MicrosoftAuth {
         val r = retry { request("$MC/authentication/login_with_xbox", "POST", body, "application/json") }
         val o = obj(r.body)
         val at = o.str("access_token")
-        if (r.code == 429) throw MsAuthException("minecraft", "Слишком частые запросы к Minecraft Services, подождите несколько минут")
-        if (r.code == 403) throw MsAuthException("minecraft", "Minecraft Services отклонил запрос (возможно, IP заблокирован: отключите VPN или Tor)")
+        if (r.code == 429) throw MsAuthException("minecraft", tr("Too many requests to Minecraft Services, wait a few minutes"))
+        if (r.code == 403) throw MsAuthException("minecraft", tr("Minecraft Services rejected the request (the IP may be blocked: turn off VPN or Tor)"))
         if (r.code != 200 || at == null) throw MsAuthException("minecraft", "Minecraft Services: HTTP ${r.code}")
         return at to (o.get("expires_in")?.asInt ?: 86400)
     }
@@ -192,18 +193,18 @@ object MicrosoftAuth {
     /** Как verifyGameOwnership у ZL2: пустой список entitlements = Java Edition не куплена. */
     private fun ownsGame(mc: String) {
         val r = retry { request("$MC/entitlements/mcstore", "GET", null, null, mc) }
-        if (r.code != 200) throw MsAuthException("minecraft", "Проверка покупки: HTTP ${r.code}")
+        if (r.code != 200) throw MsAuthException("minecraft", tr("Purchase check: HTTP {0}", r.code))
         val items = obj(r.body).getAsJsonArray("items")
-        if (items == null || items.size() == 0) throw MsAuthException("minecraft", "На этом аккаунте не куплена Minecraft: Java Edition")
+        if (items == null || items.size() == 0) throw MsAuthException("minecraft", tr("Minecraft: Java Edition is not purchased on this account"))
     }
 
     private fun profile(mc: String): Pair<String, String> {
         val r = retry { request("$MC/minecraft/profile", "GET", null, null, mc) }
-        if (r.code == 404) throw MsAuthException("profile", "На этом аккаунте нет Minecraft: Java Edition")
+        if (r.code == 404) throw MsAuthException("profile", tr("This account has no Minecraft: Java Edition"))
         val o = obj(r.body)
         val id = o.str("id")
         val name = o.str("name")
-        if (r.code != 200 || id == null || name == null) throw MsAuthException("profile", "Профиль Minecraft: HTTP ${r.code}")
+        if (r.code != 200 || id == null || name == null) throw MsAuthException("profile", tr("Minecraft profile: HTTP {0}", r.code))
         return id to name
     }
 

@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui
 
+import dev.voxelith.launcher.core.tr
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -26,12 +27,12 @@ import dev.voxelith.launcher.core.Prefs
 class VxAccentSet(val name: String, val main: Color, val bright: Color, val dark: Color)
 
 val VxAccents = listOf(
-    VxAccentSet("Бирюза", Color(0xFF5EEAD4), Color(0xFFA7F3E6), Color(0xFF14403A)),
-    VxAccentSet("Трава", Color(0xFF86EFAC), Color(0xFFBBF7D0), Color(0xFF1A3924)),
-    VxAccentSet("Лаванда", Color(0xFFC4B5FD), Color(0xFFDDD6FE), Color(0xFF2E2756)),
-    VxAccentSet("Янтарь", Color(0xFFFCD34D), Color(0xFFFDE68A), Color(0xFF45360F)),
-    VxAccentSet("Роза", Color(0xFFF9A8D4), Color(0xFFFBCFE8), Color(0xFF4A1F38)),
-    VxAccentSet("Белый", Color(0xFFE6E8EB), Color(0xFFFFFFFF), Color(0xFF2A2E33))
+    VxAccentSet(tr("Turquoise"), Color(0xFF5EEAD4), Color(0xFFA7F3E6), Color(0xFF14403A)),
+    VxAccentSet(tr("Grass"), Color(0xFF86EFAC), Color(0xFFBBF7D0), Color(0xFF1A3924)),
+    VxAccentSet(tr("Lavender"), Color(0xFFC4B5FD), Color(0xFFDDD6FE), Color(0xFF2E2756)),
+    VxAccentSet(tr("Amber"), Color(0xFFFCD34D), Color(0xFFFDE68A), Color(0xFF45360F)),
+    VxAccentSet(tr("Rose"), Color(0xFFF9A8D4), Color(0xFFFBCFE8), Color(0xFF4A1F38)),
+    VxAccentSet(tr("White"), Color(0xFFE6E8EB), Color(0xFFFFFFFF), Color(0xFF2A2E33))
 )
 
 object VxAccent {
@@ -56,8 +57,8 @@ val VxGreenBright: Color get() = VxThemes.cur().acc.bright
 val VxGreenDark: Color get() = VxThemes.cur().acc.dark
 
 val VxText: Color get() = VxThemes.cur().text
-val VxTextSecondary: Color get() = VxThemes.cur().sec
-val VxTextMuted: Color get() = VxThemes.cur().muted
+val VxTextSecondary: Color get() = VxThemes.cur().sec.let { androidx.compose.ui.graphics.lerp(it, VxText, 0.35f) }
+val VxTextMuted: Color get() = VxThemes.cur().muted.let { androidx.compose.ui.graphics.lerp(it, VxText, 0.35f) }
 
 private val VxTypography = Typography(
     displaySmall = TextStyle(fontSize = 40.sp, fontWeight = FontWeight.Normal, letterSpacing = (-0.5).sp),

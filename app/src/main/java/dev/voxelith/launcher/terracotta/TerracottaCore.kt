@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.terracotta
 
+import dev.voxelith.launcher.core.tr
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -95,7 +96,7 @@ object TerracottaCore {
         }
         if (s is TcState.Waiting && old !is TcState.Waiting) interactive = true
         if (s is TcState.HostOk && old !is TcState.HostOk && s.code.isNotEmpty()) {
-            copyText("terracotta invite code", s.code, "Код приглашения скопирован в буфер обмена")
+            copyText("terracotta invite code", s.code, tr("Invite code copied to the clipboard"))
         }
         val a = app ?: return
         if (TerracottaVpnService.running && s !is TcState.Waiting) TerracottaVpnService.update(a, notifText(s))
@@ -103,11 +104,11 @@ object TerracottaCore {
 
     fun notifText(s: TcState? = state): String {
         val who = when (mode) {
-            Mode.HOST -> "хост"
-            Mode.GUEST -> "гость"
+            Mode.HOST -> tr("host")
+            Mode.GUEST -> tr("guest")
             null -> ""
         }
-        val st = s?.label() ?: "подготовка"
+        val st = s?.label() ?: tr("preparing")
         return if (who.isEmpty()) st else "$who: $st"
     }
 
@@ -176,7 +177,7 @@ object TerracottaCore {
         if (ok) TerracottaVpnService.start(c)
         else {
             rejectVpn()
-            toast("Сначала дайте приложению разрешение VPN.")
+            toast(tr("Grant the app the VPN permission first."))
         }
     }
 

@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.runtime
 
+import dev.voxelith.launcher.core.tr
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
@@ -83,33 +84,33 @@ object RendererPluginManager {
         status: (String) -> Unit
     ): Plugin {
         if (!apk.isFile) {
-            throw IOException("APK не найден")
+            throw IOException(tr("APK not found"))
         }
 
-        status("Чтение RendererPlugin...")
+        status(tr("Reading RendererPlugin..."))
 
         val pm = c.packageManager
         @Suppress("DEPRECATION")
         val info = pm.getPackageArchiveInfo(
             apk.absolutePath,
             PackageManager.GET_META_DATA
-        ) ?: throw IOException("Не удалось прочитать AndroidManifest.xml")
+        ) ?: throw IOException(tr("Could not read AndroidManifest.xml"))
 
         val appInfo = info.applicationInfo
-            ?: throw IOException("APK не содержит ApplicationInfo")
+            ?: throw IOException(tr("The APK has no ApplicationInfo"))
 
         appInfo.sourceDir = apk.absolutePath
         appInfo.publicSourceDir = apk.absolutePath
 
         val packageName = info.packageName
-            ?: throw IOException("Неизвестный package")
+            ?: throw IOException(tr("Unknown package"))
 
         val meta = appInfo.metaData
-            ?: throw IOException("Это не RendererPlugin-v2: metadata отсутствует")
+            ?: throw IOException(tr("Not a RendererPlugin-v2: metadata is missing"))
 
         val fclPlugin = meta.get("fclPlugin")
         if (fclPlugin != true) {
-            throw IOException("APK не является FCL/RendererPlugin")
+            throw IOException(tr("The APK is not an FCL/RendererPlugin"))
         }
 
         val description =
@@ -118,12 +119,12 @@ object RendererPluginManager {
 
         val rendererRaw =
             meta.getString("renderer")
-                ?: throw IOException("Renderer metadata отсутствует")
+                ?: throw IOException(tr("Renderer metadata is missing"))
 
         val rendererParts = rendererRaw.split(":")
 
         if (rendererParts.size < 3) {
-            throw IOException("Неверный renderer metadata: $rendererRaw")
+            throw IOException(tr("Invalid renderer metadata: {0}", rendererRaw))
         }
 
         val rendererName = rendererParts[0]
@@ -146,7 +147,7 @@ object RendererPluginManager {
 
         val destination = pluginDir(c, id)
 
-        status("Извлечение $description...")
+        status(tr("Extracting {0}...", description))
 
         destination.deleteRecursively()
         destination.mkdirs()
@@ -166,7 +167,7 @@ object RendererPluginManager {
             if (entries.isEmpty()) {
                 destination.deleteRecursively()
                 throw IOException(
-                    "В APK нет native libraries для $ABI"
+                    tr("The APK has no native libraries for {0}", ABI)
                 )
             }
 
@@ -174,7 +175,7 @@ object RendererPluginManager {
                 val filename = File(entry.name).name
                 val out = File(libDir, filename)
 
-                status("Извлечение $filename...")
+                status(tr("Extracting {0}...", filename))
 
                 zip.getInputStream(entry).use { input ->
                     out.outputStream().use { output ->
@@ -207,8 +208,8 @@ object RendererPluginManager {
         )
 
         status(
-            "$description импортирован" +
-                if (needsAllFiles) " — нужен доступ ко всем файлам" else ""
+            tr("{0} imported", description) +
+                if (needsAllFiles) tr("  — needs access to all files") else ""
         )
 
         return plugin
@@ -324,7 +325,7 @@ object RendererPluginManager {
         val pi = runCatching { c.packageManager.getPackageInfo(ai.packageName, 0) }.getOrNull()
         val vcode = if (pi == null) 0L else if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else pi.versionCode.toLong()
         return Plugin(
-            id = "$des · плагин",
+            id = tr("{0} · plugin", des),
             packageName = ai.packageName,
             versionName = pi?.versionName ?: "",
             versionCode = vcode,

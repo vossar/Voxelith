@@ -57,7 +57,7 @@ fun VxCard(
     val bg = when {
         accent -> Modifier.background(VxGreenDark, shape)
         tint != null -> Modifier.background(Brush.linearGradient(listOf(tint.copy(alpha = 0.6f), VxSurface2)), shape)
-        else -> Modifier.background(VxSurface2, shape)
+        else -> if (dev.voxelith.launcher.ui.engine.LocalTile.current) Modifier.border(1.dp, dev.voxelith.launcher.ui.VxBorder, shape) else Modifier.background(VxSurface2, shape)
     }
     Column(
         modifier.fillMaxWidth()

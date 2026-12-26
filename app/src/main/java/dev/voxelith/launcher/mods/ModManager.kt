@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.mods
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import android.net.Uri
 import dev.voxelith.launcher.core.Net
@@ -66,7 +67,7 @@ object ModManager {
     fun importFrom(context: Context, instanceId: String, uri: Uri, name: String): File {
         val target = File(modsDir(context, instanceId), File(name).name)
         val input = context.contentResolver.openInputStream(uri)
-            ?: error("Не удалось открыть файл")
+            ?: error(tr("Could not open the file"))
         input.use { i -> target.outputStream().use { o -> i.copyTo(o) } }
         return target
     }

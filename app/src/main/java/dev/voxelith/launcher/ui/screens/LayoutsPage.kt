@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.engine.LocalTile
 import dev.voxelith.launcher.ui.tile.TileLayouts
 
@@ -56,7 +57,7 @@ fun LayoutsPage() {
         onExport = { exportId = cur.id; exportL.launch(cur.name + ".json") }
     ) else Row(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = { showNew = true }, modifier = Modifier.fillMaxWidth()) { Text("Создать раскладку") }
+            FilledTonalButton(onClick = { showNew = true }, modifier = Modifier.fillMaxWidth()) { Text(tr("Create layout")) }
             list.forEach { i ->
                 VxCard(onClick = { ControlsStore.select(ctx, i.id); tick++ }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -65,23 +66,23 @@ fun LayoutsPage() {
                             Text(i.name, color = VxText)
                             Text(i.version, color = VxTextSecondary)
                         }
-                        TextButton(onClick = { ControlsStore.duplicate(ctx, i.id); tick++ }) { Text("Копия") }
-                        if (i.id != "default") TextButton(onClick = { del = i.id }) { Text("Удалить") }
+                        TextButton(onClick = { ControlsStore.duplicate(ctx, i.id); tick++ }) { Text(tr("Copy")) }
+                        if (i.id != "default") TextButton(onClick = { del = i.id }) { Text(tr("Delete")) }
                     }
                 }
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             VxCard {
-                Text("Название: " + cur.name, color = VxText)
-                Text("Автор: " + cur.author.ifBlank { "Не указано" }, color = VxText)
-                Text("Версия: " + cur.version, color = VxText)
-                Text("Описание: " + cur.desc.ifBlank { "Нет описания" }, color = VxTextSecondary)
+                Text(tr("Name: ") + cur.name, color = VxText)
+                Text(tr("Author: ") + cur.author.ifBlank { tr("Not specified") }, color = VxText)
+                Text(tr("Version: ") + cur.version, color = VxText)
+                Text(tr("Description: ") + cur.desc.ifBlank { tr("No description") }, color = VxTextSecondary)
             }
             FilledTonalButton(
                 onClick = { showEditor = true },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Редактировать") }
+            ) { Text(tr("Edit")) }
         }
     }
     if (showEditor) {
@@ -95,11 +96,11 @@ fun LayoutsPage() {
         var author by remember { mutableStateOf("") }
         dev.voxelith.launcher.ui.tile.TileAlertDialog(
             onDismissRequest = { showNew = false },
-            title = { Text("Новая раскладка управления") },
+            title = { Text(tr("New control layout")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    VxField(value = name, onValueChange = { name = it }, label = { Text("Название раскладки") }, singleLine = true)
-                    VxField(value = author, onValueChange = { author = it }, label = { Text("Автор раскладки") }, singleLine = true)
+                    VxField(value = name, onValueChange = { name = it }, label = { Text(tr("Layout name")) }, singleLine = true)
+                    VxField(value = author, onValueChange = { author = it }, label = { Text(tr("Layout author")) }, singleLine = true)
                 }
             },
             confirmButton = {
@@ -114,8 +115,8 @@ fun LayoutsPage() {
     del?.let { id ->
         val delName = list.firstOrNull { it.id == id }?.name ?: id
         dev.voxelith.launcher.ui.tile.TileConfirmDialog(
-            title = "Предупреждение",
-            text = "Вы уверены, что хотите удалить раскладку управления $delName?",
+            title = tr("Warning"),
+            text = tr("Delete the control layout {0}?", delName),
             warn = "",
             confirm = "delete",
             onCancel = { del = null },

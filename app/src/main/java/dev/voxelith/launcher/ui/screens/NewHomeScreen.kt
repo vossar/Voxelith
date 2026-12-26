@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -62,7 +63,7 @@ private fun nhLoader(id: String): String = when {
 private fun nhLoaderName(k: String) = when (k) {
     "legacy-fabric" -> "Legacy Fabric"; "neoforge" -> "NeoForge"; "quilt" -> "Quilt"
     "fabric" -> "Fabric"; "forge" -> "Forge"; "optifine" -> "OptiFine"; "cleanroom" -> "Cleanroom"
-    else -> "Ванилла"
+    else -> tr("Vanilla")
 }
 
 /** Прототип главной: сборка как главный объект. Карусель, настройки сборки на карточке, запуск и быстрые разделы. */
@@ -106,7 +107,7 @@ fun NewHomeScreen(
         BuildManagerHost.startTab = tab
         BuildManagerHost.open(version) {
             BuildManagerHost.close()
-            Toast.makeText(ctx, "Удаление пока доступно в старой главной", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, tr("Deletion is still available on the old home screen"), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -115,19 +116,19 @@ fun NewHomeScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
-            Modifier.fillMaxWidth().vxEdit("nh.top", "Верхний ряд"),
+            Modifier.fillMaxWidth().vxEdit("nh.top", tr("Top row")),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             NhChip(onAccounts) {
                 Box(Modifier.size(24.dp).clip(CircleShape).background(VxGreenDark), contentAlignment = Alignment.Center) {
                     Text(accName.take(1).uppercase().ifEmpty { "?" }, color = VxGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
-                Text(accName.ifEmpty { "Аккаунт" }, color = VxText, fontSize = 13.sp, maxLines = 1)
+                Text(accName.ifEmpty { tr("Account") }, color = VxText, fontSize = 13.sp, maxLines = 1)
             }
             Spacer(Modifier.weight(1f))
             NhChip({ searchOpen = true }) {
                 VoxIcon(VoxGlyph.SEARCH, VxTextSecondary, size = 18.dp)
-                Text("Поиск", color = VxTextSecondary, fontSize = 13.sp)
+                Text(tr("Search"), color = VxTextSecondary, fontSize = 13.sp)
             }
             NhRound(VoxGlyph.DOWNLOAD, onVersions)
             NhRound(VoxGlyph.SETTINGS, onSettings)
@@ -136,13 +137,13 @@ fun NewHomeScreen(
         if (builds.isEmpty()) {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Сборок пока нет", color = VxTextSecondary, fontSize = 16.sp)
-                    Button(onClick = onVersions) { Text("Скачать версию") }
+                    Text(tr("No builds yet"), color = VxTextSecondary, fontSize = 16.sp)
+                    Button(onClick = onVersions) { Text(tr("Download a version")) }
                 }
             }
         } else {
             BoxWithConstraints(
-                Modifier.fillMaxWidth().weight(1f).vxEdit("nh.carousel", "Карусель сборок"),
+                Modifier.fillMaxWidth().weight(1f).vxEdit("nh.carousel", tr("Build carousel")),
                 contentAlignment = Alignment.Center
             ) {
                 val side = ((maxWidth - 210.dp) / 2).coerceAtLeast(0.dp)
@@ -170,7 +171,7 @@ fun NewHomeScreen(
         }
 
         Row(
-            Modifier.fillMaxWidth().vxEdit("nh.actions", "Кнопки запуска"),
+            Modifier.fillMaxWidth().vxEdit("nh.actions", tr("Launch buttons")),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
         ) {
             NhSquare(VoxGlyph.MODS) { manage(2) }
@@ -181,7 +182,7 @@ fun NewHomeScreen(
                 onClick = play, shape = RoundedCornerShape(50),
                 modifier = Modifier.width(220.dp).height(46.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = VxGreen, contentColor = Color.Black)
-            ) { Text(if (version.isEmpty()) "Выбрать версию" else "Запустить", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+            ) { Text(if (version.isEmpty()) tr("Choose version") else tr("Launch"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
             Spacer(Modifier.width(14.dp))
             NhSquare(VoxGlyph.SETTINGS) { manage(1) }
         }
@@ -190,17 +191,17 @@ fun NewHomeScreen(
     if (searchOpen) {
         var q by remember { mutableStateOf("") }
         val qq = q.trim()
-        val pages: List<Pair<String, () -> Unit>> = listOf("Скачать" to onVersions, "Аккаунты" to onAccounts, "Настройки" to onSettings)
+        val pages: List<Pair<String, () -> Unit>> = listOf(tr("Download") to onVersions, tr("Accounts") to onAccounts, tr("Settings") to onSettings)
         val pHits = pages.filter { qq.isEmpty() || it.first.contains(qq, true) }
         val bHits = if (qq.isEmpty()) builds.take(6) else builds.filter { it.contains(qq, true) }.take(8)
         dev.voxelith.launcher.ui.tile.TileAlertDialog(
             onDismissRequest = { searchOpen = false },
-            title = { Text("Поиск") },
+            title = { Text(tr("Search")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = q, onValueChange = { q = it }, singleLine = true,
-                        label = { Text("Сборка или раздел") }, modifier = Modifier.fillMaxWidth()
+                        label = { Text(tr("Build or section")) }, modifier = Modifier.fillMaxWidth()
                     )
                     Column(Modifier.heightIn(max = 180.dp).verticalScroll(rememberScrollState())) {
                         pHits.forEach { (n, act) -> NhHit(n) { searchOpen = false; act() } }

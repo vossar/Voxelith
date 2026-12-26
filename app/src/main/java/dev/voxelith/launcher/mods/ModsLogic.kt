@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.mods
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -119,7 +120,7 @@ internal fun installOne(
     ctx: Context, instanceId: String, type: String, f: FileVer,
     mc: String?, loader: String?, depth: Int, seen: MutableSet<String>, versionId: String
 ): List<String> {
-    val dir = dirForVer(ctx, versionId, type) ?: error("Установка этого типа пока недоступна")
+    val dir = dirForVer(ctx, versionId, type) ?: error(tr("Installing this type is not available yet"))
     Net.download(f.url, File(dir, f.fileName), f.sha1)
     val added = ArrayList<String>()
     if (type == "mod" && depth < 3) {
@@ -140,7 +141,7 @@ internal fun fileName(c: Context, uri: Uri): String? =
 
 internal fun importInto(ctx: Context, dir: File, uri: Uri, name: String): File {
     val t = File(dir, File(name).name)
-    val i = ctx.contentResolver.openInputStream(uri) ?: error("Не удалось открыть файл")
+    val i = ctx.contentResolver.openInputStream(uri) ?: error(tr("Could not open the file"))
     i.use { s -> t.outputStream().use { o -> s.copyTo(o) } }
     return t
 }

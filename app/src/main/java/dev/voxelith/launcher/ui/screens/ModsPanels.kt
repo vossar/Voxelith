@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.engine.LocalTile
 import dev.voxelith.launcher.ui.tile.TileFilters
 import dev.voxelith.launcher.ui.tile.TileDetail
@@ -130,7 +131,7 @@ internal fun FilterPanel(st: BS, sec: Sec, columns: Int, onReset: () -> Unit, mo
             m.background(VxSurface, shape).border(1.dp, VxBorder, shape).padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text("Платформа", color = VxTextSecondary, fontSize = 10.sp)
+            Text(tr("Platform"), color = VxTextSecondary, fontSize = 10.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Pill("Modrinth", st.source == 0, sec.color, compact = true) { st.source = 0; st.page = 0 }
                 Pill("CurseForge", st.source == 1, sec.color, compact = true) { st.source = 1 }
@@ -138,33 +139,33 @@ internal fun FilterPanel(st: BS, sec: Sec, columns: Int, onReset: () -> Unit, mo
         }
     }
     cells.add { m ->
-        DropCard("Версия игры", st.mc.ifBlank { "Любая" }, listOf("Любая" to "") + st.versions.map { it to it },
+        DropCard(tr("Game version"), st.mc.ifBlank { tr("Any version") }, listOf(tr("Any version") to "") + st.versions.map { it to it },
             sec.color, m) { st.mc = it; st.page = 0 }
     }
     cells.add { m ->
-        DropCard("Сортировать по", SORTS.firstOrNull { it.second == st.sort }?.first ?: "Релевантность",
+        DropCard(tr("Sort by"), SORTS.firstOrNull { it.second == st.sort }?.first ?: tr("Relevance"),
             SORTS, sec.color, m) { st.sort = it; st.page = 0 }
     }
     cells.add { m ->
-        DropCard("Категория", st.category?.let { catLabel(it) } ?: "Не выбрано",
-            listOf("Не выбрано" to "") + st.categories.map { catLabel(it) to it },
+        DropCard(tr("Category"), st.category?.let { catLabel(it) } ?: tr("Not selected"),
+            listOf(tr("Not selected") to "") + st.categories.map { catLabel(it) to it },
             sec.color, m) { st.category = it.ifBlank { null }; st.page = 0 }
     }
     if (sec.type == "mod") {
         cells.add { m ->
-            DropCard("Мод-лоудер", st.loader?.let { prettyLoader(it) } ?: "Любой",
-                listOf("Любой" to "") + st.loaders.map { prettyLoader(it) to it },
+            DropCard(tr("Mod loader"), st.loader?.let { prettyLoader(it) } ?: tr("Any loader"),
+                listOf(tr("Any loader") to "") + st.loaders.map { prettyLoader(it) to it },
                 sec.color, m, icon = { id ->
                     if (id.isNotEmpty()) dev.voxelith.launcher.ui.components.LoaderIcon(id, size = 18.dp)
                 }) { st.loader = it.ifBlank { null }; st.page = 0 }
         }
     }
     cells.add { m ->
-        OutlinedButton(onClick = onReset, modifier = m) { Text("Сбросить фильтры", fontSize = 12.sp, maxLines = 1) }
+        OutlinedButton(onClick = onReset, modifier = m) { Text(tr("Reset filters"), fontSize = 12.sp, maxLines = 1) }
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SearchField(st.query, "Поиск по имени", { st.query = it; st.page = 0 }, Modifier.fillMaxWidth())
+        SearchField(st.query, tr("Search by name"), { st.query = it; st.page = 0 }, Modifier.fillMaxWidth())
         cells.chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { cell -> cell(Modifier.weight(1f)) }
@@ -197,14 +198,14 @@ internal fun ResultList(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (source == 1) item {
-            Notice("CurseForge: данные через зеркало MCIM (mod.mcimirror.top). Файлы кэшируются только для модов до 20 MB, у ресурс-паков, шейдеров и сборок скачивание может не сработать.")
+            Notice(tr("CurseForge: data comes through the MCIM mirror (mod.mcimirror.top). Files are cached only for mods up to 20 MB, so downloading resource packs, shaders and modpacks may fail."))
         }
         when {
             loading && shown.isEmpty() -> items(4) { SkeletonCard() }
             else -> {
                 error?.let { e -> item { Text(e, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) } }
                 if (shown.isEmpty() && !loading && error == null) {
-                    item { Text("Ничего не найдено", color = VxTextSecondary, modifier = Modifier.padding(vertical = 16.dp)) }
+                    item { Text(tr("Nothing found"), color = VxTextSecondary, modifier = Modifier.padding(vertical = 16.dp)) }
                 }
                 itemsIndexed(shown, key = { _, h -> h.id }) { i, h ->
                     androidx.compose.foundation.layout.Box(Modifier.drumItem(listState, i)) {
@@ -303,7 +304,7 @@ internal fun DetailPanel(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(hit.title, color = VxText, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 2,
                         overflow = TextOverflow.Ellipsis)
-                    Text("От ${hit.author}", color = VxTextMuted, fontSize = 10.sp)
+                    Text(tr("By {0}", hit.author), color = VxTextMuted, fontSize = 10.sp)
                     Text(info?.description ?: hit.description, color = VxTextSecondary, fontSize = 11.sp,
                         maxLines = 4, overflow = TextOverflow.Ellipsis)
                 }
@@ -311,21 +312,21 @@ internal fun DetailPanel(
         }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                LinkChip(Ic.LINK, "Страница", sec.color) { onLink(pageUrl) }
-                info?.sourceUrl?.let { u -> LinkChip(Ic.CODE, "Код", sec.color) { onLink(u) } }
-                info?.issuesUrl?.let { u -> LinkChip(Ic.LINK, "Задачи", sec.color) { onLink(u) } }
+                LinkChip(Ic.LINK, tr("Page"), sec.color) { onLink(pageUrl) }
+                info?.sourceUrl?.let { u -> LinkChip(Ic.CODE, tr("Code"), sec.color) { onLink(u) } }
+                info?.issuesUrl?.let { u -> LinkChip(Ic.LINK, tr("Issues"), sec.color) { onLink(u) } }
             }
         }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (mc.isNotBlank()) Pill("Только $mc", onlyMc, sec.color, compact = true) { onToggleMc() }
-                Pill("Только релизы", onlyRelease, sec.color, compact = true) { onToggleRelease() }
+                if (mc.isNotBlank()) Pill(tr("Only {0}", mc), onlyMc, sec.color, compact = true) { onToggleMc() }
+                Pill(tr("Releases only"), onlyRelease, sec.color, compact = true) { onToggleRelease() }
             }
         }
         if (loading) item { WavyProgress(null) }
         error?.let { e -> item { Text(e, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) } }
         if (!loading && error == null && shownFiles.isEmpty()) {
-            item { Text("Нет файлов для выбранных условий. Попробуйте снять фильтры.", color = VxTextSecondary, fontSize = 12.sp) }
+            item { Text(tr("No files match. Try removing filters."), color = VxTextSecondary, fontSize = 12.sp) }
         }
         items(shownFiles, key = { it.id }) { f ->
             val installed = dir != null && (File(dir, f.fileName).exists() || File(dir, f.fileName + ".disabled").exists())
@@ -337,8 +338,8 @@ internal fun DetailPanel(
 @Composable
 internal fun FileRow(f: FileVer, sec: Sec, installed: Boolean, status: String?, onInstall: () -> Unit) {
     val shape = VxCardShape
-    val busy = status == "Загрузка…"
-    val done = installed || status == "Установлено"
+    val busy = status == tr("Loading…")
+    val done = installed || status == tr("Installed")
     val chColor = when (f.channel) { "release" -> sec.color; "beta" -> MOD_AMBER; else -> MOD_RED }
     Row(
         Modifier.fillMaxWidth().background(VxSurface2, shape).padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 6.dp),
@@ -356,7 +357,7 @@ internal fun FileRow(f: FileVer, sec: Sec, installed: Boolean, status: String?, 
                     " · " + f.loaders.joinToString(", ") { prettyLoader(it) },
                 color = VxTextMuted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
-            status?.takeIf { it != "Загрузка…" && it != "Установлено" }?.let {
+            status?.takeIf { it != tr("Loading…") && it != tr("Installed") }?.let {
                 Text(it, color = MOD_RED, fontSize = 10.sp, maxLines = 2)
             }
         }

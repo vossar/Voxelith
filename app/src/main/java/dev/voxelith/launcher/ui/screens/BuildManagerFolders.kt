@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,10 +53,10 @@ private fun bmSize(f: File): Long =
     if (f.isFile) f.length() else f.walkTopDown().filter { it.isFile }.sumOf { it.length() }
 
 private fun bmFmt(b: Long): String = when {
-    b >= (1L shl 30) -> String.format(Locale.US, "%.1f ГБ", b / 1073741824.0)
+    b >= (1L shl 30) -> String.format(Locale.US, tr("%.1f GB"), b / 1073741824.0)
     b >= (1L shl 20) -> String.format(Locale.US, "%.1f MB", b / 1048576.0)
-    b >= (1L shl 10) -> "${b shr 10} КБ"
-    else -> "$b Б"
+    b >= (1L shl 10) -> tr("{0} KB", b shr 10)
+    else -> tr("{0} B", b)
 }
 
 /** Содержимое папки версии: список, размер, копирование пути по нажатию, удаление с подтверждением. */
@@ -77,7 +78,7 @@ internal fun BmFolder(id: String, sub: String, empty: String, thumbs: Boolean = 
     val rows = list
     if (rows == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("Загрузка...", color = VxTextSecondary, fontSize = 15.sp)
+            Text(tr("Loading..."), color = VxTextSecondary, fontSize = 15.sp)
         }
         return
     }
@@ -91,7 +92,7 @@ internal fun BmFolder(id: String, sub: String, empty: String, thumbs: Boolean = 
     val ls = rememberLazyListState()
     Column(Modifier.fillMaxSize()) {
         Text(
-            "${rows.size} шт. · ${bmFmt(rows.sumOf { it.second })} · нажмите, чтобы скопировать путь",
+            tr("{0} items · {1} · tap to copy the path", rows.size, bmFmt(rows.unzip().second.sum())),
             color = VxTextMuted, fontSize = 11.sp, modifier = Modifier.padding(bottom = 6.dp)
         )
         LazyColumn(
@@ -100,12 +101,13 @@ internal fun BmFolder(id: String, sub: String, empty: String, thumbs: Boolean = 
             state = ls
         ) {
             items(rows, key = { it.first.absolutePath }) { (f, size) ->
-                val shape = RoundedCornerShape(14.dp)
+                val shape = RoundedCornerShape(if (dev.voxelith.launcher.ui.engine.LocalTile.current) 6.dp else 14.dp)
+                val tile = dev.voxelith.launcher.ui.engine.LocalTile.current
                 Row(
-                    Modifier.fillMaxWidth().clip(shape).background(VxSurface).border(1.dp, VxBorder, shape)
+                    Modifier.fillMaxWidth().clip(shape).background(if (tile) androidx.compose.ui.graphics.Color.Transparent else VxSurface).border(1.dp, VxBorder, shape)
                         .clickable {
                             clip.setText(AnnotatedString(f.absolutePath))
-                            Toast.makeText(ctx, "Путь скопирован", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(ctx, tr("Path copied"), Toast.LENGTH_SHORT).show()
                         }
                         .padding(start = 10.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -129,7 +131,7 @@ internal fun BmFolder(id: String, sub: String, empty: String, thumbs: Boolean = 
     toDelete?.let { f ->
         dev.voxelith.launcher.ui.tile.TileAlertDialog(
             onDismissRequest = { toDelete = null },
-            title = { Text("Удалить?") },
+            title = { Text(tr("Delete?")) },
             text = { Text(f.name) },
             confirmButton = {
                 dev.voxelith.launcher.ui.tile.DlgBtn("delete", onClick = { toDelete = null; Thread { f.deleteRecursively(); tick++ }.start() }, danger = true)

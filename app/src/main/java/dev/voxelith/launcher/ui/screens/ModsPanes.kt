@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.engine.LocalTile
 import dev.voxelith.launcher.ui.tile.TileFileRow
 import dev.voxelith.launcher.ui.tile.TileVersionRow
@@ -105,21 +106,21 @@ internal fun InstalledPane(ctx: Context, instanceId: String, sec: Sec, version: 
                 runCatching {
                     val name = fileName(ctx, uri) ?: "file"
                     if (sec.type == "mod") {
-                        if (!name.endsWith(".jar", true)) error("Нужен файл .jar")
+                        if (!name.endsWith(".jar", true)) error(tr("A .jar file is required"))
                         ModManager.importFrom(ctx, instanceId, uri, name)
                     } else {
-                        if (!name.endsWith(".zip", true)) error("Нужен файл .zip")
+                        if (!name.endsWith(".zip", true)) error(tr("A .zip file is required"))
                         importInto(ctx, dir, uri, name)
                     }
                 }
             }
-            msg = r.fold({ "Добавлен: ${it.name}" }, { it.message ?: "Ошибка добавления" })
+            msg = r.fold({ tr("Added: {0}", it.name) }, { it.message ?: tr("Failed to add") })
             local++; onChanged()
         }
     }
 
     if (dir == null) {
-        Box(modifier) { Text("Установка сборок появится позже.", color = VxTextSecondary, modifier = Modifier.padding(vertical = 16.dp)) }
+        Box(modifier) { Text(tr("Modpack installation is coming later."), color = VxTextSecondary, modifier = Modifier.padding(vertical = 16.dp)) }
         return
     }
 
@@ -136,18 +137,18 @@ internal fun InstalledPane(ctx: Context, instanceId: String, sec: Sec, version: 
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SearchField(query, "Поиск", { query = it }, Modifier.weight(1f))
+                SearchField(query, tr("Search"), { query = it }, Modifier.weight(1f))
                 IconBtn(Ic.PLUS, MOD_DARK, { picker.launch(arrayOf("*/*")) }, bg = sec.color, box = 40.dp, icon = 20.dp)
             }
         }
         item {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    if (sec.type == "mod") "Включено $enabledCount из ${files.size}" else "Всего: ${files.size}",
+                    if (sec.type == "mod") tr("Enabled {0} of {1}", enabledCount, files.size) else tr("Total: {0}", files.size),
                     color = VxTextSecondary, fontSize = 11.sp, modifier = Modifier.weight(1f)
                 )
                 if (sec.type == "mod") {
-                    listOf("Все", "Вкл", "Выкл").forEachIndexed { i, t -> Pill(t, filter == i, sec.color, compact = true) { filter = i } }
+                    listOf(tr("All"), tr("On"), tr("Off")).forEachIndexed { i, t -> Pill(t, filter == i, sec.color, compact = true) { filter = i } }
                 }
             }
         }
@@ -156,14 +157,14 @@ internal fun InstalledPane(ctx: Context, instanceId: String, sec: Sec, version: 
         }
         msg?.let { m -> item { Text(m, color = sec.color, fontSize = 12.sp) } }
         if (files.isEmpty()) {
-            item { Text("Здесь пока пусто. Скачайте из каталога или добавьте свой файл.", color = VxTextSecondary, modifier = Modifier.padding(vertical = 10.dp)) }
+            item { Text(tr("Nothing here yet. Download from the catalog or add your own file."), color = VxTextSecondary, modifier = Modifier.padding(vertical = 10.dp)) }
         }
         itemsIndexed(shown, key = { _, f -> f.absolutePath }) { i, f ->
             val on = ModManager.isEnabled(f)
             if (LocalTile.current) {
                 TileFileRow(
                     name = if (sec.type == "mod") ModManager.displayName(f) else f.name,
-                    meta = sizeText(f) + if (on) "" else " · выключен",
+                    meta = sizeText(f) + if (on) "" else tr(" · disabled"),
                     on = on, isMod = sec.type == "mod",
                     onToggle = { ModManager.setEnabled(f, it); local++; onChanged() },
                     onDelete = { toDelete = f }
@@ -184,7 +185,7 @@ internal fun InstalledPane(ctx: Context, instanceId: String, sec: Sec, version: 
                         color = if (on) VxText else VxTextMuted, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
-                    Text(sizeText(f) + if (on) "" else " · выключен", color = VxTextSecondary, fontSize = 10.sp)
+                    Text(sizeText(f) + if (on) "" else tr(" · disabled"), color = VxTextSecondary, fontSize = 10.sp)
                 }
                 if (sec.type == "mod") {
                     Switch(thumbContent = vxThumb(on), checked = on, onCheckedChange = { ModManager.setEnabled(f, it); local++; onChanged() })
@@ -197,7 +198,7 @@ internal fun InstalledPane(ctx: Context, instanceId: String, sec: Sec, version: 
     toDelete?.let { f ->
         dev.voxelith.launcher.ui.tile.TileAlertDialog(
             onDismissRequest = { toDelete = null },
-            title = { Text("Удалить?") },
+            title = { Text(tr("Delete?")) },
             text = { Text(f.name) },
             confirmButton = {
                 dev.voxelith.launcher.ui.tile.DlgBtn("delete", onClick = {
@@ -251,7 +252,7 @@ internal fun verDate(t: String): String {
         val p = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US)
         p.timeZone = java.util.TimeZone.getTimeZone("UTC")
         val d = p.parse(t.substring(0, 19)) ?: return ""
-        java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.MEDIUM).format(d)
+        java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.forLanguageTag(dev.voxelith.launcher.core.I18n.code), "dMMMyyyyHHmm"), java.util.Locale.forLanguageTag(dev.voxelith.launcher.core.I18n.code)).format(d)
     }.getOrDefault("")
 }
 
@@ -279,7 +280,7 @@ internal fun VersionsPane(sec: Sec, onSelect: (String) -> Unit, modifier: Modifi
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                error = e.message ?: "Ошибка загрузки"
+                error = e.message ?: tr("Load error")
             }
             loading = false
         }
@@ -296,7 +297,7 @@ internal fun VersionsPane(sec: Sec, onSelect: (String) -> Unit, modifier: Modifi
                 tick++
             } catch (e: Exception) {
                 progress.remove(item.id)
-                error = "Ошибка: ${e.message}"
+                error = tr("Error: {0}", e.message)
             }
         }
     }
@@ -340,7 +341,7 @@ internal fun VersionsPane(sec: Sec, onSelect: (String) -> Unit, modifier: Modifi
                     Pill(verTypeLabel(v), type == v, sec.color) { type = v }
                 }
             }
-            SearchField(query, "Поиск", { query = it }, Modifier.weight(1f))
+            SearchField(query, tr("Search"), { query = it }, Modifier.weight(1f))
             Text(
                 "↻", color = VxTextSecondary, fontSize = 20.sp,
                 modifier = Modifier.clip(RoundedCornerShape(50)).clickable { load() }.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -357,7 +358,7 @@ internal fun VersionsPane(sec: Sec, onSelect: (String) -> Unit, modifier: Modifi
             if (loading && shown.isEmpty()) {
                 items(4) { SkeletonCard() }
             } else if (shown.isEmpty() && error == null) {
-                item { Text("Ничего не найдено", color = VxTextSecondary, modifier = Modifier.padding(vertical = 16.dp)) }
+                item { Text(tr("Nothing found"), color = VxTextSecondary, modifier = Modifier.padding(vertical = 16.dp)) }
             }
             itemsIndexed(shown, key = { _, v -> v.id }) { i, v ->
 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.drumItem(vxLs1, i)) {

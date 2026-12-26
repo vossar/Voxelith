@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.graphics.Color
@@ -24,26 +25,26 @@ class Opt(
 /** Реестр всех настроек интерфейса. Чтобы добавить опцию, добавьте строку в OPTS. */
 object UiCfg {
     val OPTS: List<Opt> = listOf(
-        Opt("home.header", "Главная", "Шапка: приветствие и аккаунт", OptType.BOOL),
-        Opt("home.cube", "Главная", "Кубик в карточке запуска", OptType.BOOL),
-        Opt("home.stats", "Главная", "Статистика запусков", OptType.BOOL),
-        Opt("home.javahint", "Главная", "Подсказка по Java", OptType.BOOL),
-        Opt("home.tiles", "Главная", "Плитки: версии, аккаунты, настройки", OptType.BOOL),
+        Opt("home.header", tr("Home"), tr("Header: greeting and account"), OptType.BOOL),
+        Opt("home.cube", tr("Home"), tr("Cube on the launch card"), OptType.BOOL),
+        Opt("home.stats", tr("Home"), tr("Launch statistics"), OptType.BOOL),
+        Opt("home.javahint", tr("Home"), tr("Java hint"), OptType.BOOL),
+        Opt("home.tiles", tr("Home"), tr("Tiles: versions, accounts, settings"), OptType.BOOL),
 
 
-        Opt("theme.mode", "Цвет", "Источник цвета", OptType.CHOICE, def = 0, choices = listOf("Палитра", "Свой цвет")),
-        Opt("theme.hue", "Цвет", "Свой оттенок", OptType.SLIDER, def = 170, min = 0, max = 359, unit = "°"),
-        Opt("theme.sat", "Цвет", "Насыщенность своего цвета", OptType.SLIDER, def = 60, min = 20, max = 100, unit = "%"),
+        Opt("theme.mode", tr("Color"), tr("Color source"), OptType.CHOICE, def = 0, choices = listOf(tr("Palette"), tr("Custom color"))),
+        Opt("theme.hue", tr("Color"), tr("Custom hue"), OptType.SLIDER, def = 170, min = 0, max = 359, unit = "°"),
+        Opt("theme.sat", tr("Color"), tr("Custom color saturation"), OptType.SLIDER, def = 60, min = 20, max = 100, unit = "%"),
 
 
-        Opt("fx.appear", "Эффекты", "Плавное появление карточек", OptType.BOOL),
-        Opt("fx.tilt", "Эффекты", "Наклон карточки по датчику", OptType.BOOL),
-        Opt("fx.confetti", "Эффекты", "Конфетти после установки", OptType.BOOL),
-        Opt("fx.trans", "Эффекты", "Анимация переходов между окнами", OptType.CHOICE, def = 0,
-            choices = listOf("Желе", "Плавная", "Сдвиг", "Зум", "Подъём", "Без анимации")),
-        Opt("ui.radius", "Оформление", "Скругление карточек", OptType.SLIDER, def = 28, min = 6, max = 36, unit = " dp"),
-        Opt("ui.pad", "Оформление", "Внутренний отступ карточек", OptType.SLIDER, def = 14, min = 8, max = 28, unit = " dp"),
-        Opt("ui.title", "Оформление", "Размер заголовков карточек", OptType.SLIDER, def = 15, min = 13, max = 24, unit = " sp")
+        Opt("fx.appear", tr("Effects"), tr("Smooth card appearance"), OptType.BOOL),
+        Opt("fx.tilt", tr("Effects"), tr("Card tilt by sensor"), OptType.BOOL),
+        Opt("fx.confetti", tr("Effects"), tr("Confetti after installation"), OptType.BOOL),
+        Opt("fx.trans", tr("Effects"), tr("Window transition animation"), OptType.CHOICE, def = 0,
+            choices = listOf(tr("Jelly"), tr("Smooth"), tr("Slide"), tr("Zoom"), tr("Rise"), tr("No animation"))),
+        Opt("ui.radius", tr("Appearance"), tr("Card rounding"), OptType.SLIDER, def = 28, min = 6, max = 36, unit = " dp"),
+        Opt("ui.pad", tr("Appearance"), tr("Card inner padding"), OptType.SLIDER, def = 14, min = 8, max = 28, unit = " dp"),
+        Opt("ui.title", tr("Appearance"), tr("Card title size"), OptType.SLIDER, def = 15, min = 13, max = 24, unit = " sp")
     )
 
     private val byKey = OPTS.associateBy { it.key }
@@ -110,7 +111,7 @@ object UiCfg {
         if (cached != null && k == cacheKey) return cached
         val h = hue.toFloat().coerceIn(0f, 359.9f)
         val s = (sat / 100f).coerceIn(0.2f, 1f)
-        val v = VxAccentSet("Свой цвет", Color.hsv(h, s, 0.95f), Color.hsv(h, s * 0.5f, 1f), Color.hsv(h, s, 0.28f))
+        val v = VxAccentSet(tr("Custom color"), Color.hsv(h, s, 0.95f), Color.hsv(h, s * 0.5f, 1f), Color.hsv(h, s, 0.28f))
         cacheVal = v; cacheKey = k
         return v
     }

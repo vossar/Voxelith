@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.tile
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -87,19 +88,7 @@ private fun MenuRow(v: ImageVector, label: String, color: Color = VxText, onClic
 }
 
 /** VersionRename отвечает по-русски, это окно английское. */
-private fun en(s: String) = when {
-    s.startsWith("Введите") -> "Enter a name"
-    s.startsWith("Имя не изменилось") -> "Name is unchanged"
-    s.startsWith("Недопустимый") -> "Invalid character: " + s.substringAfter(": ")
-    s.startsWith("Пробел") -> "No spaces at the start or end"
-    s.startsWith("Имя не может") -> "Name can't end with a dot"
-    s.startsWith("Слишком") -> "Name is too long (max 100)"
-    s.startsWith("Сборка с таким") -> "This name already exists"
-    s.startsWith("Папка сборки") -> "Build folder not found"
-    s.startsWith("От этой") -> "Other builds depend on this one: " + s.substringAfter(": ").substringBefore(". ")
-    s.startsWith("Не удалось") -> "Couldn't rename the folder"
-    else -> s
-}
+private fun en(s: String) = s
 
 @Composable
 fun BuildRowActions(pinned: Boolean, onPin: () -> Unit, onConfig: () -> Unit, onMore: () -> Unit) {

@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
@@ -42,7 +43,7 @@ object Pages {
     const val HOME = "home"
 
     val all: List<PageDef> = listOf(
-        PageDef(HOME, "Главная", alwaysVisible = true,
+        PageDef(HOME, tr("Home"), alwaysVisible = true,
             icon = { c -> Icon(painterResource(R.drawable.ic_nav_play), null, tint = c, modifier = Modifier.size(22.dp)) },
             content = { p ->
                 if (dev.voxelith.launcher.ui.engine.VxEditor.newHome) NewHomeScreen(
@@ -57,16 +58,16 @@ object Pages {
                     onPickAccount = p.setAccount, onSelectVersion = p.setVersion
                 )
             }),
-        PageDef("mods", "Скачать", alwaysVisible = true,
+        PageDef("mods", tr("Download"), alwaysVisible = true,
             icon = { c -> VxIcon(Ic.DOWNLOAD, c, 22.dp) },
             content = { p -> ModsScreen(context = p.context, instanceId = p.instanceId, onSelectVersion = p.setVersion) }),
-        PageDef("accounts", "Аккаунты",
+        PageDef("accounts", tr("Accounts"),
             icon = { c -> Icon(painterResource(R.drawable.ic_accounts), null, tint = c, modifier = Modifier.size(22.dp)) },
             content = { p -> AccountsScreen(selected = p.account, onSelect = p.setAccount) }),
-        PageDef("settings", "Настройки", alwaysVisible = true,
+        PageDef("settings", tr("Settings"), alwaysVisible = true,
             icon = { c -> Icon(painterResource(R.drawable.ic_settings), null, tint = c, modifier = Modifier.size(22.dp)) },
             content = { p -> SettingsScreen(onAdvanced = p.onAdvanced) }),
-        PageDef("logs", "Отчёт",
+        PageDef("logs", tr("Report"),
             icon = { c ->
                 Canvas(Modifier.size(22.dp)) {
                     listOf(0.30f, 0.50f, 0.70f).forEach { y ->
@@ -76,7 +77,7 @@ object Pages {
                 }
             },
             content = { _ -> LogsScreen() }),
-        PageDef("about", "О нас",
+        PageDef("about", tr("About"),
             icon = { c -> Icon(painterResource(R.drawable.ic_nav_info), null, tint = c, modifier = Modifier.size(22.dp)) },
             content = { _ -> AboutScreen() })
     )

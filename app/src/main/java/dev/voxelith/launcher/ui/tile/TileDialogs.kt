@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.tile
 
+import dev.voxelith.launcher.core.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -68,9 +69,9 @@ private fun DFrame(onDismiss: () -> Unit, content: @Composable ColumnScope.() ->
 fun InstallDoneDialog() {
     val id = InstallNotice.done ?: return
     DFrame(onDismiss = { InstallNotice.done = null }) {
-        DText("Установка завершена", bold = true, size = 15)
+        DText(tr("Installation complete"), bold = true, size = 15)
         Spacer(Modifier.height(8.dp))
-        DText("Версия «$id» успешно установлена.", VxTextSecondary)
+        DText(tr("Version \"{0}\" was installed successfully.", id), VxTextSecondary)
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             DBtn("ok") { InstallNotice.done = null }

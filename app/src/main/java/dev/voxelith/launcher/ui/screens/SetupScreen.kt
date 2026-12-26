@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.components.fadingEdges
 import dev.voxelith.launcher.ui.components.thinScrollbar
 import dev.voxelith.launcher.ui.components.drumItem
@@ -543,7 +544,7 @@ private fun SidePanel(c: SetupController, onFinish: () -> Unit, modifier: Modifi
             Spacer(Modifier.width(10.dp))
             Column {
                 BrandTitle()
-                Text("Первый запуск", color = TextDim, fontSize = 12.sp)
+                Text(tr("First run"), color = TextDim, fontSize = 12.sp)
             }
         }
         BoxWithConstraints(
@@ -551,7 +552,7 @@ private fun SidePanel(c: SetupController, onFinish: () -> Unit, modifier: Modifi
             contentAlignment = Alignment.Center
         ) {
             val d = minOf(maxWidth, maxHeight)
-            OverallRing(c.overall, c.phase == SetupPhase.DONE, d.coerceAtMost(150.dp), "${c.doneCount} из ${c.items.size}")
+            OverallRing(c.overall, c.phase == SetupPhase.DONE, d.coerceAtMost(150.dp), tr("{0} of {1}", c.doneCount, c.items.size))
         }
         StatusText(c)
         Spacer(Modifier.height(10.dp))
@@ -586,10 +587,10 @@ private fun CompactHeader(c: SetupController) {
 @Composable
 private fun ActionButton(c: SetupController, onFinish: () -> Unit, modifier: Modifier) {
     when (c.phase) {
-        SetupPhase.READY -> PrimaryButton("Установить", true, false, listOf(Blue, Cyan), { c.start() }, modifier)
-        SetupPhase.RUNNING -> PrimaryButton("Установка… ${(c.overall * 100).toInt()}%", false, true, listOf(Blue, Cyan), {}, modifier)
-        SetupPhase.ERROR -> PrimaryButton("Повторить", true, false, listOf(Color(0xFFFF8A5B), Red), { c.start() }, modifier)
-        SetupPhase.DONE -> PrimaryButton("Играть", true, false, listOf(Green, Cyan), onFinish, modifier)
+        SetupPhase.READY -> PrimaryButton(tr("Install"), true, false, listOf(Blue, Cyan), { c.start() }, modifier)
+        SetupPhase.RUNNING -> PrimaryButton(tr("Installing… {0}%", (c.overall * 100).toInt()), false, true, listOf(Blue, Cyan), {}, modifier)
+        SetupPhase.ERROR -> PrimaryButton(tr("Retry"), true, false, listOf(Color(0xFFFF8A5B), Red), { c.start() }, modifier)
+        SetupPhase.DONE -> PrimaryButton(tr("Play"), true, false, listOf(Green, Cyan), onFinish, modifier)
     }
 }
 

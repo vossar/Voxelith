@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.runtime
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.core.Net
 import dev.voxelith.launcher.core.Prefs
 import android.content.Context
@@ -120,7 +121,7 @@ object DriverManager {
 
         Net.download(url, tmp, null) { read, _ ->
             status(
-                "Скачивание драйвера: ${read / 1048576} MB"
+                tr("Downloading driver: {0} MB", read / 1048576)
             )
         }
 
@@ -143,7 +144,7 @@ object DriverManager {
     ) {
         val d = dir(c)
 
-        status("Распаковка драйвера...")
+        status(tr("Unpacking driver..."))
 
         d.deleteRecursively()
         d.mkdirs()
@@ -154,6 +155,6 @@ object DriverManager {
             Net.untarXz(archive, d)
         }
 
-        status("Драйвер ${Prefs.renderer} установлен")
+        status(tr("Driver {0} installed", Prefs.renderer))
     }
 }

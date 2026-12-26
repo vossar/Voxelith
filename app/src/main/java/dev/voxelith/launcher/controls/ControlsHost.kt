@@ -70,6 +70,7 @@ class ControlsHost(ctx: Context, private val isActive: () -> Boolean) : FrameLay
     }
 
     init {
+        BridgeReady.check = isActive
         HudState.load(ctx)
         CDens.d = ctx.resources.displayMetrics.density
         ControlsEditorEntry.open = { startEdit() }
@@ -82,9 +83,11 @@ class ControlsHost(ctx: Context, private val isActive: () -> Boolean) : FrameLay
         cv.setContent {
             val screen = IntSize(resources.displayMetrics.widthPixels, resources.displayMetrics.heightPixels)
             Box(Modifier.fillMaxSize().then(Modifier.touchControllerInputModifier(screen))) {
-                if (editing.value) ControlsEditor(context, editId) { editing.value = false; reload(); ime.requestFocus() }
-                ControlsOverlay(engine, layoutState.value, menuOpen = menuOpen.value)
-                MenuBall(menuOpen.value)
+                if (editing.value) ControlsEditor(context, editId, onClose = { editing.value = false; reload(); ime.requestFocus() }, overGame = true)
+                if (!editing.value) {
+                    ControlsOverlay(engine, layoutState.value, menuOpen = menuOpen.value)
+                    MenuBall(menuOpen.value)
+                }
                 dev.voxelith.launcher.terracotta.TerracottaGameHost(tcMenu.value) { tcMenu.value = false; ime.requestFocus() }
                 ControlsMenu(
                     menuOpen.value, context, engine,
@@ -167,11 +170,11 @@ class ControlsHost(ctx: Context, private val isActive: () -> Boolean) : FrameLay
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (!isActive()) return false
         if (menuOpen.value || editing.value || tcMenu.value) { ballPtr = -1; tc.clear(); super.dispatchTouchEvent(ev); return true }
         val slop = 8f * resources.displayMetrics.density
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                requestUnbufferedDispatch(ev)
                 val i = ev.actionIndex
                 val id = ev.getPointerId(i)
                 val x = ev.getX(i)

@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.versions
 
+import dev.voxelith.launcher.core.tr
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -49,11 +50,11 @@ class InstallService : Service() {
         val done = DlCtl.done
         val pct = if (total > 0) ((done * 100) / total).toInt().coerceIn(0, 100) else 0
         val sp = DlCtl.speed
-        var text = if (total > 0) "$pct%" else "Подготовка…"
+        var text = if (total > 0) "$pct%" else tr("Preparing…")
         if (total > 0 && sp > 0) text += "  ·  " + String.format(Locale.US, "%.1f", sp / 1048576.0) + " MB/s"
         return Notification.Builder(this, CH_RUN)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle("Установка: $title")
+            .setContentTitle(tr("Installing: {0}", title))
             .setContentText(text)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
@@ -72,8 +73,8 @@ class InstallService : Service() {
 
         fun channels(c: Context) {
             val nm = c.getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(NotificationChannel(CH_RUN, "Установка версий", NotificationManager.IMPORTANCE_LOW))
-            nm.createNotificationChannel(NotificationChannel(CH_DONE, "Установка завершена", NotificationManager.IMPORTANCE_DEFAULT))
+            nm.createNotificationChannel(NotificationChannel(CH_RUN, tr("Installing versions"), NotificationManager.IMPORTANCE_LOW))
+            nm.createNotificationChannel(NotificationChannel(CH_DONE, tr("Installation complete"), NotificationManager.IMPORTANCE_DEFAULT))
         }
 
         private fun openApp(c: Context): PendingIntent? {
@@ -106,8 +107,8 @@ class InstallService : Service() {
                 channels(app)
                 val n = Notification.Builder(app, CH_DONE)
                     .setSmallIcon(android.R.drawable.stat_sys_download_done)
-                    .setContentTitle(if (ok != null) "Установка завершена" else "Установка не завершена")
-                    .setContentText(if (ok != null) "Версия «$ok» успешно установлена" else name)
+                    .setContentTitle(if (ok != null) tr("Installation complete") else tr("Installation not finished"))
+                    .setContentText(if (ok != null) tr("Version \"{0}\" was installed successfully", ok) else name)
                     .setAutoCancel(true)
                     .setContentIntent(openApp(app))
                     .build()

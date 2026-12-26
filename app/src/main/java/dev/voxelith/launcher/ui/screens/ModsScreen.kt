@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import androidx.compose.animation.togetherWith
 import dev.voxelith.launcher.ui.engine.vxEdit
 
@@ -97,36 +98,36 @@ internal class Sec(val type: String, val name: String, val icon: Ic, val fixed: 
 }
 
 internal val SECS = listOf(
-    Sec("version", "Версии", Ic.DOWNLOAD, Color(0xFF93C5FD)),
-    Sec("mod", "Моды", Ic.MOD, null),
-    Sec("resourcepack", "Ресурс-паки", Ic.PACK, Color(0xFFFCD34D)),
-    Sec("shader", "Шейдеры", Ic.SHADER, Color(0xFFC4B5FD)),
-    Sec("modpack", "Сборки", Ic.BOX, Color(0xFFF9A8D4))
+    Sec("version", tr("Versions"), Ic.DOWNLOAD, Color(0xFF93C5FD)),
+    Sec("mod", tr("Mods"), Ic.MOD, null),
+    Sec("resourcepack", tr("Resource packs"), Ic.PACK, Color(0xFFFCD34D)),
+    Sec("shader", tr("Shaders"), Ic.SHADER, Color(0xFFC4B5FD)),
+    Sec("modpack", tr("Modpacks"), Ic.BOX, Color(0xFFF9A8D4))
 )
 
 internal val SORTS = listOf(
-    "Релевантность" to "relevance",
-    "Загрузки" to "downloads",
-    "Подписчики" to "follows",
-    "Новые" to "newest",
-    "Обновлённые" to "updated"
+    tr("Relevance") to "relevance",
+    tr("Downloads") to "downloads",
+    tr("Followers") to "follows",
+    tr("Newest") to "newest",
+    tr("Updated") to "updated"
 )
 
 internal val CAT_RU = mapOf(
-    "optimization" to "Оптимизация", "library" to "Библиотеки", "utility" to "Утилиты",
-    "technology" to "Технологии", "magic" to "Магия", "adventure" to "Приключения",
-    "decoration" to "Декор", "equipment" to "Снаряжение", "food" to "Еда",
-    "game-mechanics" to "Механики", "management" to "Управление", "mobs" to "Мобы",
-    "storage" to "Хранение", "transportation" to "Транспорт", "worldgen" to "Генерация мира",
-    "social" to "Социальное", "economy" to "Экономика", "minigame" to "Мини-игры",
-    "cursed" to "Проклятое", "realistic" to "Реализм", "vanilla-like" to "Как в ваниле",
-    "fantasy" to "Фэнтези", "themed" to "Тематические", "simplistic" to "Минимализм",
-    "tweaks" to "Правки", "gui" to "Интерфейс", "blocks" to "Блоки", "items" to "Предметы",
-    "entities" to "Сущности", "environment" to "Окружение", "fonts" to "Шрифты",
-    "locale" to "Локализация", "combat" to "Бой", "modded" to "Для модов", "models" to "Модели",
-    "core-shaders" to "Шейдеры ядра", "cartoon" to "Мультяшные", "semi-realistic" to "Полуреализм",
-    "multiplayer" to "Мультиплеер", "kitchen-sink" to "Всё в одном", "lightweight" to "Лёгкие",
-    "quests" to "Квесты", "challenging" to "Сложные"
+    "optimization" to tr("Optimization"), "library" to tr("Libraries"), "utility" to tr("Utility"),
+    "technology" to tr("Technology"), "magic" to tr("Magic"), "adventure" to tr("Adventure"),
+    "decoration" to tr("Decoration"), "equipment" to tr("Equipment"), "food" to tr("Food"),
+    "game-mechanics" to tr("Mechanics"), "management" to tr("Management"), "mobs" to tr("Mobs"),
+    "storage" to tr("Storage"), "transportation" to tr("Transportation"), "worldgen" to tr("World generation"),
+    "social" to tr("Social"), "economy" to tr("Economy"), "minigame" to tr("Minigames"),
+    "cursed" to tr("Cursed"), "realistic" to tr("Realistic"), "vanilla-like" to tr("Vanilla-like"),
+    "fantasy" to tr("Fantasy"), "themed" to tr("Themed"), "simplistic" to tr("Simplistic"),
+    "tweaks" to tr("Tweaks"), "gui" to tr("Interface"), "blocks" to tr("Blocks"), "items" to tr("Items"),
+    "entities" to tr("Entities"), "environment" to tr("Environment"), "fonts" to tr("Fonts"),
+    "locale" to tr("Localization"), "combat" to tr("Combat"), "modded" to tr("For mods"), "models" to tr("Models"),
+    "core-shaders" to tr("Core shaders"), "cartoon" to tr("Cartoon"), "semi-realistic" to tr("Semi-realistic"),
+    "multiplayer" to tr("Multiplayer"), "kitchen-sink" to tr("All in one"), "lightweight" to tr("Lightweight"),
+    "quests" to tr("Quests"), "challenging" to tr("Challenging")
 )
 
 internal fun catLabel(n: String): String =
@@ -189,23 +190,23 @@ internal fun fmt(n: Long): String = when {
 internal fun ago(iso: String): String = runCatching {
     val d = java.time.Duration.between(java.time.Instant.parse(iso), java.time.Instant.now()).toDays()
     when {
-        d < 1 -> "сегодня"
-        d < 30 -> "$d дн. назад"
-        d < 365 -> "${d / 30} мес. назад"
-        else -> "${d / 365} г. назад"
+        d < 1 -> tr("today")
+        d < 30 -> tr("{0} d ago", d)
+        d < 365 -> tr("{0} mo ago", d / 30)
+        else -> tr("{0} y ago", d / 365)
     }
 }.getOrDefault("")
 
 internal fun channelRu(c: String): String = when (c) {
-    "release" -> "Стабильная"
-    "beta" -> "Бета"
-    else -> "Альфа"
+    "release" -> tr("Release")
+    "beta" -> tr("Beta")
+    else -> tr("Alpha")
 }
 
 internal fun sizeText(f: File): String {
-    if (f.isDirectory) return "папка"
+    if (f.isDirectory) return tr("folder")
     val b = f.length()
-    return if (b >= 1048576) String.format(Locale.US, "%.1f MB", b / 1048576.0) else "${b / 1024} КБ"
+    return if (b >= 1048576) String.format(Locale.US, "%.1f MB", b / 1048576.0) else tr("{0} KB", b / 1024)
 }
 
 internal class BS(startMc: String, startLoader: String?) {
@@ -295,7 +296,7 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
-            if (cp == null) { hits = emptyList(); total = 0; error = e.message ?: "Ошибка загрузки" }
+            if (cp == null) { hits = emptyList(); total = 0; error = e.message ?: tr("Load error") }
         } finally {
             loading = false
         }
@@ -320,7 +321,7 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
-            files = emptyList(); filesError = e.message ?: "Ошибка загрузки"
+            files = emptyList(); filesError = e.message ?: tr("Load error")
         } finally {
             filesLoading = false
         }
@@ -343,23 +344,23 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
     fun quickInstall(hit: BrowseHit, setStatus: (String) -> Unit) {
         if (hit.type == "modpack") {
             scope.launch {
-                setStatus("Загрузка…")
+                setStatus(tr("Loading…"))
                 val r = withContext(Dispatchers.IO) {
                     runCatching { MrpackInstaller.install(context, hit.id, null, hit.iconUrl) { setStatus(it) } }
                 }
                 r.onSuccess { id ->
-                    dev.voxelith.launcher.versions.VersionsRepo.bump(); setStatus("Установлено: $id"); installedIds[hit.id] = true; tick++; Unit
-                }.onFailure { setStatus(it.message ?: "Ошибка установки") }
+                    dev.voxelith.launcher.versions.VersionsRepo.bump(); setStatus(tr("Installed: {0}", id)); installedIds[hit.id] = true; tick++; Unit
+                }.onFailure { setStatus(it.message ?: tr("Installation failed")) }
             }
             return
         }
         scope.launch {
-            setStatus("Загрузка…")
+            setStatus(tr("Loading…"))
             val r = withContext(Dispatchers.IO) {
                 runCatching {
                     val f = ModrinthBrowse.versions(
                         hit.id, st.mc.ifBlank { null }, if (hit.type == "mod") st.loader else null
-                    ).firstOrNull() ?: error("Нет файла для ${st.mc.ifBlank { "этой версии" }}")
+                    ).firstOrNull() ?: error(tr("No file for {0}", st.mc.ifBlank { tr("this version") }))
                     installWithDeps(
                         context, instanceId, hit.type, f,
                         st.mc.ifBlank { null }, if (hit.type == "mod") st.loader else null
@@ -368,28 +369,28 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
             }
             r.onSuccess { deps ->
                 if (deps.isNotEmpty()) android.widget.Toast.makeText(
-                    context, "Также установлено: " + deps.joinToString(", "), android.widget.Toast.LENGTH_LONG
+                    context, tr("Also installed: ") + deps.joinToString(", "), android.widget.Toast.LENGTH_LONG
                 ).show()
-                setStatus("Установлено"); installedIds[hit.id] = true; tick++; Unit
-            }.onFailure { setStatus(it.message ?: "Ошибка установки") }
+                setStatus(tr("Installed")); installedIds[hit.id] = true; tick++; Unit
+            }.onFailure { setStatus(it.message ?: tr("Installation failed")) }
         }
     }
 
     fun installFile(hit: BrowseHit, f: FileVer) {
         if (hit.type == "modpack") {
             scope.launch {
-                fileStatus[f.id] = "Загрузка…"
+                fileStatus[f.id] = tr("Loading…")
                 val r = withContext(Dispatchers.IO) {
                     runCatching { MrpackInstaller.install(context, hit.id, f, hit.iconUrl) { fileStatus[f.id] = it } }
                 }
                 r.onSuccess { id ->
-                    dev.voxelith.launcher.versions.VersionsRepo.bump(); fileStatus[f.id] = "Установлено: $id"; installedIds[hit.id] = true; tick++; Unit
-                }.onFailure { fileStatus[f.id] = it.message ?: "Ошибка" }
+                    dev.voxelith.launcher.versions.VersionsRepo.bump(); fileStatus[f.id] = tr("Installed: {0}", id); installedIds[hit.id] = true; tick++; Unit
+                }.onFailure { fileStatus[f.id] = it.message ?: tr("Error") }
             }
             return
         }
         scope.launch {
-            fileStatus[f.id] = "Загрузка…"
+            fileStatus[f.id] = tr("Loading…")
             val r = withContext(Dispatchers.IO) {
                 runCatching {
                     installWithDeps(
@@ -400,10 +401,10 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
             }
             r.onSuccess { deps ->
                 if (deps.isNotEmpty()) android.widget.Toast.makeText(
-                    context, "Также установлено: " + deps.joinToString(", "), android.widget.Toast.LENGTH_LONG
+                    context, tr("Also installed: ") + deps.joinToString(", "), android.widget.Toast.LENGTH_LONG
                 ).show()
-                fileStatus[f.id] = "Установлено"; installedIds[hit.id] = true; tick++; Unit
-            }.onFailure { fileStatus[f.id] = it.message ?: "Ошибка" }
+                fileStatus[f.id] = tr("Installed"); installedIds[hit.id] = true; tick++; Unit
+            }.onFailure { fileStatus[f.id] = it.message ?: tr("Error") }
         }
     }
 
@@ -439,15 +440,15 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
     val dir = remember(sec.type) { dirFor(context, instanceId, sec.type) }
     val warn: String? =
         if (sec.type == "mod" && st.tab == 0 && (gameVersion.isBlank() || gameLoader == null))
-            (if (gameVersion.isBlank()) "Версия не выбрана"
-                else if (gameMc.isEmpty()) "Для Alpha и Beta моды недоступны"
-                else "Нет загрузчика: моды не загрузятся")
+            (if (gameVersion.isBlank()) tr("No version selected")
+                else if (gameMc.isEmpty()) tr("Mods are not available for Alpha and Beta")
+                else tr("No loader: mods will not load"))
         else null
 
     val pager: @Composable () -> Unit = {
         PagerBar(
             st.page, pages,
-            warn ?: (if (st.favOnly) "Избранное: ${shown.size}" else "Найдено: $total"),
+            warn ?: (if (st.favOnly) tr("Favorites: {0}", shown.size) else tr("Found: {0}", total)),
             warn != null, sec.color
         ) { st.page = it }
     }
@@ -470,13 +471,13 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
         }
     }
     val filterPanel: @Composable (Int, Modifier) -> Unit = { cols, m ->
-        FilterPanel(st, sec, cols, { resetFilters() }, m.vxEdit("mods.filters", "Фильтры"))
+        FilterPanel(st, sec, cols, { resetFilters() }, m.vxEdit("mods.filters", tr("Filters")))
     }
 
     picker?.let { run ->
         dev.voxelith.launcher.ui.tile.TileAlertDialog(
             onDismissRequest = { picker = null },
-            title = { Text("Установить для каких версий игры?") },
+            title = { Text(tr("Install for which game versions?")) },
             text = {
                 val vxLs1 = androidx.compose.foundation.lazy.rememberLazyListState()
                 LazyColumn(
@@ -516,7 +517,7 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
             Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(Modifier.vxEdit("mods.topbar", "Верхняя панель разделов")) { TopBar(st, sec, installedCount, wide) }
+            Box(Modifier.vxEdit("mods.topbar", tr("Top section bar"))) { TopBar(st, sec, installedCount, wide) }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 androidx.compose.animation.AnimatedContent(
                     targetState = st.section,
@@ -528,8 +529,8 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
                     label = "hub"
                 ) { _ ->
                 when {
-                    sec.type == "version" -> VersionsPane(sec, onSelectVersion, Modifier.fillMaxSize().vxEdit("mods.versions", "Список версий"))
-                    st.tab == 1 -> InstalledPane(context, instanceId, sec, tick, Modifier.fillMaxSize().vxEdit("mods.installed", "Установленное")) { tick++ }
+                    sec.type == "version" -> VersionsPane(sec, onSelectVersion, Modifier.fillMaxSize().vxEdit("mods.versions", tr("Version list")))
+                    st.tab == 1 -> InstalledPane(context, instanceId, sec, tick, Modifier.fillMaxSize().vxEdit("mods.installed", tr("Installed items"))) { tick++ }
                     detailFull -> detailPanel(Modifier.fillMaxSize())
                     wide -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {

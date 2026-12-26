@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -83,7 +84,7 @@ private fun LogBox(content: @Composable ColumnScope.() -> Unit) = Column(
 
 private fun chooser(ctx: Context, i: Intent) {
     runCatching { ctx.startActivity(Intent.createChooser(i, null)) }
-        .onFailure { Toast.makeText(ctx, "Нет приложения для отправки", Toast.LENGTH_SHORT).show() }
+        .onFailure { Toast.makeText(ctx, tr("No app to share with"), Toast.LENGTH_SHORT).show() }
 }
 
 internal fun upload(content: String): String {
@@ -125,8 +126,8 @@ fun LaunchLogDialog(id: String, onClose: () -> Unit) {
         LogBox {
             when (step) {
                 0 -> {
-                    LogBtn("Просмотреть", text != null) { step = 1 }
-                    LogBtn("Поделиться логом", text != null) {
+                    LogBtn(tr("View"), text != null) { step = 1 }
+                    LogBtn(tr("Share log"), text != null) {
                         runCatching {
                             val f = File(ctx.cacheDir, "share/launch.log")
                             f.parentFile?.mkdirs()
@@ -138,33 +139,33 @@ fun LaunchLogDialog(id: String, onClose: () -> Unit) {
                             chooser(ctx, i)
                         }.onFailure { error = it.toString(); step = 4 }
                     }
-                    LogBtn("Поделиться ссылкой", canUpload) { step = 2 }
-                    LogBtn("Закрыть") { onClose() }
+                    LogBtn(tr("Share link"), canUpload) { step = 2 }
+                    LogBtn(tr("Close")) { onClose() }
                 }
                 2 -> {
-                    Text("Лаунчер загрузит лог игры на открытый сайт mclo.gs. Вы получите ссылку, по которой лог увидит любой.", color = VxText, fontSize = 13.sp)
-                    LogBtn("Отправить") {
+                    Text(tr("The launcher will upload the game log to the public site mclo.gs. You get a link that lets anyone see the log."), color = VxText, fontSize = 13.sp)
+                    LogBtn(tr("Send")) {
                         step = 3
                         job = scope.launch {
                             val res = withContext(Dispatchers.IO) { runCatching { upload(text.orEmpty()) } }
                             res.onSuccess { url ->
                                 clip.setText(AnnotatedString(url))
-                                Toast.makeText(ctx, "Ссылка скопирована", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, tr("Link copied"), Toast.LENGTH_SHORT).show()
                                 chooser(ctx, Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url))
                                 step = 0
                             }.onFailure { error = it.message ?: it.toString(); step = 4 }
                         }
                     }
-                    LogBtn("Отмена") { step = 0 }
+                    LogBtn(tr("Cancel")) { step = 0 }
                 }
                 3 -> {
-                    Text("Загрузка лога на https://mclo.gs", color = VxText, fontSize = 13.sp)
+                    Text(tr("Uploading the log to https://mclo.gs"), color = VxText, fontSize = 13.sp)
                     LinearProgressIndicator(Modifier.fillMaxWidth(), color = VxGreen)
-                    LogBtn("Отмена") { job?.cancel(); step = 0 }
+                    LogBtn(tr("Cancel")) { job?.cancel(); step = 0 }
                 }
                 else -> {
-                    Text("Не удалось: $error", color = VxText, fontSize = 13.sp)
-                    LogBtn("Закрыть") { step = 0 }
+                    Text(tr("Failed: {0}", error), color = VxText, fontSize = 13.sp)
+                    LogBtn(tr("Close")) { step = 0 }
                 }
             }
         }
@@ -218,7 +219,7 @@ private fun LogViewer(text: String, onBack: () -> Unit) {
             AnimatedVisibility(bar) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("←", color = VxText, fontSize = 22.sp, modifier = Modifier.clickable(onClick = onBack).padding(horizontal = 12.dp, vertical = 8.dp))
-                    Text("Лог запуска", color = VxText, fontSize = 16.sp, fontFamily = FontFamily.Monospace)
+                    Text(tr("Launch log"), color = VxText, fontSize = 16.sp, fontFamily = FontFamily.Monospace)
                 }
             }
             BoxWithConstraints(

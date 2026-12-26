@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.touch
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import android.os.Build
 import android.os.VibrationEffect
@@ -40,11 +41,11 @@ object ControllerProxy {
 object TouchVibro {
     const val STEADY = "ONE_SHOT"
     val KINDS = listOf(
-        STEADY to "постоянная",
-        "CLICK" to "клик",
-        "DOUBLE_CLICK" to "двойной клик",
-        "HEAVY_CLICK" to "сильный клик",
-        "TICK" to "тик"
+        STEADY to tr("constant"),
+        "CLICK" to tr("click"),
+        "DOUBLE_CLICK" to tr("double click"),
+        "HEAVY_CLICK" to tr("heavy click"),
+        "TICK" to tr("tick")
     )
 
     fun play(context: Context, kind: String, ms: Int) {

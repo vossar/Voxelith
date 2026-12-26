@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.versions
 
+import dev.voxelith.launcher.core.tr
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -15,14 +16,14 @@ object VersionRename {
 
     /** Дешёвая проверка для ввода в реальном времени. null = имя подходит. */
     fun check(ctx: Context, old: String, name: String): String? {
-        if (name.isEmpty()) return "Введите имя"
-        if (name == old) return "Имя не изменилось"
+        if (name.isEmpty()) return tr("Enter a name")
+        if (name == old) return tr("Name is unchanged")
         val bad = name.filter { it in BAD || it.code < 32 }.toSet()
-        if (bad.isNotEmpty()) return "Недопустимый символ в имени: " + bad.joinToString(" ") { "\"$it\"" }
-        if (name != name.trim()) return "Пробел в начале или в конце имени"
-        if (name.endsWith(".")) return "Имя не может заканчиваться точкой"
-        if (name.length > 100) return "Слишком длинное имя (максимум 100 символов)"
-        if (!name.equals(old, ignoreCase = true) && File(root(ctx), name).exists()) return "Сборка с таким именем уже есть"
+        if (bad.isNotEmpty()) return tr("Invalid character in the name: ") + bad.joinToString(" ") { "\"$it\"" }
+        if (name != name.trim()) return tr("Space at the start or end of the name")
+        if (name.endsWith(".")) return tr("The name cannot end with a dot")
+        if (name.length > 100) return tr("The name is too long (100 characters max)")
+        if (!name.equals(old, ignoreCase = true) && File(root(ctx), name).exists()) return tr("A build with this name already exists")
         return null
     }
 
@@ -39,15 +40,15 @@ object VersionRename {
     fun rename(ctx: Context, old: String, name: String): String? {
         check(ctx, old, name)?.let { return it }
         val src = File(root(ctx), old)
-        if (!src.isDirectory) return "Папка сборки не найдена"
+        if (!src.isDirectory) return tr("Build folder not found")
         val kids = dependents(ctx, old)
-        if (kids.isNotEmpty()) return "От этой сборки зависят: " + kids.joinToString(", ") + ". Переименовать нельзя"
+        if (kids.isNotEmpty()) return tr("Other builds depend on this one: ") + kids.joinToString(", ") + tr(". Cannot rename")
         val dst = File(root(ctx), name)
         if (name.equals(old, ignoreCase = true)) {
             val tmp = File(root(ctx), ".vx_rename_" + System.nanoTime())
-            if (!src.renameTo(tmp)) return "Не удалось переименовать папку"
-            if (!tmp.renameTo(dst)) { tmp.renameTo(src); return "Не удалось переименовать папку" }
-        } else if (!src.renameTo(dst)) return "Не удалось переименовать папку"
+            if (!src.renameTo(tmp)) return tr("Could not rename the folder")
+            if (!tmp.renameTo(dst)) { tmp.renameTo(src); return tr("Could not rename the folder") }
+        } else if (!src.renameTo(dst)) return tr("Could not rename the folder")
         File(dst, "$old.json").takeIf { it.isFile }?.renameTo(File(dst, "$name.json"))
         File(dst, "$old.jar").takeIf { it.isFile }?.renameTo(File(dst, "$name.jar"))
         val oi = VersionIcons.file(ctx, old)

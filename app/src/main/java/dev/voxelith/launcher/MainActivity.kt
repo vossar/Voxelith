@@ -1,5 +1,6 @@
 package dev.voxelith.launcher
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.core.Prefs
 import dev.voxelith.launcher.runtime.BuiltinRendererManager
 import dev.voxelith.launcher.runtime.DriverManager
@@ -39,7 +40,7 @@ class MainActivity : AppCompatActivity() {
 
     private var runtimeSetupRunning by mutableStateOf(false)
     private var runtimeSetupFailed by mutableStateOf(false)
-    private var runtimeSetupStatus by mutableStateOf("Проверка Java...")
+    private var runtimeSetupStatus by mutableStateOf(tr("Checking Java..."))
 
 
     private val notifPerm =
@@ -138,7 +139,7 @@ class MainActivity : AppCompatActivity() {
 
         runtimeSetupRunning = true
         runtimeSetupFailed = false
-        runtimeSetupStatus = "Проверка Java..."
+        runtimeSetupStatus = tr("Checking Java...")
         refreshCompose()
 
         Thread {
@@ -146,7 +147,7 @@ class MainActivity : AppCompatActivity() {
                 for (name in RuntimeManager.NAMES) {
                     if (RuntimeManager.isInstalled(this, name)) {
                         runOnUiThread {
-                            runtimeSetupStatus = "$name уже установлен"
+                            runtimeSetupStatus = tr("{0} is already installed", name)
                         }
                         continue
                     }
@@ -166,7 +167,7 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     runtimeSetupRunning = false
                     runtimeSetupFailed = false
-                    runtimeSetupStatus = "Java Runtime готов"
+                    runtimeSetupStatus = tr("Java Runtime is ready")
                     refreshCompose()
                 }
             } catch (e: Exception) {
@@ -174,7 +175,7 @@ class MainActivity : AppCompatActivity() {
                     runtimeSetupRunning = false
                     runtimeSetupFailed = true
                     runtimeSetupStatus =
-                        "Ошибка: ${e.message ?: e.javaClass.simpleName}"
+                        tr("Error: {0}", e.message ?: e.javaClass.simpleName)
                     refreshCompose()
                 }
             }
@@ -184,25 +185,25 @@ class MainActivity : AppCompatActivity() {
     private fun launchGame() {
         when {
             Prefs.account.isEmpty() -> {
-                toast("Выберите аккаунт")
+                toast(tr("Select an account"))
             }
 
             Prefs.version.isEmpty() -> {
-                toast("Выберите версию")
+                toast(tr("Select a version"))
             }
 
             !VersionsRepo.isInstalled(
                 this,
                 Prefs.version
             ) -> {
-                toast("Сначала скачайте версию")
+                toast(tr("Download a version first"))
             }
 
             !RuntimeManager.isInstalled(
                 this,
                 Prefs.javaVer
             ) -> {
-                toast("Установите Java в настройках")
+                toast(tr("Install Java in settings"))
             }
 
             !(
@@ -210,7 +211,7 @@ class MainActivity : AppCompatActivity() {
             RendererPluginManager.isPlugin(this, Prefs.renderer) ||
             DriverManager.isInstalled(this)
         ) -> {
-            toast("Установите или импортируйте рендерер в настройках")
+            toast(tr("Install or import a renderer in settings"))
         }
 
             else -> {

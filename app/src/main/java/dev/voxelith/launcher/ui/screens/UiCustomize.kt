@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.engine.LocalTile
 import dev.voxelith.launcher.ui.engine.tactile
 import dev.voxelith.launcher.ui.tile.TileOpt
@@ -47,7 +48,7 @@ fun UiCustomizeEntry() {
             Modifier.fillMaxWidth().clickable { open = true }.padding(vertical = 11.dp, horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Интерфейс", color = VxText, fontSize = 14.sp, fontWeight = FontWeight.Medium,
+            Text(tr("Interface"), color = VxText, fontSize = 14.sp, fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f))
             Text("›", color = VxTextMuted, fontSize = 18.sp)
         }
@@ -75,12 +76,12 @@ private fun UiCustomizeDialog(onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Интерфейс", color = VxText, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                TextButton(onClick = onClose) { Text("Готово") }
+                Text(tr("Interface"), color = VxText, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                TextButton(onClick = onClose) { Text(tr("Done")) }
             }
             VxField(
                 value = query, onValueChange = { query = it }, singleLine = true,
-                label = { Text("Поиск настройки") }, modifier = Modifier.fillMaxWidth()
+                label = { Text(tr("Search settings")) }, modifier = Modifier.fillMaxWidth()
             )
             val vxLs1 = androidx.compose.foundation.lazy.rememberLazyListState()
             LazyColumn(
@@ -95,18 +96,18 @@ private fun UiCustomizeDialog(onClose: () -> Unit) {
                     }
                     items(list, key = { it.key }) { o -> OptRow(o) }
                 }
-                if (groups.isEmpty()) item { Text("Ничего не найдено", color = VxTextSecondary) }
+                if (groups.isEmpty()) item { Text(tr("Nothing found"), color = VxTextSecondary) }
             }
             if (msg.isNotEmpty()) Text(msg, color = VxGreen, fontSize = 12.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 UiTagButton(onClick = {
-                    clip.setText(AnnotatedString(dev.voxelith.launcher.ui.engine.VxConfig.export())); msg = "Настройки скопированы в буфер"
-                }) { Text("Экспорт", fontSize = 12.sp) }
+                    clip.setText(AnnotatedString(dev.voxelith.launcher.ui.engine.VxConfig.export())); msg = tr("Settings copied to the clipboard")
+                }) { Text(tr("Export"), fontSize = 12.sp) }
                 UiTagButton(onClick = {
                     val n = dev.voxelith.launcher.ui.engine.VxConfig.import(clip.getText()?.text.orEmpty())
-                    msg = if (n > 0) "Применено значений: $n" else "В буфере нет настроек Voxelith"
-                }) { Text("Импорт", fontSize = 12.sp) }
-                UiTagButton(onClick = { confirm = true }) { Text("Сбросить всё", fontSize = 12.sp) }
+                    msg = if (n > 0) tr("Values applied: {0}", n) else tr("No Voxelith settings in the clipboard")
+                }) { Text(tr("Import"), fontSize = 12.sp) }
+                UiTagButton(onClick = { confirm = true }) { Text(tr("Reset all"), fontSize = 12.sp) }
             }
         }
     }
@@ -114,9 +115,9 @@ private fun UiCustomizeDialog(onClose: () -> Unit) {
     if (confirm) {
         dev.voxelith.launcher.ui.tile.TileAlertDialog(
             onDismissRequest = { confirm = false },
-            title = { Text("Сбросить интерфейс?") },
-            text = { Text("Все значения вернутся к стандартным.") },
-            confirmButton = { dev.voxelith.launcher.ui.tile.DlgBtn("reset", onClick = { UiCfg.reset(); confirm = false; msg = "Сброшено" }, danger = true) },
+            title = { Text(tr("Reset the interface?")) },
+            text = { Text(tr("All values will return to defaults.")) },
+            confirmButton = { dev.voxelith.launcher.ui.tile.DlgBtn("reset", onClick = { UiCfg.reset(); confirm = false; msg = tr("Reset done") }, danger = true) },
             dismissButton = { dev.voxelith.launcher.ui.tile.DlgBtn("cancel", onClick = { confirm = false }, muted = true) }
         )
     }
@@ -183,32 +184,32 @@ fun UiCustomizeInline() {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         VxField(
             value = query, onValueChange = { query = it }, singleLine = true,
-            label = { Text("Поиск настройки") }, modifier = Modifier.fillMaxWidth()
+            label = { Text(tr("Search settings")) }, modifier = Modifier.fillMaxWidth()
         )
         groups.forEach { (g, list) ->
             Text(if (LocalTile.current) "[" + g.lowercase() + "]" else g.uppercase(), color = VxGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 10.dp, start = 4.dp))
             list.forEach { o -> OptRow(o) }
         }
-        if (groups.isEmpty()) Text("Ничего не найдено", color = VxTextSecondary)
+        if (groups.isEmpty()) Text(tr("Nothing found"), color = VxTextSecondary)
         if (msg.isNotEmpty()) Text(msg, color = VxGreen, fontSize = 13.sp)
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             UiTagButton(onClick = {
-                clip.setText(AnnotatedString(dev.voxelith.launcher.ui.engine.VxConfig.export())); msg = "Настройки скопированы в буфер"
-            }) { Text("Экспорт", fontSize = 13.sp) }
+                clip.setText(AnnotatedString(dev.voxelith.launcher.ui.engine.VxConfig.export())); msg = tr("Settings copied to the clipboard")
+            }) { Text(tr("Export"), fontSize = 13.sp) }
             UiTagButton(onClick = {
                 val n = dev.voxelith.launcher.ui.engine.VxConfig.import(clip.getText()?.text.orEmpty())
-                msg = if (n > 0) "Применено значений: $n" else "В буфере нет настроек Voxelith"
-            }) { Text("Импорт", fontSize = 13.sp) }
-            UiTagButton(onClick = { confirm = true }) { Text("Сбросить всё", fontSize = 13.sp) }
+                msg = if (n > 0) tr("Values applied: {0}", n) else tr("No Voxelith settings in the clipboard")
+            }) { Text(tr("Import"), fontSize = 13.sp) }
+            UiTagButton(onClick = { confirm = true }) { Text(tr("Reset all"), fontSize = 13.sp) }
         }
     }
     if (confirm) {
         dev.voxelith.launcher.ui.tile.TileAlertDialog(
             onDismissRequest = { confirm = false },
-            title = { Text("Сбросить интерфейс?") },
-            text = { Text("Все значения вернутся к стандартным.") },
-            confirmButton = { dev.voxelith.launcher.ui.tile.DlgBtn("reset", onClick = { UiCfg.reset(); confirm = false; msg = "Сброшено" }, danger = true) },
+            title = { Text(tr("Reset the interface?")) },
+            text = { Text(tr("All values will return to defaults.")) },
+            confirmButton = { dev.voxelith.launcher.ui.tile.DlgBtn("reset", onClick = { UiCfg.reset(); confirm = false; msg = tr("Reset done") }, danger = true) },
             dismissButton = { dev.voxelith.launcher.ui.tile.DlgBtn("cancel", onClick = { confirm = false }, muted = true) }
         )
     }

@@ -1,5 +1,6 @@
 package dev.voxelith.launcher
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.runtime.RuntimeManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -28,10 +29,10 @@ class JvmRunService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val ch = "voxelith_jvm"
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        nm.createNotificationChannel(NotificationChannel(ch, "Установка", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(ch, tr("Installation"), NotificationManager.IMPORTANCE_LOW))
         val n: Notification = Notification.Builder(this, ch)
             .setContentTitle("Voxelith")
-            .setContentText("Установка выполняется…")
+            .setContentText(tr("Installation in progress…"))
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setOngoing(true)
             .build()
@@ -86,12 +87,12 @@ class JvmRunService : Service() {
                 return rtRoot.toPath().relativize(d.toPath()).toString().replace(File.separatorChar, '/')
             }
         }
-        error("libjvm.so не найден в ${rtRoot.name}")
+        error(tr("libjvm.so not found in {0}", rtRoot.name))
     }
 
     private fun runJvm(rt: String, home: String, args: List<String>): Int {
         val javaBin = RuntimeManager.findJava(RuntimeManager.dir(this, rt))
-            ?: error("Java $rt не установлена")
+            ?: error(tr("Java {0} is not installed", rt))
         val rtRoot = javaBin.parentFile!!.parentFile!!
 
         runCatching {
@@ -127,7 +128,7 @@ class JvmRunService : Service() {
         )
         for (rel in listOf("jli/libjli.so", "server/libjvm.so", "libfreetype.so", "libverify.so", "libjava.so", "libnet.so", "libnio.so")) {
             val f = File(libRoot, rel)
-            if (f.isFile && !ZLBridge.dlopen(f.absolutePath)) error("dlopen не удался: ${f.absolutePath}")
+            if (f.isFile && !ZLBridge.dlopen(f.absolutePath)) error(tr("dlopen failed: {0}", f.absolutePath))
         }
 
         JvmRun.mark("svc dlopen ok")

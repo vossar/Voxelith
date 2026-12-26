@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.controls
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.Canvas
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -27,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -45,13 +47,13 @@ fun ControlsOverlay(engine: ControlEngine, layout: Layout, modifier: Modifier = 
         while (true) { value = runCatching { CallbackBridge.isGrabbed }.getOrDefault(false); delay(150) }
     }
     val hidden = engine.hidden
+    LaunchedEffect(engine.mouseMode, grab) { if (engine.mouseMode && !grab) engine.centerCursor() }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val sw = constraints.maxWidth.toFloat()
         val sh = constraints.maxHeight.toFloat()
         for (layer in layout.layers) {
             if (!(engine.layerVis[layer.id] ?: layer.visible)) continue
-            if (layer.hideMouse && engine.mouseMode) continue
-            if (when (layer.show) { Show.ALWAYS -> false; Show.GAME -> !grab; Show.MENU -> grab }) continue
+                        if (when (layer.show) { Show.ALWAYS -> false; Show.GAME -> !grab; Show.MENU -> grab }) continue
             for (w in layer.widgets) {
                 if (w.kind == WKind.HOTBAR) continue
                 val shown = when (w.show) { Show.ALWAYS -> true; Show.GAME -> grab; Show.MENU -> !grab }
@@ -59,6 +61,30 @@ fun ControlsOverlay(engine: ControlEngine, layout: Layout, modifier: Modifier = 
                 if (shown && (!hidden || keep)) key(layer.id, w.id) { WidgetView(engine, layout, w, sw, sh, menuOpen) }
             }
         }
+        if (!grab && (engine.mouseMode || !engine.hideMouse)) MouseCursor(engine)
+    }
+}
+
+/** Стрелка виртуальной мыши, остриё в левом верхнем углу. */
+@Composable
+private fun MouseCursor(engine: ControlEngine) {
+    Canvas(Modifier.size(engine.mouseSize.dp).graphicsLayer {
+        translationX = engine.mx
+        translationY = engine.my
+    }) {
+        val u = size.width / 24f
+        val p = androidx.compose.ui.graphics.Path().apply {
+            moveTo(0f, 0f)
+            lineTo(0f, 19f * u)
+            lineTo(5f * u, 14.5f * u)
+            lineTo(8.5f * u, 22f * u)
+            lineTo(12f * u, 20.5f * u)
+            lineTo(8.5f * u, 13f * u)
+            lineTo(15f * u, 13f * u)
+            close()
+        }
+        drawPath(p, Color.White, style = androidx.compose.ui.graphics.drawscope.Stroke(3f * u))
+        drawPath(p, Color.Black)
     }
 }
 

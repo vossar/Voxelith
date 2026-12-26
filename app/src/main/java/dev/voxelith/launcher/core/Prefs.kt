@@ -129,7 +129,7 @@ object Prefs {
             .apply()
 
     var versionIsolation: Boolean
-        get() = sp.getBoolean("version_isolation", false)
+        get() = sp.getBoolean("version_isolation", true)
         set(v) { sp.edit().putBoolean("version_isolation", v).apply() }
 
     var uiScale: Int
@@ -159,7 +159,7 @@ object Prefs {
         set(v) { sp.edit().putBoolean("fx_touch", v).apply() }
 
     var closeLauncher: Boolean
-        get() = sp.getBoolean("close_launcher", false)
+        get() = sp.getBoolean("close_launcher", true)
         set(v) { sp.edit().putBoolean("close_launcher", v).apply() }
 
     var zinkSysVulkan: Boolean

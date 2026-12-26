@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.components
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.screens.TextButton
 import android.content.Context
 import android.content.Intent
@@ -69,17 +70,17 @@ fun PluginAccessRow(rendererName: String) {
         if (wants && !granted) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Плагин читает свои настройки из /sdcard, ему нужен доступ ко всем файлам.",
+                    tr("The plugin reads its settings from /sdcard, so it needs access to all files."),
                     color = Color(0xFFE0E6F0), fontSize = 12.sp, modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = { openAllFilesSettings(ctx) }) { Text("Выдать", color = Color.White) }
+                TextButton(onClick = { openAllFilesSettings(ctx) }) { Text(tr("Grant"), color = Color.White) }
             }
         }
         if (installed) {
             TextButton(onClick = {
                 ctx.packageManager.getLaunchIntentForPackage(plugin.packageName)
                     ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)?.let { runCatching { ctx.startActivity(it) } }
-            }) { Text("Открыть настройки плагина", color = Color.White) }
+            }) { Text(tr("Open plugin settings"), color = Color.White) }
         }
     }
 }

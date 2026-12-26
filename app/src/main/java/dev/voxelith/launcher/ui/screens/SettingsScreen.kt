@@ -114,7 +114,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private val SCATS = listOf("Игра", "Графика", "Экран", "Java", "Интерфейс", "Хранилище", "Раскладки", "Отчёт", "О нас")
+private val SCATS = listOf(tr("Game"), tr("Graphics"), tr("Display"), "Java", tr("Interface"), tr("Storage"), tr("Layouts"), tr("Report"), tr("About"))
 private val SGLYPHS = listOf(VoxGlyph.PLAY, VoxGlyph.BOLT, VoxGlyph.TERMINAL, VoxGlyph.TERMINAL, VoxGlyph.PALETTE, VoxGlyph.FOLDER, VoxGlyph.SETTINGS, VoxGlyph.TERMINAL, VoxGlyph.INFO)
 private val SAMBER = Color(0xFFFCD34D)
 
@@ -228,7 +228,7 @@ private fun SPage(cat: Int, onAdvanced: () -> Unit) {
 }
 
 @Composable
-private fun SLine(
+internal fun SLine(
     title: String,
     sub: String = "",
     onClick: (() -> Unit)? = null,
@@ -271,7 +271,7 @@ private fun SChoice(
             Column(Modifier.weight(1f)) {
                 Text(title, color = VxText, fontSize = dev.voxelith.launcher.ui.VxTok.title)
                 if (sub.isNotEmpty()) Text(sub, color = VxTextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
-                Text("Выбрано: " + value, color = VxTextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                Text(tr("Selected: ") + value, color = VxTextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
             }
             Canvas(Modifier.size(24.dp).graphicsLayer { rotationZ = rot }) {
                 val w = size.width
@@ -358,7 +358,7 @@ private fun GamePage(ctx: Context, onAdvanced: () -> Unit) {
     val avail = DeviceInfo.availRamMb(ctx)
 
     SChoice("Java", java, RuntimeManager.NAMES.toList()) { java = it; Prefs.javaVer = it }
-    SSwitch("Автовыбор Java", "По версии игры, если нужная установлена", auto) {
+    SSwitch(tr("Auto-select Java"), tr("By game version, if the needed one is installed"), auto) {
         auto = it; sp.edit().putBoolean("auto_java", it).apply()
     }
 
@@ -375,14 +375,14 @@ private fun GamePage(ctx: Context, onAdvanced: () -> Unit) {
         label = { Text("JVM arguments") }, singleLine = true,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
     )
-    SSwitch("Изоляция версий", "Отдельная папка данных для каждой версии", iso) { iso = it; Prefs.versionIsolation = it }
-    SSwitch("Плашка FPS и памяти", "В углу игры; зажать: масштаб рендера", hud) { hud = it; Prefs.hud = it }
+    SSwitch(tr("Version isolation"), tr("A separate data folder for each version"), iso) { iso = it; Prefs.versionIsolation = it }
+    SSwitch(tr("FPS and memory badge"), tr("In the game corner; hold for render scale"), hud) { hud = it; Prefs.hud = it }
     var closeL by remember { mutableStateOf(Prefs.closeLauncher) }
-    SSwitch("Закрыть лаунчер перед запуском игры", "Освобождает память, меньше вылетов по нехватке RAM", closeL) { closeL = it; Prefs.closeLauncher = it }
+    SSwitch(tr("Close launcher before the game starts"), tr("Frees memory, fewer crashes from low RAM"), closeL) { closeL = it; Prefs.closeLauncher = it }
     var vinfo by remember { mutableStateOf(Prefs.versionInfo) }
-    Text("Информация о версии", color = dev.voxelith.launcher.ui.VxText, fontSize = 14.sp)
+    Text(tr("Version info"), color = dev.voxelith.launcher.ui.VxText, fontSize = 14.sp)
     Text(
-        "Внизу слева в меню игры и вверху слева в F3. Теги: [vx_version], [mc_version]. Пусто: не менять",
+        tr("Bottom left in the game menu and top left in F3. Tags: [vx_version], [mc_version]. Empty: leave unchanged"),
         color = dev.voxelith.launcher.ui.VxTextSecondary, fontSize = 11.sp
     )
     VxField(
@@ -391,14 +391,14 @@ private fun GamePage(ctx: Context, onAdvanced: () -> Unit) {
         singleLine = true
     )
     var dbg by remember { mutableStateOf(Prefs.debug) }
-    SSwitch("Отладка", "Подробные логи JVM и дампы в папку Загрузки (чуть медленнее)", dbg) { dbg = it; Prefs.debug = it }
+    SSwitch(tr("Debug"), tr("Detailed JVM logs and dumps to Downloads (slightly slower)"), dbg) { dbg = it; Prefs.debug = it }
     var allFiles by remember { mutableStateOf(hasAllFiles()) }
     LaunchedEffect(dbg) {
         while (dbg && !allFiles) { delay(1000); allFiles = hasAllFiles() }
     }
     if (dbg && !allFiles) {
-        SLine("Выдать доступ ко всем файлам", "Без него логи в Загрузки не запишутся", onClick = { openAllFilesSettings(ctx) }) {
-            Text("Открыть", color = VxGreen, fontSize = 13.sp)
+        SLine(tr("Grant access to all files"), tr("Without it logs cannot be written to Downloads"), onClick = { openAllFilesSettings(ctx) }) {
+            Text(tr("Open"), color = VxGreen, fontSize = 13.sp)
         }
     }
 }
@@ -417,48 +417,48 @@ private fun GfxPage(ctx: Context) {
     var dumpSh by remember { mutableStateOf(Prefs.dumpShaders) }
 
     val note = runCatching { DriverManager.info(renderer).note }.getOrDefault("")
-    SChoice("Рендерер", renderer, DriverManager.NAMES.toList(), sub = note) { renderer = it; Prefs.renderer = it }
+    SChoice(tr("Renderer"), renderer, DriverManager.NAMES.toList(), sub = note) { renderer = it; Prefs.renderer = it }
     dev.voxelith.launcher.ui.components.PluginAccessRow(renderer)
 
-    SChoice("Разрешение игры", if (rule == 0) "Проценты" else "Своё", listOf("Проценты", "Своё")) {
-        rule = if (it == "Своё") 1 else 0; Prefs.resRule = rule
+    SChoice(tr("Game resolution"), if (rule == 0) tr("Percent") else tr("Custom"), listOf(tr("Percent"), tr("Custom"))) {
+        rule = if (it == tr("Custom")) 1 else 0; Prefs.resRule = rule
     }
     if (rule == 0) {
         SSlider(
-            title = "Масштаб рендера", valueText = "${scale.toInt()}%", value = scale, range = 25f..300f, steps = 54,
-            sub = "Меньше значение: выше FPS, картинка мягче. Применяется при запуске игры.",
+            title = tr("Render scale"), valueText = "${scale.toInt()}%", value = scale, range = 25f..300f, steps = 54,
+            sub = tr("Lower value: higher FPS, softer picture. Applied on game launch."),
             onChange = { scale = it }, onDone = { Prefs.resScale = scale.toInt() }
         )
     } else {
         val dm = ctx.resources.displayMetrics
         Text(
-            "Точный размер окна игры в пикселях, от 20% до 300% экрана (${maxOf(dm.widthPixels, dm.heightPixels)}x${minOf(dm.widthPixels, dm.heightPixels)}). Картинка вписывается с сохранением пропорций.",
+            tr("Exact game window size in pixels, from 20% to 300% of the screen ({0}x{1}). The picture keeps its aspect ratio.", maxOf(dm.widthPixels, dm.heightPixels), minOf(dm.widthPixels, dm.heightPixels)),
             color = VxTextMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp)
         )
         Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             VxField(
                 value = cw, onValueChange = { v -> cw = v.filter { it.isDigit() }.take(5); Prefs.customW = cw.toIntOrNull() ?: 0 },
-                label = { Text("Ширина") }, singleLine = true, modifier = Modifier.weight(1f)
+                label = { Text(tr("Width")) }, singleLine = true, modifier = Modifier.weight(1f)
             )
             VxField(
                 value = ch, onValueChange = { v -> ch = v.filter { it.isDigit() }.take(5); Prefs.customH = ch.toIntOrNull() ?: 0 },
-                label = { Text("Высота") }, singleLine = true, modifier = Modifier.weight(1f)
+                label = { Text(tr("Height")) }, singleLine = true, modifier = Modifier.weight(1f)
             )
         }
     }
-    SSwitch("Стабильная производительность", "Реже сбрасываются частоты при нагреве", sust) { sust = it; Prefs.sustained = it }
-    SSwitch("Высокая частота обновления", "Просить 90/120 Гц у экрана (Android 12+)", refresh) { refresh = it; Prefs.refreshVote = it }
-    SSwitch("Системный драйвер Vulkan", "Для Adreno вместо Turnip. Влияет только на Zink", zSys) { zSys = it; Prefs.zinkSysVulkan = it }
-    SSwitch("Вертикальная синхронизация Zink", "Включить vsync для Zink", zSync) { zSync = it; Prefs.zinkVsync = it }
-    SSwitch("Логирование шейдеров", "Писать преобразованные шейдеры в лог для отладки", dumpSh) { dumpSh = it; Prefs.dumpShaders = it }
+    SSwitch(tr("Sustained performance"), tr("Clocks drop less often when the device heats up"), sust) { sust = it; Prefs.sustained = it }
+    SSwitch(tr("High refresh rate"), tr("Request 90/120 Hz from the display (Android 12+)"), refresh) { refresh = it; Prefs.refreshVote = it }
+    SSwitch(tr("System Vulkan driver"), tr("On Adreno, instead of Turnip. Affects Zink only"), zSys) { zSys = it; Prefs.zinkSysVulkan = it }
+    SSwitch(tr("Zink vertical sync"), tr("Enable vsync for Zink"), zSync) { zSync = it; Prefs.zinkVsync = it }
+    SSwitch(tr("Shader logging"), tr("Write converted shaders to the log for debugging"), dumpSh) { dumpSh = it; Prefs.dumpShaders = it }
 }
 
 @Composable
 private fun ScreenPage(ctx: Context) {
     var fs by remember { mutableStateOf(Prefs.fullscreen) }
     var gameNotch by remember { mutableStateOf(Prefs.ignoreNotch) }
-    SSwitch("Полноэкранный режим", "Контент под вырезом экрана, без чёрной полосы", fs) { fs = it; dev.voxelith.launcher.ui.VxCutout.set(it) }
-    SSwitch("Вырез камеры в игре", "Рисовать игру под вырезом", gameNotch) { gameNotch = it; Prefs.ignoreNotch = it }
+    SSwitch(tr("Fullscreen"), tr("Content under the screen cutout, no black bar"), fs) { fs = it; dev.voxelith.launcher.ui.VxCutout.set(it) }
+    SSwitch(tr("Camera cutout in game"), tr("Draw the game under the cutout"), gameNotch) { gameNotch = it; Prefs.ignoreNotch = it }
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -475,33 +475,34 @@ private fun UiPage() {
     ) { picked ->
         langs.firstOrNull { it.second == picked }?.let { I18n.setLang(langCtx, it.first); I18n.restart(langCtx) }
     }
+    LangTools()
     var nh by remember { mutableStateOf(Prefs.newHome) }
-    SSwitch("Новая главная (прототип)", "Карусель сборок, настройки сборки на карточке, поиск", nh) { nh = it; Prefs.newHome = it; VxEditor.newHome = it }
+    SSwitch(tr("New home screen (prototype)"), tr("Build carousel, build settings on the card, search"), nh) { nh = it; Prefs.newHome = it; VxEditor.newHome = it }
     var tl by remember { mutableStateOf(Prefs.tileMode) }
     SSwitch(tr("Tile mode"), tr("Monospace font, compact tiled layout, status bar"), tl) { tl = it; Prefs.tileMode = it; VxEditor.tile = it }
     SSlider(
-        title = "Масштаб интерфейса", valueText = "${sc.toInt()}%", value = sc, range = 60f..130f, steps = 13,
-        sub = "По умолчанию 85%. Применяется, когда отпустите ползунок.",
+        title = tr("Interface scale"), valueText = "${sc.toInt()}%", value = sc, range = 60f..130f, steps = 13,
+        sub = tr("85% by default. Applied when you release the slider."),
         onChange = { sc = it }, onDone = { dev.voxelith.launcher.ui.VxUi.set(sc.toInt()) }
     )
     SSwitch(
-        "Режим редактора", "Под каждым пунктом на страницах Игра, Графика и Экран появятся кнопки: выше, ниже, на другую страницу, скрыть, переименовать",
+        tr("Edit mode"), tr("Each item on Game, Graphics and Display gets buttons: up, down, move to another page, hide, rename"),
         VxEditor.enabled
     ) { VxEditor.enabled = it }
     if (VxEditor.enabled) {
-        SLine("Сбросить раскладку и правки блоков", "Порядок, страницы, названия, скрытые пункты, размер, сдвиг, размытие", onClick = { VxLayout.resetAll(); VxOverrides.resetAll() }) {
-            Text("Сбросить", color = VxGreen, fontSize = 13.sp)
+        SLine(tr("Reset layout and block edits"), tr("Order, pages, names, hidden items, size, offset, blur"), onClick = { VxLayout.resetAll(); VxOverrides.resetAll() }) {
+            Text(tr("Reset"), color = VxGreen, fontSize = 13.sp)
         }
     }
     UiCustomizeInline()
     var storeOpen by remember { mutableStateOf(false) }
-    SLine("Магазин тем", "Скачать цветовые схемы из каталога iTerm2-Color-Schemes", onClick = { storeOpen = true }) {
+    SLine(tr("Theme store"), tr("Download color schemes from the iTerm2-Color-Schemes catalog"), onClick = { storeOpen = true }) {
         Text("›", color = VxTextMuted, fontSize = 18.sp)
     }
     if (storeOpen) ThemeStoreDialog { storeOpen = false }
     dev.voxelith.launcher.ui.components.VxCard {
-        Text("Цветовая тема", color = VxText, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
-        Text("Настройте цветовую тему лаунчера", color = VxTextSecondary, fontSize = 13.sp)
+        Text(tr("Color theme"), color = VxText, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+        Text(tr("Set the launcher color theme"), color = VxTextSecondary, fontSize = 13.sp)
         androidx.compose.foundation.layout.FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
@@ -517,9 +518,9 @@ private fun UiPage() {
         }
     }
     dev.voxelith.launcher.ui.components.VxCard {
-        Text("Тёмный режим", color = VxText, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+        Text(tr("Dark mode"), color = VxText, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("Системный", "Светлый", "Тёмный").forEachIndexed { i, n ->
+            listOf(tr("System"), tr("Light"), tr("Dark")).forEachIndexed { i, n ->
                 if (LocalTile.current) TileTagBtn(n, VxThemes.mode == i, pad = 8) { VxThemes.chooseMode(i) }
                 else androidx.compose.material3.FilterChip(
                     selected = VxThemes.mode == i, onClick = { VxThemes.chooseMode(i) }, label = { Text(n) }
@@ -533,9 +534,9 @@ private fun storageDirSize(f: File): Long =
     if (!f.exists()) 0L else f.walkTopDown().filter { it.isFile }.sumOf { it.length() }
 
 private fun storageText(b: Long): String = when {
-    b >= 1073741824L -> "%.2f ГБ".format(b / 1073741824.0)
+    b >= 1073741824L -> tr("%.2f GB").format(b / 1073741824.0)
     b >= 1048576L -> "%.1f MB".format(b / 1048576.0)
-    else -> "${b / 1024} КБ"
+    else -> tr("{0} KB", b / 1024)
 }
 
 @Composable
@@ -547,13 +548,13 @@ private fun StoragePage(ctx: Context) {
         sizes = withContext(Dispatchers.IO) {
             val root = VersionsRepo.gameRoot(ctx)
             listOf(
-                "Версии" to File(root, "versions"),
-                "Библиотеки" to File(root, "libraries"),
-                "Ассеты" to File(root, "assets"),
-                "Моды" to File(root, "mods"),
-                "Миры" to File(root, "saves"),
-                "Краш-репорты" to File(root, "crash-reports"),
-                "Кэш лаунчера" to ctx.cacheDir
+                tr("Versions") to File(root, "versions"),
+                tr("Libraries") to File(root, "libraries"),
+                tr("Assets") to File(root, "assets"),
+                tr("Mods") to File(root, "mods"),
+                tr("Worlds") to File(root, "saves"),
+                tr("Crash reports") to File(root, "crash-reports"),
+                tr("Launcher cache") to ctx.cacheDir
             ).map { (n, f) -> n to storageDirSize(f) }
         }
     }
@@ -566,13 +567,13 @@ private fun StoragePage(ctx: Context) {
                 withContext(Dispatchers.IO) { ctx.cacheDir.listFiles()?.forEach { it.deleteRecursively() } }
                 tick++
             }
-        }) { Text("Очистить кэш", fontSize = 13.sp) }
+        }) { Text(tr("Clear cache"), fontSize = 13.sp) }
         TextButton(onClick = {
             scope.launch {
                 withContext(Dispatchers.IO) { File(VersionsRepo.gameRoot(ctx), "crash-reports").deleteRecursively() }
                 tick++
             }
-        }) { Text("Удалить краш-репорты", fontSize = 13.sp) }
+        }) { Text(tr("Delete crash reports"), fontSize = 13.sp) }
     }
 }
 
@@ -586,11 +587,11 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
         val javaChoices = remember { RuntimeTools.choices(ctxJ) }
         SChoice(t, java, javaChoices) { java = it; Prefs.javaVer = it }
     },
-    VxElement("game.autojava", 0, "Автовыбор Java") { t ->
+    VxElement("game.autojava", 0, tr("Auto-select Java")) { t ->
         val ctx = LocalContext.current
         val sp = remember { ctx.getSharedPreferences("voxelith", Context.MODE_PRIVATE) }
         var auto by remember { mutableStateOf(sp.getBoolean("auto_java", true)) }
-        SSwitch(t, "По версии игры, если нужная установлена", auto) { auto = it; sp.edit().putBoolean("auto_java", it).apply() }
+        SSwitch(t, tr("By game version, if the needed one is installed"), auto) { auto = it; sp.edit().putBoolean("auto_java", it).apply() }
     },
     VxElement("game.ram", 0, "Memory") { t ->
         val ctx = LocalContext.current
@@ -615,24 +616,24 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
         )
     },
-    VxElement("game.iso", 0, "Изоляция версий") { t ->
+    VxElement("game.iso", 0, tr("Version isolation")) { t ->
         var iso by remember { mutableStateOf(Prefs.versionIsolation) }
-        SSwitch(t, "Отдельная папка данных для каждой версии", iso) { iso = it; Prefs.versionIsolation = it }
+        SSwitch(t, tr("A separate data folder for each version"), iso) { iso = it; Prefs.versionIsolation = it }
     },
-    VxElement("game.hud", 0, "Плашка FPS и памяти") { t ->
+    VxElement("game.hud", 0, tr("FPS and memory badge")) { t ->
         var hud by remember { mutableStateOf(Prefs.hud) }
-        SSwitch(t, "В углу игры; зажать: масштаб рендера", hud) { hud = it; Prefs.hud = it }
+        SSwitch(t, tr("In the game corner; hold for render scale"), hud) { hud = it; Prefs.hud = it }
     },
-    VxElement("game.close", 0, "Закрыть лаунчер перед запуском игры") { t ->
+    VxElement("game.close", 0, tr("Close launcher before the game starts")) { t ->
         var closeL by remember { mutableStateOf(Prefs.closeLauncher) }
-        SSwitch(t, "Освобождает память, меньше вылетов по нехватке RAM", closeL) { closeL = it; Prefs.closeLauncher = it }
+        SSwitch(t, tr("Frees memory, fewer crashes from low RAM"), closeL) { closeL = it; Prefs.closeLauncher = it }
     },
-    VxElement("game.vinfo", 0, "Информация о версии") { t ->
+    VxElement("game.vinfo", 0, tr("Version info")) { t ->
         var vinfo by remember { mutableStateOf(Prefs.versionInfo) }
         Column {
             Text(t, color = dev.voxelith.launcher.ui.VxText, fontSize = 13.sp)
             Text(
-                "Внизу слева в меню игры и вверху слева в F3. Теги: [vx_version], [mc_version]. Пусто: не менять",
+                tr("Bottom left in the game menu and top left in F3. Tags: [vx_version], [mc_version]. Empty: leave unchanged"),
                 color = dev.voxelith.launcher.ui.VxTextSecondary, fontSize = 11.sp
             )
             VxField(
@@ -642,7 +643,7 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
             )
         }
     },
-    VxElement("game.debug", 0, "Отладка") { t ->
+    VxElement("game.debug", 0, tr("Debug")) { t ->
         val ctx = LocalContext.current
         var dbg by remember { mutableStateOf(Prefs.debug) }
         var allFiles by remember { mutableStateOf(hasAllFiles()) }
@@ -650,40 +651,40 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
             while (dbg && !allFiles) { delay(1000); allFiles = hasAllFiles() }
         }
         Column {
-            SSwitch(t, "Подробные логи JVM и дампы в папку Загрузки (чуть медленнее)", dbg) { dbg = it; Prefs.debug = it }
+            SSwitch(t, tr("Detailed JVM logs and dumps to Downloads (slightly slower)"), dbg) { dbg = it; Prefs.debug = it }
             if (dbg && !allFiles) {
-                SLine("Выдать доступ ко всем файлам", "Без него логи в Загрузки не запишутся", onClick = { openAllFilesSettings(ctx) }) {
-                    Text("Открыть", color = VxGreen, fontSize = 13.sp)
+                SLine(tr("Grant access to all files"), tr("Without it logs cannot be written to Downloads"), onClick = { openAllFilesSettings(ctx) }) {
+                    Text(tr("Open"), color = VxGreen, fontSize = 13.sp)
                 }
             }
         }
     },
-    VxElement("game.logauto", 0, "Автоматически выводить логи") { t ->
+    VxElement("game.logauto", 0, tr("Show logs automatically")) { t ->
         var v by remember { mutableStateOf(Prefs.logAuto) }
-        SSwitch(t, "До начала отображения игрового экрана", v) { v = it; Prefs.logAuto = it }
+        SSwitch(t, tr("Until the game screen appears"), v) { v = it; Prefs.logAuto = it }
     },
-    VxElement("game.logsize", 0, "Размер шрифта логов") { t ->
+    VxElement("game.logsize", 0, tr("Log font size")) { t ->
         var v by remember { mutableStateOf(Prefs.logSize.toFloat()) }
         SSlider(title = t, valueText = "${v.toInt()} sp", value = v, range = 5f..20f, steps = 14,
-            sub = "Размер текста в окне логов", onChange = { v = it }, onDone = { Prefs.logSize = v.toInt() })
+            sub = tr("Text size in the log window"), onChange = { v = it }, onDone = { Prefs.logSize = v.toInt() })
     },
-    VxElement("game.logflush", 0, "Интервал обновления логов") { t ->
+    VxElement("game.logflush", 0, tr("Log refresh interval")) { t ->
         var v by remember { mutableStateOf(Prefs.logFlush.toFloat()) }
         SSlider(title = t, valueText = "${v.toInt()} ms", value = v, range = 100f..1000f, steps = 17,
-            sub = "Как часто обновляется окно логов", onChange = { v = it }, onDone = { Prefs.logFlush = v.toInt() })
+            sub = tr("How often the log window updates"), onChange = { v = it }, onDone = { Prefs.logFlush = v.toInt() })
     },
-    VxElement("game.logdays", 0, "Срок хранения логов") { t ->
+    VxElement("game.logdays", 0, tr("Log retention")) { t ->
         var v by remember { mutableStateOf(Prefs.logDays.toFloat()) }
-        SSlider(title = t, valueText = "${v.toInt()} дн.", value = v, range = 1f..14f, steps = 12,
-            sub = "Старые логи лаунчера удаляются", onChange = { v = it }, onDone = { Prefs.logDays = v.toInt() })
+        SSlider(title = t, valueText = tr("{0} d", v.toInt()), value = v, range = 1f..14f, steps = 12,
+            sub = tr("Old launcher logs are deleted"), onChange = { v = it }, onDone = { Prefs.logDays = v.toInt() })
     },
-    VxElement("game.logshare", 0, "Поделиться логами лаунчера") { t ->
+    VxElement("game.logshare", 0, tr("Share launcher logs")) { t ->
         val ctx = LocalContext.current
-        SLine(t, "Архив logs.zip", onClick = { dev.voxelith.launcher.core.LogStore.shareZip(ctx) }) {
+        SLine(t, tr("logs.zip archive"), onClick = { dev.voxelith.launcher.core.LogStore.shareZip(ctx) }) {
             Text("[zip]", color = VxGreen, fontSize = 13.sp)
         }
     },
-    VxElement("gfx.renderer", 1, "Рендерер") { t ->
+    VxElement("gfx.renderer", 1, tr("Renderer")) { t ->
         var renderer by remember { mutableStateOf(Prefs.renderer) }
         val note = runCatching { DriverManager.info(renderer).note }.getOrDefault("")
         Column {
@@ -691,7 +692,7 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
             dev.voxelith.launcher.ui.components.PluginAccessRow(renderer)
         }
     },
-    VxElement("gfx.sfpew", 1, "SFPEW для плагинов") { t ->
+    VxElement("gfx.sfpew", 1, tr("SFPEW for plugins")) { t ->
         val ctx = LocalContext.current
         var v by remember { mutableStateOf(Prefs.sfpewPluginLayer) }
         androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -699,7 +700,7 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
             sfpewLayerState.value = Prefs.sfpewPluginLayer
         }
         val on = dev.voxelith.launcher.runtime.DriverManager.isPlugin(ctx, sfpewRendererState.value)
-        SSwitch(t, "SimpleFPEWrapper для плагинов без OpenGL 1.x/2.1", v, enabled = on) {
+        SSwitch(t, tr("SimpleFPEWrapper for plugins without OpenGL 1.x/2.1"), v, enabled = on) {
             v = it; Prefs.sfpewPluginLayer = it; sfpewLayerState.value = it
         }
     },
@@ -712,65 +713,65 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
         }
         val on = sfpewLayerState.value &&
             dev.voxelith.launcher.runtime.DriverManager.isPlugin(ctx, sfpewRendererState.value)
-        SSwitch(t, "Один GL-контекст на поток без проверок. Выключить при ошибках рендера", v, enabled = on) {
+        SSwitch(t, tr("One GL context per thread without checks. Turn off if rendering breaks"), v, enabled = on) {
             v = it; Prefs.sfpewRelaxedContext = it
         }
     },
-    VxElement("gfx.res", 1, "Разрешение игры") { t ->
+    VxElement("gfx.res", 1, tr("Game resolution")) { t ->
         val ctx = LocalContext.current
         var rule by remember { mutableStateOf(Prefs.resRule) }
         var scale by remember { mutableStateOf(Prefs.resScale.toFloat()) }
         var cw by remember { mutableStateOf(if (Prefs.customW > 0) Prefs.customW.toString() else "") }
         var ch by remember { mutableStateOf(if (Prefs.customH > 0) Prefs.customH.toString() else "") }
         Column {
-            SChoice(t, if (rule == 0) "Проценты" else "Своё", listOf("Проценты", "Своё")) {
-                rule = if (it == "Своё") 1 else 0; Prefs.resRule = rule
+            SChoice(t, if (rule == 0) tr("Percent") else tr("Custom"), listOf(tr("Percent"), tr("Custom"))) {
+                rule = if (it == tr("Custom")) 1 else 0; Prefs.resRule = rule
             }
             if (rule == 0) {
                 SSlider(
-                    title = "Масштаб рендера", valueText = "${scale.toInt()}%", value = scale, range = 25f..300f, steps = 54,
-                    sub = "Меньше значение: выше FPS, картинка мягче. Применяется при запуске игры.",
+                    title = tr("Render scale"), valueText = "${scale.toInt()}%", value = scale, range = 25f..300f, steps = 54,
+                    sub = tr("Lower value: higher FPS, softer picture. Applied on game launch."),
                     onChange = { scale = it }, onDone = { Prefs.resScale = scale.toInt() }
                 )
             } else {
                 val dm = ctx.resources.displayMetrics
                 Text(
-                    "Точный размер окна игры в пикселях (экран ${maxOf(dm.widthPixels, dm.heightPixels)}x${minOf(dm.widthPixels, dm.heightPixels)}).",
+                    tr("Exact game window size in pixels (screen {0}x{1}).", maxOf(dm.widthPixels, dm.heightPixels), minOf(dm.widthPixels, dm.heightPixels)),
                     color = VxTextMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp)
                 )
                 Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     VxField(
                         value = cw, onValueChange = { v -> cw = v.filter { it.isDigit() }.take(5); Prefs.customW = cw.toIntOrNull() ?: 0 },
-                        label = { Text("Ширина") }, singleLine = true, modifier = Modifier.weight(1f)
+                        label = { Text(tr("Width")) }, singleLine = true, modifier = Modifier.weight(1f)
                     )
                     VxField(
                         value = ch, onValueChange = { v -> ch = v.filter { it.isDigit() }.take(5); Prefs.customH = ch.toIntOrNull() ?: 0 },
-                        label = { Text("Высота") }, singleLine = true, modifier = Modifier.weight(1f)
+                        label = { Text(tr("Height")) }, singleLine = true, modifier = Modifier.weight(1f)
                     )
                 }
             }
         }
     },
-    VxElement("gfx.view", 1, "Вид игры") { t ->
+    VxElement("gfx.view", 1, tr("Game view")) { t ->
         var tex by remember { mutableStateOf(Prefs.gameTexture) }
         SChoice(t, if (tex) "TextureView" else "SurfaceView", listOf("TextureView", "SurfaceView"),
-            sub = "Применяется при следующем запуске игры. Kopper Zink проверен только с TextureView.") {
+            sub = tr("Applied on the next game launch. Kopper Zink is tested only with TextureView.")) {
             tex = it == "TextureView"; Prefs.gameTexture = tex
         }
     },
-    VxElement("gfx.sust", 1, "Стабильная производительность") { t ->
+    VxElement("gfx.sust", 1, tr("Sustained performance")) { t ->
         var v by remember { mutableStateOf(Prefs.sustained) }
-        SSwitch(t, "Реже сбрасываются частоты при нагреве", v) { v = it; Prefs.sustained = it }
+        SSwitch(t, tr("Clocks drop less often when the device heats up"), v) { v = it; Prefs.sustained = it }
     },
-    VxElement("gfx.refresh", 1, "Высокая частота обновления") { t ->
+    VxElement("gfx.refresh", 1, tr("High refresh rate")) { t ->
         var v by remember { mutableStateOf(Prefs.refreshVote) }
-        SSwitch(t, "Просить 90/120 Гц у экрана (Android 12+)", v) { v = it; Prefs.refreshVote = it }
+        SSwitch(t, tr("Request 90/120 Hz from the display (Android 12+)"), v) { v = it; Prefs.refreshVote = it }
     },
-    VxElement("gfx.zsys", 1, "Системный драйвер Vulkan") { t ->
+    VxElement("gfx.zsys", 1, tr("System Vulkan driver")) { t ->
         var v by remember { mutableStateOf(Prefs.zinkSysVulkan) }
-        SSwitch(t, "Для Adreno вместо Turnip. Влияет только на Zink", v) { v = it; Prefs.zinkSysVulkan = it ; vkSysState.value = it }
+        SSwitch(t, tr("On Adreno, instead of Turnip. Affects Zink only"), v) { v = it; Prefs.zinkSysVulkan = it ; vkSysState.value = it }
     },
-    VxElement("gfx.vkdriver", 1, "Драйвер Vulkan") { t ->
+    VxElement("gfx.vkdriver", 1, tr("Vulkan driver")) { t ->
         val ctx = androidx.compose.ui.platform.LocalContext.current
         val vk = dev.voxelith.launcher.runtime.VxTurnip
         var drivers by remember { mutableStateOf(listOf(vk.builtin(ctx))) }
@@ -796,7 +797,7 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
         val label = labels[drivers.indexOf(sel)]
         Column {
             if (vkSysState.value) {
-                VxInfo(t, "Выключено: используется системный драйвер Vulkan.\nВыбранный драйвер: " + label)
+                VxInfo(t, tr("Off: the system Vulkan driver is used.\nSelected driver: ") + label)
             } else {
                 SChoice(t, label, labels, sub = "") { picked ->
                     val d = drivers[labels.indexOf(picked).coerceAtLeast(0)]
@@ -804,7 +805,7 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
                 }
             }
             if (vk.isImported(sel.id)) {
-                VxInfo("О драйвере", vk.describe(sel))
+                VxInfo(tr("About the driver"), vk.describe(sel))
             }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
             val picker = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -817,27 +818,27 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
                     res.onSuccess { d -> cur = d.id; Prefs.vulkanDriver = d.id; tick++ }
                     android.widget.Toast.makeText(
                         ctx,
-                        res.fold({ "Драйвер добавлен: " + it.name + vk.warnings(it).joinToString("") { w -> "\n⚠ " + w } }, { "Ошибка импорта: " + it.message }),
+                        res.fold({ tr("Driver added: ") + it.name + vk.warnings(it).joinToString("") { w -> "\n⚠ " + w } }, { tr("Import failed: ") + it.message }),
                         android.widget.Toast.LENGTH_LONG
                     ).show()
                 }
             }
             dev.voxelith.launcher.ui.engine.TileRow(
-                "Импортировать драйвер (.zip)",
-                "Например, PanVK для Mali. Ставьте только файлы из источников, которым доверяете",
+                tr("Import driver (.zip)"),
+                tr("For example, PanVK for Mali. Only use files from sources you trust"),
                 { picker.launch(arrayOf("application/zip", "application/octet-stream")) }
             ) {}
             var toDelete by remember { mutableStateOf<dev.voxelith.launcher.runtime.VxTurnip.Drv?>(null) }
             val mine = drivers.filter { vk.isImported(it.id) }
             if (mine.isNotEmpty()) {
                 val names = mine.map { d -> if (mine.count { it.name == d.name } > 1) d.name + " [" + d.id + "]" else d.name }
-                SChoice("Удалить импортированный драйвер", "выбрать", names, sub = "") { picked ->
+                SChoice(tr("Delete imported driver"), tr("select"), names, sub = "") { picked ->
                     toDelete = mine.getOrNull(names.indexOf(picked))
                 }
             }
             toDelete?.let { d ->
                 dev.voxelith.launcher.ui.engine.TileRow(
-                    "Да, удалить",
+                    tr("Yes, delete"),
                     d.name,
                     {
                         vk.deleteImported(ctx, d.id)
@@ -846,11 +847,11 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
                         tick++
                     }
                 ) {}
-                dev.voxelith.launcher.ui.engine.TileRow("Отмена", "", { toDelete = null }) {}
+                dev.voxelith.launcher.ui.engine.TileRow(tr("Cancel"), "", { toDelete = null }) {}
             }
             dev.voxelith.launcher.ui.engine.TileRow(
-                "Плагины драйверов",
-                "Скачайте APK-плагин и установите как приложение. Список обновится при возврате в лаунчер",
+                tr("Driver plugins"),
+                tr("Download an APK plugin and install it as an app. The list updates when you return to the launcher"),
                 {
                     runCatching {
                         ctx.startActivity(
@@ -862,30 +863,30 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
             ) { Text("[ github ]", color = VxGreen, fontSize = 12.sp) }
         }
     },
-    VxElement("gfx.api", 1, "Графический API") { t ->
+    VxElement("gfx.api", 1, tr("Graphics API")) { t ->
         val keys = listOf("default", "opengl", "default_opengl", "vulkan")
-        val labels = listOf("По умолчанию", "OpenGL", "При первом запуске использовать только OpenGL", "Vulkan")
+        val labels = listOf(tr("Default"), "OpenGL", tr("Use OpenGL only on first launch"), "Vulkan")
         var v by remember { mutableStateOf(Prefs.graphicsApi) }
-        SChoice(t, labels[keys.indexOf(v).coerceAtLeast(0)], labels, sub = "Графический API Minecraft 26.2 и выше") { picked ->
+        SChoice(t, labels[keys.indexOf(v).coerceAtLeast(0)], labels, sub = tr("Graphics API for Minecraft 26.2 and newer")) { picked ->
             val k = keys[labels.indexOf(picked).coerceAtLeast(0)]
             v = k; Prefs.graphicsApi = k
         }
     },
-    VxElement("gfx.zsync", 1, "Вертикальная синхронизация Zink") { t ->
+    VxElement("gfx.zsync", 1, tr("Zink vertical sync")) { t ->
         var v by remember { mutableStateOf(Prefs.zinkVsync) }
-        SSwitch(t, "Включить vsync для Zink", v) { v = it; Prefs.zinkVsync = it }
+        SSwitch(t, tr("Enable vsync for Zink"), v) { v = it; Prefs.zinkVsync = it }
     },
-    VxElement("gfx.dump", 1, "Логирование шейдеров") { t ->
+    VxElement("gfx.dump", 1, tr("Shader logging")) { t ->
         var v by remember { mutableStateOf(Prefs.dumpShaders) }
-        SSwitch(t, "Писать преобразованные шейдеры в лог для отладки", v) { v = it; Prefs.dumpShaders = it }
+        SSwitch(t, tr("Write converted shaders to the log for debugging"), v) { v = it; Prefs.dumpShaders = it }
     },
-    VxElement("scr.fs", 2, "Полноэкранный режим") { t ->
+    VxElement("scr.fs", 2, tr("Fullscreen")) { t ->
         var v by remember { mutableStateOf(Prefs.fullscreen) }
-        SSwitch(t, "Контент под вырезом экрана, без чёрной полосы", v) { v = it; dev.voxelith.launcher.ui.VxCutout.set(it) }
+        SSwitch(t, tr("Content under the screen cutout, no black bar"), v) { v = it; dev.voxelith.launcher.ui.VxCutout.set(it) }
     },
-    VxElement("scr.notch", 2, "Вырез камеры в игре") { t ->
+    VxElement("scr.notch", 2, tr("Camera cutout in game")) { t ->
         var v by remember { mutableStateOf(Prefs.ignoreNotch) }
-        SSwitch(t, "Рисовать игру под вырезом", v) { v = it; Prefs.ignoreNotch = it }
+        SSwitch(t, tr("Draw the game under the cutout"), v) { v = it; Prefs.ignoreNotch = it }
     }
 )
 
@@ -961,7 +962,7 @@ private fun VxEditBar(e: VxElement, page: Int) {
         dev.voxelith.launcher.ui.tile.TTonal(onClick = { VxLayout.move(e.id, page, SETTINGS_ELEMENTS, -1) }, contentPadding = pad) { VxMiniIcon(VxMini.UP) }
         dev.voxelith.launcher.ui.tile.TTonal(onClick = { VxLayout.move(e.id, page, SETTINGS_ELEMENTS, 1) }, contentPadding = pad) { VxMiniIcon(VxMini.DOWN) }
         Box {
-            dev.voxelith.launcher.ui.tile.TTonal(onClick = { pageMenu = true }, contentPadding = pad) { Text("Страница") }
+            dev.voxelith.launcher.ui.tile.TTonal(onClick = { pageMenu = true }, contentPadding = pad) { Text(tr("Page")) }
             DropdownMenu(expanded = pageMenu, onDismissRequest = { pageMenu = false }) {
                 (0 until VxLayout.ELEMENT_PAGES).forEach { p ->
                     androidx.compose.material3.DropdownMenuItem(
@@ -979,7 +980,7 @@ private fun VxEditBar(e: VxElement, page: Int) {
     if (rename) {
         dev.voxelith.launcher.ui.tile.TileAlertDialog(
             onDismissRequest = { rename = false },
-            title = { Text("Название пункта") },
+            title = { Text(tr("Item name")) },
             text = { VxField(value = name, onValueChange = { name = it }, singleLine = true) },
             confirmButton = { dev.voxelith.launcher.ui.tile.DlgBtn("done", onClick = { VxLayout.setTitle(e.id, name); rename = false }) },
             dismissButton = { dev.voxelith.launcher.ui.tile.DlgBtn("default", onClick = { VxLayout.setTitle(e.id, ""); rename = false }, muted = true) }

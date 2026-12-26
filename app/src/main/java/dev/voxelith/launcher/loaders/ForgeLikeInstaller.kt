@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.loaders
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
@@ -35,7 +36,7 @@ object ForgeLikeInstaller {
         val ext = if (at >= 0) d.substring(at + 1) else "jar"
         val core = if (at >= 0) d.substring(0, at) else d
         val p = core.split(":")
-        require(p.size >= 3) { "Неверный дескриптор: $d" }
+        require(p.size >= 3) { tr("Invalid descriptor: {0}", d) }
         val cl = p.getOrNull(3)
         return p[0].replace('.', '/') + "/" + p[1] + "/" + p[2] + "/" + p[1] + "-" + p[2] +
             (if (cl != null) "-$cl" else "") + "." + ext
@@ -52,14 +53,14 @@ object ForgeLikeInstaller {
             if (c == '\\' && i + 1 < value.length) { sb.append(value[i + 1]); i += 2; continue }
             if (c == '{') {
                 val end = value.indexOf('}', i)
-                require(end > 0) { "Неверный шаблон (нет }): $value" }
+                require(end > 0) { tr("Invalid pattern (missing }): {0}", value) }
                 val key = value.substring(i + 1, end)
-                sb.append(vars[key] ?: error("Нет значения для {$key} в $value"))
+                sb.append(vars[key] ?: error(tr("No value for {{0}} in {1}", key, value)))
                 i = end + 1; continue
             }
             if (c == '\'') {
                 val end = value.indexOf('\'', i + 1)
-                require(end > 0) { "Неверный шаблон (нет '): $value" }
+                require(end > 0) { tr("Invalid pattern (missing '): {0}", value) }
                 sb.append(value.substring(i + 1, end))
                 i = end + 1; continue
             }
@@ -133,10 +134,10 @@ object ForgeLikeInstaller {
         val libRoot = VersionsRepo.librariesRoot(ctx)
 
         if (!VersionsRepo.isInstalled(ctx, mc)) {
-            onStatus("Скачивание Minecraft $mc…")
+            onStatus(tr("Downloading Minecraft {0}…", mc))
             VersionsRepo.download(ctx, item) { _, done, total ->
                 val p = if (total > 0) done * 100 / total else 0
-                onStatus("Скачивание Minecraft $mc… $p%")
+                onStatus(tr("Downloading Minecraft {0}… {1}%", mc, p))
             }
         }
         val vanillaJar = File(root, "versions/$mc/$mc.jar")
@@ -151,7 +152,7 @@ object ForgeLikeInstaller {
                 "https://maven.neoforged.net/releases/net/neoforged/neoforge/$verStr/neoforge-$verStr-installer.jar"
         }
         val installer = File(ctx.cacheDir, "installer-$loader-$verStr.jar")
-        onStatus("Загрузка установщика…")
+        onStatus(tr("Downloading the installer…"))
         Net.download(url, installer, null)
 
         val tmp = File(root, ".temp/forge_installer_cache").apply { mkdirs() }
@@ -159,13 +160,13 @@ object ForgeLikeInstaller {
 
         val (prof, verJson) = ZipFile(installer).use { zip ->
             fun text(n: String): String {
-                val e = zip.getEntry(n) ?: error("В установщике нет файла $n")
+                val e = zip.getEntry(n) ?: error(tr("The installer has no file {0}", n))
                 return zip.getInputStream(e).bufferedReader().use { it.readText() }
             }
-            onStatus("Чтение установщика…")
+            onStatus(tr("Reading the installer…"))
             val p = JsonParser.parseString(text("install_profile.json")).asJsonObject
             val v = JsonParser.parseString(text("version.json")).asJsonObject
-            require(p.has("processors")) { "Профиль установщика без processors: такая версия пока не поддерживается" }
+            require(p.has("processors")) { tr("Installer profile without processors: this version is not supported yet") }
 
             val en = zip.entries()
             while (en.hasMoreElements()) {
@@ -184,7 +185,7 @@ object ForgeLikeInstaller {
                     ?.takeIf { it.isJsonPrimitive }?.asString ?: return@forEach
                 parseLiteral(libRoot, client, vars) { s ->
                     val name = s.removePrefix("\\").removePrefix("/").replace("\\", "/")
-                    val e = zip.getEntry(name) ?: error("В установщике нет файла $name")
+                    val e = zip.getEntry(name) ?: error(tr("The installer has no file {0}", name))
                     val dest = File.createTempFile("data", null, tmp)
                     zip.getInputStream(e).use { i -> dest.outputStream().use { o -> i.copyTo(o) } }
                     dest.absolutePath
@@ -212,8 +213,8 @@ object ForgeLikeInstaller {
             if (u.isEmpty() || !seen.add(path) || isLoaderOwn(path)) continue
             val t = File(libRoot, path)
             if (t.isFile && t.length() > 0) continue
-            if (dev.voxelith.launcher.versions.DlCtl.cancel) throw java.util.concurrent.CancellationException("Отменено")
-            onStatus("Библиотека ${idx + 1}/${all.size}: ${t.name}")
+            if (dev.voxelith.launcher.versions.DlCtl.cancel) throw java.util.concurrent.CancellationException(tr("Cancelled"))
+            onStatus(tr("Library {0}/{1}: {2}", idx + 1, all.size, t.name))
             t.parentFile?.mkdirs()
             Net.download(u, t, art.get("sha1")?.takeIf { it.isJsonPrimitive }?.asString)
         }
@@ -232,11 +233,11 @@ object ForgeLikeInstaller {
                 if (opts["side"] == "client") {
                     val out = opts["output"].orEmpty()
                     val cm = mcJson.getAsJsonObject("downloads")?.getAsJsonObject("client_mappings")
-                        ?: error("В версии нет client_mappings")
+                        ?: error(tr("The version has no client_mappings"))
                     val sha = cm.get("sha1")?.asString
                     val f = File(out)
                     if (out.isNotEmpty() && !(f.isFile && (sha == null || sha1(f).equals(sha, true)))) {
-                        onStatus("Загрузка Mojang mappings…")
+                        onStatus(tr("Downloading Mojang mappings…"))
                         f.parentFile?.mkdirs()
                         Net.download(cm.get("url").asString, f, sha)
                     }
@@ -246,8 +247,8 @@ object ForgeLikeInstaller {
 
             val outputs = LinkedHashMap<String, String>()
             o.getAsJsonObject("outputs")?.entrySet()?.forEach { (k, v) ->
-                val kk = parseLiteral(libRoot, k, vars) ?: error("Неверный ключ outputs: $k")
-                val vv = parseLiteral(libRoot, v.asString, vars) ?: error("Неверное значение outputs: ${v.asString}")
+                val kk = parseLiteral(libRoot, k, vars) ?: error(tr("Invalid outputs key: {0}", k))
+                val vv = parseLiteral(libRoot, v.asString, vars) ?: error(tr("Invalid outputs value: {0}", v.asString))
                 outputs[kk] = vv
             }
             val allOk = outputs.isNotEmpty() && outputs.all { (f, h) ->
@@ -260,34 +261,34 @@ object ForgeLikeInstaller {
             }
 
             val jar = File(libRoot, descPath(o.get("jar").asString))
-            require(jar.isFile) { "Не найден файл процессора: ${jar.name}" }
+            require(jar.isFile) { tr("Processor file not found: {0}", jar.name) }
             val main = JarFile(jar).use { it.manifest?.mainAttributes?.getValue("Main-Class") }
-                ?.takeIf { it.isNotBlank() } ?: error("В ${jar.name} нет Main-Class")
+                ?.takeIf { it.isNotBlank() } ?: error(tr("No Main-Class in {0}", jar.name))
             val cp = strList(o.getAsJsonArray("classpath")).map { File(libRoot, descPath(it)) } + jar
-            cp.forEach { require(it.isFile) { "Не найдена зависимость: ${it.name}" } }
-            val real = args.map { parseLiteral(libRoot, it, vars) ?: error("Неверный аргумент установки: $it") }
+            cp.forEach { require(it.isFile) { tr("Dependency not found: {0}", it.name) } }
+            val real = args.map { parseLiteral(libRoot, it, vars) ?: error(tr("Invalid install argument: {0}", it)) }
             val argv = listOf("-cp", cp.joinToString(":") { it.absolutePath }, main) + real
             jobs += Job(jar.name, argv, outputs)
         }
 
         jobs.forEachIndexed { i, j ->
-            val prefix = "Процессор ${i + 1}/${jobs.size}"
+            val prefix = tr("Processor {0}/{1}", i + 1, jobs.size)
             onStatus("$prefix: ${j.label}")
             val code = JvmRun.runRetry(ctx, j.argv, root.absolutePath, cancelled = { dev.voxelith.launcher.versions.DlCtl.cancel }) { line -> onStatus("$prefix: $line") }
             if (code != 0) {
-                error("$prefix (${j.label}) завершился с кодом $code.\n" + JvmRun.tail(ctx, 10) +
-                    "\nПолный лог: ${dev.voxelith.launcher.JvmRun.logFile.absolutePath}")
+                error(tr("{0} ({1}) exited with code {2}.\n", prefix, j.label, code) + JvmRun.tail(ctx, 10) +
+                    tr("\nFull log: {0}", dev.voxelith.launcher.JvmRun.logFile.absolutePath))
             }
             j.outputs.forEach { (f, h) ->
                 val ff = File(f)
-                if (!ff.isFile) error("Процессор не создал файл ${ff.name}")
+                if (!ff.isFile) error(tr("The processor did not create the file {0}", ff.name))
                 val s = sha1(ff)
-                if (!s.equals(h, true)) { ff.delete(); error("Контрольная сумма ${ff.name}: ожидалась $h, получена $s") }
+                if (!s.equals(h, true)) { ff.delete(); error(tr("Checksum of {0}: expected {1}, got {2}", ff.name, h, s)) }
             }
         }
 
         // версия
-        onStatus("Сборка версии…")
+        onStatus(tr("Building the version…"))
         val newId = "$mc-$loader-$verStr"
         val base = mcJson.deepCopy()
         base.addProperty("id", newId)

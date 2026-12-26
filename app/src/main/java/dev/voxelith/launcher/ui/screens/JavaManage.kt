@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.components.pingPong
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -78,13 +79,13 @@ fun JavaManagePanel() {
             try {
                 val shown = RuntimeTools.displayName(ctx, uri)
                 val tmp = File(ctx.cacheDir, "import-" + System.nanoTime() + ".bin")
-                status = "Копирование…"
+                status = tr("Copying…")
                 ctx.contentResolver.openInputStream(uri)!!.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
                 val n = RuntimeTools.importArchive(ctx, tmp, shown) { status = it }
                 tmp.delete()
-                status = "Импортирована: $n"
+                status = tr("Imported: {0}", n)
             } catch (e: Throwable) {
-                status = "Ошибка импорта: " + (e.message ?: e.javaClass.simpleName)
+                status = tr("Import error: ") + (e.message ?: e.javaClass.simpleName)
             }
             busy = false
             reload()
@@ -99,7 +100,7 @@ fun JavaManagePanel() {
                 ctx.contentResolver.openInputStream(uri)!!.use { i -> f.outputStream().use { o -> i.copyTo(o) } }
                 jarFile = f; jarName = shown; jarLog = ""; jarOpen = true
             } catch (e: Throwable) {
-                jarLog = "Ошибка: " + (e.message ?: e.javaClass.simpleName)
+                jarLog = tr("Error: ") + (e.message ?: e.javaClass.simpleName)
                 jarOpen = true
             }
         }
@@ -112,9 +113,9 @@ fun JavaManagePanel() {
         val args = tokens(jarArgs)
         val rt = jarRt
         thread {
-            val code = runCatching { RuntimeTools.runJar(ctx, rt, jf, args) }.getOrElse { jarLog = "Ошибка: ${it.message}"; -9 }
+            val code = runCatching { RuntimeTools.runJar(ctx, rt, jf, args) }.getOrElse { jarLog = tr("Error: {0}", it.message); -9 }
             jarRunning = false
-            jarLog = RuntimeTools.logSince(off).trimEnd() + "\n[выход: код $code]"
+            jarLog = RuntimeTools.logSince(off).trimEnd() + tr("\n[exit: code {0}]", code)
         }
     }
 
@@ -127,7 +128,7 @@ fun JavaManagePanel() {
         if (status.isNotEmpty()) {
             Text(
                 status,
-                color = if (status.startsWith("Ошибка")) JRED else VxGreen,
+                color = if ((status.startsWith(tr("Error")) || status.startsWith("\u041e\u0448\u0438\u0431\u043a\u0430"))) JRED else VxGreen,
                 fontSize = 11.sp, maxLines = 3
             )
         }
@@ -137,26 +138,26 @@ fun JavaManagePanel() {
                     Text(r.name, color = VxText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong())
                     Text(
                         listOf(
-                            if (r.builtIn) "встроенная" else "импортирована",
-                            "версия ${r.version}", "код ${r.code}", r.arch
+                            if (r.builtIn) tr("built-in") else tr("imported"),
+                            tr("version {0}", r.version), tr("code {0}", r.code), r.arch
                         ).joinToString(" · "),
                         color = VxTextMuted, fontSize = 10.sp, maxLines = 2
                     )
-                    if (!r.ok) Text("повреждена или не для Android", color = JRED, fontSize = 10.sp)
+                    if (!r.ok) Text(tr("damaged or not for Android"), color = JRED, fontSize = 10.sp)
                 }
                 TileTagBtn(if (def == r.name) "[x] default" else "[ ] use", def == r.name, pad = 8) {
                     Prefs.javaVer = r.name; def = r.name
                 }
                 if (!r.builtIn) {
                     if (confirm == r.name) {
-                        TileTagBtn("[ удалить: да ]", false, pad = 8) {
+                        TileTagBtn(tr("[ delete: yes ]"), false, pad = 8) {
                             val ok = RuntimeTools.remove(ctx, r.name)
                             if (ok && Prefs.javaVer == r.name) { Prefs.javaVer = "Internal 21"; def = "Internal 21" }
-                            status = if (ok) "Удалена: ${r.name}" else "Ошибка: не удалось удалить ${r.name}"
+                            status = if (ok) tr("Deleted: {0}", r.name) else tr("Error: could not delete {0}", r.name)
                             confirm = null
                             reload()
                         }
-                        TileTagBtn("[ нет ]", false, pad = 8) { confirm = null }
+                        TileTagBtn(tr("[ no ]"), false, pad = 8) { confirm = null }
                     } else {
                         TileTagBtn("[ delete ]", false, pad = 8) { confirm = r.name }
                     }
@@ -171,7 +172,7 @@ fun JavaManagePanel() {
                 }
             }
             Text(
-                jarName.ifEmpty { "файл не выбран" },
+                jarName.ifEmpty { tr("no file selected") },
                 color = if (jarName.isEmpty()) VxTextMuted else VxTextSecondary,
                 fontSize = 11.sp, maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong()
             )
@@ -180,7 +181,7 @@ fun JavaManagePanel() {
                     TileTagBtn(r.name, jarRt == r.name, pad = 8) { if (!jarRunning) jarRt = r.name }
                 }
             }
-            VxField(value = jarArgs, onValueChange = { jarArgs = it }, singleLine = true, label = { Text("Аргументы") })
+            VxField(value = jarArgs, onValueChange = { jarArgs = it }, singleLine = true, label = { Text(tr("Arguments")) })
             Row {
                 if (!jarRunning) {
                     TileTagBtn("[ run ]", false, pad = 8) { if (jarFile != null) startJar() }
@@ -192,7 +193,7 @@ fun JavaManagePanel() {
             LaunchedEffect(jarLog) { sc.scrollTo(sc.maxValue) }
             if (jarLog.isNotEmpty() || jarRunning) {
                 Column(Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(sc)) {
-                    Text(jarLog.ifEmpty { "Запуск…" }, color = VxTextSecondary, fontSize = 10.sp)
+                    Text(jarLog.ifEmpty { tr("Starting…") }, color = VxTextSecondary, fontSize = 10.sp)
                 }
             }
         }

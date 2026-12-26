@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.terracotta
 
+import dev.voxelith.launcher.core.tr
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -105,7 +106,7 @@ private fun needNotif(c: Context) =
 private fun shareLog(c: Context) {
     val f = File(File(c.filesDir, "terracotta"), "terracotta.log")
     if (!f.isFile || f.length() == 0L) {
-        Toast.makeText(c, "Лог ядра не найден", Toast.LENGTH_SHORT).show()
+        Toast.makeText(c, tr("Core log not found"), Toast.LENGTH_SHORT).show()
         return
     }
     val txt = runCatching { f.readText() }.getOrDefault("")
@@ -118,36 +119,36 @@ private fun shareLog(c: Context) {
             putExtra(Intent.EXTRA_TEXT, tail)
         }
         c.startActivity(Intent.createChooser(i, "Terracotta log").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }.onFailure { Toast.makeText(c, "Сохранён: Download/terracotta_log.txt", Toast.LENGTH_LONG).show() }
+    }.onFailure { Toast.makeText(c, tr("Saved: Download/terracotta_log.txt"), Toast.LENGTH_LONG).show() }
 }
 
 private val NOTICE = listOf(
-    "Terracotta — стороннее открытое бесплатное программное обеспечение. О проблемах, которые возникнут при использовании, сообщайте по соответствующим каналам.",
-    "Terracotta использует P2P-технологию: после успешного подключения участники комнаты по возможности соединяются напрямую друг с другом. Итоговое качество игры во многом зависит от сетевых условий участников.",
-    "На протяжении всего мультиплеера вы обязаны строго соблюдать все законы и нормативные акты вашей страны и региона."
+    tr("Terracotta is free open-source third-party software. Report any problems with it through the appropriate channels."),
+    tr("Terracotta uses P2P: after connecting, room members link directly to each other where possible. Game quality depends largely on their network conditions."),
+    tr("During multiplayer you must strictly obey all laws and regulations of your country and region.")
 )
 
 private val HOST_STEPS = listOf(
-    "Включите мультиплеер на этой странице, прочитав уведомление пользователя",
-    "Запустите игру, найдите и откройте меню мультиплеера в игре",
-    "Нажмите «Я хочу создать сессию» и просканируйте игровой порт",
-    "Зайдите в мир и включите «Открыть для сети» в меню паузы",
-    "Если появится запрос разрешения VPN, разрешите его, иначе функция не будет работать",
-    "Подождите, пока код приглашения скопируется автоматически; если этого не произошло, скопируйте его из меню мультиплеера",
-    "Отправьте код приглашения друзьям"
+    tr("Turn on multiplayer on this page after reading the user notice"),
+    tr("Start the game, find and open the in-game multiplayer menu"),
+    tr("Tap \"I want to create a session\" and scan the game port"),
+    tr("Enter a world and turn on \"Open to LAN\" in the pause menu"),
+    tr("If a VPN permission request appears, allow it, otherwise the feature will not work"),
+    tr("Wait until the invite code is copied automatically; if it is not, copy it from the multiplayer menu"),
+    tr("Send the invite code to your friends")
 )
 
 private val GUEST_STEPS = listOf(
-    "Включите мультиплеер на этой странице, прочитав уведомление пользователя",
-    "Запустите игру, найдите и откройте меню мультиплеера в игре",
-    "Нажмите «Я хочу присоединиться к сессии», введите код приглашения хоста и терпеливо ждите",
-    "Если появится запрос разрешения VPN, разрешите его, иначе функция не будет работать",
-    "После входа в комнату откройте «Сетевая игра» в главном меню игры, обновите список и дважды нажмите, чтобы войти в лобби Terracotta"
+    tr("Turn on multiplayer on this page after reading the user notice"),
+    tr("Start the game, find and open the in-game multiplayer menu"),
+    tr("Tap \"I want to join a session\", enter the host's invite code and wait"),
+    tr("If a VPN permission request appears, allow it, otherwise the feature will not work"),
+    tr("After joining, open Multiplayer in the game's main menu, refresh the list and double-click to enter the Terracotta lobby")
 )
 
 private val NOTE_COMMON = listOf(
-    "Программа поддерживает офлайн-аккаунты",
-    "Поддерживается совместимость с ПО, использующим протокол Scaffolding: FCL, HMCL, PCL CE (Terracotta)"
+    tr("Offline accounts are supported"),
+    tr("Compatible with software using the Scaffolding protocol: FCL, HMCL, PCL CE (Terracotta)")
 )
 
 @Composable
@@ -156,7 +157,7 @@ private fun Steps(title: String, steps: List<String>, notes: List<String>) {
     Spacer(Modifier.height(6.dp))
     steps.forEach { TcText("- $it", VxTextSecondary, 12); Spacer(Modifier.height(4.dp)) }
     Spacer(Modifier.height(8.dp))
-    TcText("Примечания:", bold = true, size = 14)
+    TcText(tr("Notes:"), bold = true, size = 14)
     Spacer(Modifier.height(4.dp))
     notes.forEach { TcText("- $it", VxTextSecondary, 12); Spacer(Modifier.height(4.dp)) }
 }
@@ -177,30 +178,30 @@ fun TerracottaPage() {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 6.dp)
     ) {
         Row {
-            TcTab("уведомление", tab == 0) { tab = 0 }
-            TcTab("хост", tab == 1) { tab = 1 }
-            TcTab("гость", tab == 2) { tab = 2 }
+            TcTab(tr("notice"), tab == 0) { tab = 0 }
+            TcTab(tr("host"), tab == 1) { tab = 1 }
+            TcTab(tr("guest"), tab == 2) { tab = 2 }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(VxSurface3))
         Spacer(Modifier.height(8.dp))
         when (tab) {
             0 -> {
-                TcText("Уведомление пользователя", bold = true, size = 15)
+                TcText(tr("User notice"), bold = true, size = 15)
                 Spacer(Modifier.height(6.dp))
                 NOTICE.forEach { TcText(it, VxTextSecondary, 12); Spacer(Modifier.height(6.dp)) }
             }
-            1 -> Steps("Инструкция для хоста", HOST_STEPS, NOTE_COMMON)
-            else -> Steps("Инструкция для гостя", GUEST_STEPS,
-                NOTE_COMMON + "При входе по запасному адресу сервера офлайн-аккаунты не поддерживаются; решайте это самостоятельно")
+            1 -> Steps(tr("Guide for the host"), HOST_STEPS, NOTE_COMMON)
+            else -> Steps(tr("Guide for the guest"), GUEST_STEPS,
+                NOTE_COMMON + tr("Joining by the backup server address does not support offline accounts; handle this yourself"))
         }
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(VxSurface3))
-        TcSwitch("включить мультиплеер", enabled) { v ->
+        TcSwitch(tr("enable multiplayer"), enabled) { v ->
             enabled = v
             TcPrefs.setEnabled(ctx, v)
             if (v && needNotif(ctx)) askNotif = true
         }
-        TcSwitch("свои узлы EasyTier", nodesOn, enabled) { v -> nodesOn = v; TcPrefs.setNodesOn(ctx, v) }
+        TcSwitch(tr("custom EasyTier nodes"), nodesOn, enabled) { v -> nodesOn = v; TcPrefs.setNodesOn(ctx, v) }
         if (enabled && nodesOn) {
             BasicTextField(
                 value = nodes, onValueChange = { nodes = it; TcPrefs.setNodesText(ctx, it) }, singleLine = true,
@@ -210,7 +211,7 @@ fun TerracottaPage() {
                     .background(Color(0x22FFFFFF), RoundedCornerShape(6.dp)).padding(10.dp),
                 decorationBox = { inner ->
                     Box {
-                        if (nodes.isEmpty()) TcText("Оставьте пустым, чтобы использовать узлы по умолчанию", VxTextMuted, 12)
+                        if (nodes.isEmpty()) TcText(tr("Leave empty to use the default nodes"), VxTextMuted, 12)
                         inner()
                     }
                 }
@@ -219,14 +220,14 @@ fun TerracottaPage() {
         Row(
             Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.4f)
                 .clickable(enabled = enabled) { shareLog(ctx) }.padding(vertical = 10.dp)
-        ) { TcText("поделиться логом ядра") }
-        Row(Modifier.fillMaxWidth().clickable { askBrowser = true }.padding(vertical = 10.dp)) { TcText("об EasyTier") }
+        ) { TcText(tr("share core log")) }
+        Row(Modifier.fillMaxWidth().clickable { askBrowser = true }.padding(vertical = 10.dp)) { TcText(tr("about EasyTier")) }
     }
 
     if (askNotif) TcDialog(onDismiss = { askNotif = false }) {
-        TcText("Проверка разрешения на уведомления", bold = true, size = 15)
+        TcText(tr("Notification permission check"), bold = true, size = 15)
         Spacer(Modifier.height(8.dp))
-        TcText("Во время мультиплеера лаунчер использует службу переднего плана, чтобы показывать текущее состояние подключения, поэтому нужно разрешение на уведомления.", VxTextSecondary, 12)
+        TcText(tr("During multiplayer the launcher runs a foreground service to show the connection state, so it needs the notification permission."), VxTextSecondary, 12)
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TcBtn("ignore", VxTextSecondary) { askNotif = false }
@@ -234,7 +235,7 @@ fun TerracottaPage() {
         }
     }
     if (askBrowser) TcDialog(onDismiss = { askBrowser = false }) {
-        TcText("Открыть в браузере", bold = true, size = 15)
+        TcText(tr("Open in browser"), bold = true, size = 15)
         Spacer(Modifier.height(8.dp))
         TcText(EASYTIER_URL, VxTextSecondary, 13)
         Spacer(Modifier.height(12.dp))

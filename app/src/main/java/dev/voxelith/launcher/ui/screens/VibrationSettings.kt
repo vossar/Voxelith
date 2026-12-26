@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -47,8 +48,8 @@ fun VibrationSettings(kind: String, ms: Int, onKind: (String) -> Unit, onMs: (In
 
     VxCard {
         Column(Modifier.fillMaxWidth()) {
-            Text("Вибрация Touch Controller", color = VxText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            Text("Нажми на вариант, чтобы почувствовать его", color = VxTextSecondary, fontSize = 11.sp)
+            Text(tr("Touch Controller vibration"), color = VxText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(tr("Tap an option to feel it"), color = VxTextSecondary, fontSize = 11.sp)
             TouchVibro.KINDS.chunked(3).forEach { line ->
                 Row(Modifier.fillMaxWidth()) {
                     line.forEach { (id, title) ->
@@ -74,11 +75,11 @@ fun VibrationSettings(kind: String, ms: Int, onKind: (String) -> Unit, onMs: (In
             Column(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth()) {
                     Text(
-                        "Длительность вибрации", color = VxText, fontSize = 14.sp,
+                        tr("Vibration duration"), color = VxText, fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f)
                     )
                     Text(
-                        "$drag мс", color = VxGreen, fontSize = 13.sp, fontFamily = FontFamily.Monospace,
+                        tr("{0} ms", drag), color = VxGreen, fontSize = 13.sp, fontFamily = FontFamily.Monospace,
                         modifier = Modifier.ramTap(true) { input = true }
                     )
                 }
@@ -104,7 +105,7 @@ private fun MsDialog(value: Int, onDismiss: () -> Unit, onSet: (Int) -> Unit) {
     val ok = v != null && v in 80..500
     TileAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Длительность вибрации") },
+        title = { Text(tr("Vibration duration")) },
         text = {
             Column {
                 BasicTextField(
@@ -122,7 +123,7 @@ private fun MsDialog(value: Int, onDismiss: () -> Unit, onSet: (Int) -> Unit) {
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "от 80 до 500 мс",
+                    tr("from 80 to 500 ms"),
                     color = if (ok || tf.text.isEmpty()) VxTextSecondary else Color(0xFFFF5C5C),
                     fontSize = 12.sp
                 )

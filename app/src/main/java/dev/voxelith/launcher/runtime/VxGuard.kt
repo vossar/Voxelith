@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.runtime
 
+import dev.voxelith.launcher.core.tr
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import android.app.Activity
@@ -82,10 +83,10 @@ object VxGuard {
         prompt = Prompt(
             versionId = lines[0],
             fromVersion = lines[2] == "1",
-            title = if (noPicture) "Драйвер не показал картинку" else "Игра вылетела",
-            text = "Запуск с драйвером «" + lines[1] + "» " +
-                (if (noPicture) "не смог вывести изображение. " else "завершился крашем. ") +
-                "Причина не обязательно в нём. Переключить на системный драйвер Vulkan?"
+            title = if (noPicture) tr("The driver did not show a picture") else tr("The game crashed"),
+            text = tr("Launch with the driver \"") + lines[1] + "» " +
+                (if (noPicture) tr("could not output a picture. ") else tr("ended with a crash. ")) +
+                tr("It is not necessarily the cause. Switch to the system Vulkan driver?")
         )
     }
 }
@@ -97,10 +98,10 @@ fun VxGuardDialog() {
     dev.voxelith.launcher.ui.tile.TileAlertDialog(
         onDismissRequest = { VxGuard.prompt = null },
         confirmButton = {
-            dev.voxelith.launcher.ui.tile.DlgBtn("переключить", { VxGuard.useSystem(ctx, p); VxGuard.prompt = null })
+            dev.voxelith.launcher.ui.tile.DlgBtn(tr("switch"), { VxGuard.useSystem(ctx, p); VxGuard.prompt = null })
         },
         dismissButton = {
-            dev.voxelith.launcher.ui.tile.DlgBtn("оставить", { VxGuard.prompt = null }, muted = true)
+            dev.voxelith.launcher.ui.tile.DlgBtn(tr("keep"), { VxGuard.prompt = null }, muted = true)
         },
         title = { androidx.compose.material3.Text(p.title) },
         text = { androidx.compose.material3.Text(p.text) }

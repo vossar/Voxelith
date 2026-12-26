@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.input
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -21,7 +22,7 @@ object LayoutStore {
 
     fun list(ctx: Context): List<Info> {
         val out = ArrayList<Info>()
-        out.add(Info("default", "default", "", "2.0", "Встроенная раскладка"))
+        out.add(Info("default", "default", "", "2.0", tr("Built-in layout")))
         dir(ctx).listFiles { f -> f.name.endsWith(".json") }?.sortedBy { it.name }?.forEach { f ->
             runCatching {
                 val o = JSONObject(f.readText())
@@ -44,7 +45,7 @@ object LayoutStore {
 
     fun copy(ctx: Context, id: String) {
         val i = list(ctx).firstOrNull { it.id == id } ?: return
-        write(ctx, i.name + " (копия)", i.author, readEls(ctx, id) ?: "[]")
+        write(ctx, i.name + tr(" (copy)"), i.author, readEls(ctx, id) ?: "[]")
     }
 
     fun delete(ctx: Context, id: String) {

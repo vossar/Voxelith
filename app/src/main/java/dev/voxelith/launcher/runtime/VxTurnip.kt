@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.runtime
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -38,7 +39,7 @@ object VxTurnip {
             val name = meta.getString("driver") ?: continue
             val lib = meta.getString("driver_lib")?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_LIB
             val gpu = meta.getString("driver_gpu")?.trim()?.lowercase()?.takeIf { it in GPUS } ?: "adreno"
-            out.add(Drv(ai.packageName, name, "из плагина " + ai.loadLabel(pm), ai.nativeLibraryDir, false, lib, gpu))
+            out.add(Drv(ai.packageName, name, tr("from plugin ") + ai.loadLabel(pm), ai.nativeLibraryDir, false, lib, gpu))
         }
         return out.sortedBy { it.name.lowercase() }
     }
@@ -72,7 +73,7 @@ object VxTurnip {
                 require(File(dir, lib).isFile)
                 val name = meta.optString("name", dir.name)
                 val mali = listOf(lib, name).any { it.contains("panfrost", true) || it.contains("panvk", true) || it.contains("mali", true) }
-                Drv(IMPORT_PREFIX + dir.name, name, "из zip", dir.absolutePath, false, lib, if (mali) "mali" else "adreno")
+                Drv(IMPORT_PREFIX + dir.name, name, tr("from zip"), dir.absolutePath, false, lib, if (mali) "mali" else "adreno")
             }.getOrNull()
         }.sortedBy { it.name.lowercase() }
 
@@ -81,7 +82,7 @@ object VxTurnip {
         tmp.deleteRecursively()
         tmp.mkdirs()
         try {
-            val input = c.contentResolver.openInputStream(uri) ?: error("файл не открывается")
+            val input = c.contentResolver.openInputStream(uri) ?: error(tr("the file does not open"))
             java.util.zip.ZipInputStream(input).use { zip ->
                 while (true) {
                     val e = zip.nextEntry ?: break
@@ -92,19 +93,19 @@ object VxTurnip {
                 }
             }
             val metaFile = File(tmp, "meta.json")
-            require(metaFile.isFile) { "в архиве нет meta.json" }
+            require(metaFile.isFile) { tr("no meta.json in the archive") }
             val meta = org.json.JSONObject(metaFile.readText())
             val lib = File(tmp, meta.getString("libraryName"))
-            require(lib.isFile) { "в архиве нет ${lib.name}" }
+            require(lib.isFile) { tr("no {0} in the archive", lib.name) }
             val head = ByteArray(20)
             java.io.DataInputStream(lib.inputStream()).use { it.readFully(head) }
-            require(head[0] == 0x7f.toByte() && head[4] == 2.toByte() && head[18] == 0xb7.toByte()) { "библиотека не arm64" }
+            require(head[0] == 0x7f.toByte() && head[4] == 2.toByte() && head[18] == 0xb7.toByte()) { tr("the library is not arm64") }
             val key = meta.optString("name", lib.name).replace(Regex("[^A-Za-z0-9._-]"), "_")
             val dst = File(importRoot(c), key)
             dst.deleteRecursively()
             File(c.filesDir, "vkdrv/import_$key").deleteRecursively()
             importRoot(c).mkdirs()
-            require(tmp.copyRecursively(dst, overwrite = true)) { "не удалось скопировать" }
+            require(tmp.copyRecursively(dst, overwrite = true)) { tr("failed to copy") }
             return find(c, IMPORT_PREFIX + key)
         } finally {
             tmp.deleteRecursively()
@@ -131,10 +132,10 @@ object VxTurnip {
         val out = ArrayList<String>()
         val gpu = deviceGpu()
         if (gpu != null && d.gpu != "any" && gpu != d.gpu)
-            out.add("Драйвер для ${d.gpu}, а в телефоне $gpu: он не загрузится")
+            out.add(tr("The driver is for {0}, but the phone has {1}: it will not load", d.gpu, gpu))
         val min = meta(d)?.optInt("minApi", 0) ?: 0
         if (min > android.os.Build.VERSION.SDK_INT)
-            out.add("Нужен Android API $min, а здесь ${android.os.Build.VERSION.SDK_INT}")
+            out.add(tr("Android API {0} is required, this device has {1}", min, android.os.Build.VERSION.SDK_INT))
         return out
     }
 
@@ -144,13 +145,13 @@ object VxTurnip {
         fun field(label: String, key: String) =
             m.optString(key).takeIf { it.isNotBlank() && it != "null" }?.let { "$label: $it" }
         return (listOfNotNull(
-            field("Версия", "driverVersion"),
-            field("Пакет", "packageVersion"),
-            field("Автор", "author"),
-            field("Основа", "vendor"),
-            field("Мин. Android API", "minApi"),
-            field("Описание", "description"),
-            "Библиотека: ${d.lib}, GPU: ${d.gpu}"
+            field(tr("Version"), "driverVersion"),
+            field(tr("Package"), "packageVersion"),
+            field(tr("Author"), "author"),
+            field(tr("Based on"), "vendor"),
+            field(tr("Min. Android API"), "minApi"),
+            field(tr("Description"), "description"),
+            tr("Library: {0}, GPU: {1}", d.lib, d.gpu)
         ) + warnings(d).map { "⚠ $it" }).joinToString("\n")
     }
 

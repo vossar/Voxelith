@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.engine.LocalTile
 import dev.voxelith.launcher.ui.tile.TileAccounts
 
@@ -46,7 +47,7 @@ fun AccountsScreen(selected: String, onSelect: (String) -> Unit) {
 
     Row(Modifier.fillMaxSize().padding(18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(
-            Modifier.width(190.dp).fillMaxHeight().vxEdit("acc.profile", "Профиль аккаунта"),
+            Modifier.width(190.dp).fillMaxHeight().vxEdit("acc.profile", tr("Account profile")),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -56,16 +57,16 @@ fun AccountsScreen(selected: String, onSelect: (String) -> Unit) {
             ) {
                 Text(cur?.name?.firstOrNull()?.uppercase() ?: "?", color = VxGreen, fontSize = 42.sp, fontWeight = FontWeight.Bold)
             }
-            Text(cur?.name ?: "Аккаунт не выбран", color = VxText, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+            Text(cur?.name ?: tr("No account selected"), color = VxText, fontSize = 18.sp, fontWeight = FontWeight.Bold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(cur?.let { AccountProviders.of(it.type).title } ?: "", color = VxTextSecondary, fontSize = 13.sp)
             Spacer(Modifier.weight(1f))
-            Button(onClick = { addOpen = true }, modifier = Modifier.fillMaxWidth().vxEdit("acc.add", "Кнопка добавления")) { Text("Добавить аккаунт") }
+            Button(onClick = { addOpen = true }, modifier = Modifier.fillMaxWidth().vxEdit("acc.add", tr("Add button"))) { Text(tr("Add account")) }
         }
 
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Аккаунты", color = VxText, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.vxEdit("acc.title", "Заголовок"))
-            if (list.isEmpty()) Text("Аккаунтов пока нет. Добавьте первый.", color = VxTextSecondary)
+            Text(tr("Accounts"), color = VxText, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.vxEdit("acc.title", tr("Heading")))
+            if (list.isEmpty()) Text(tr("No accounts yet. Add the first one."), color = VxTextSecondary)
             val vxLs1 = androidx.compose.foundation.lazy.rememberLazyListState()
             LazyColumn(
                 modifier = androidx.compose.ui.Modifier.thinScrollbar(vxLs1, dev.voxelith.launcher.ui.VxGreen).fadingEdges(),
@@ -75,7 +76,7 @@ fun AccountsScreen(selected: String, onSelect: (String) -> Unit) {
                 items(list, key = { it.key }) { acc ->
                     val sel = acc.key == selected
                     var menu by remember { mutableStateOf(false) }
-                    VxCard(Modifier.appear().vxEdit("acc.card", "Карточки аккаунтов"), onClick = { onSelect(acc.key) }, accent = sel) {
+                    VxCard(Modifier.appear().vxEdit("acc.card", tr("Account cards")), onClick = { onSelect(acc.key) }, accent = sel) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Box(
                                 Modifier.size(44.dp).background(VxSurface3, RoundedCornerShape(12.dp)),
@@ -85,16 +86,16 @@ fun AccountsScreen(selected: String, onSelect: (String) -> Unit) {
                             }
                             Column(Modifier.weight(1f)) {
                                 Text(acc.name, color = VxText, fontWeight = FontWeight.SemiBold)
-                                Text(AccountProviders.of(acc.type).title + if (sel) " · выбран" else "", color = VxTextSecondary, fontSize = 12.sp)
+                                Text(AccountProviders.of(acc.type).title + if (sel) tr(" · selected") else "", color = VxTextSecondary, fontSize = 12.sp)
                             }
                             TextButton(
                                 enabled = acc.type != AccountType.OFFLINE,
-                                onClick = { info = "Обновление токена появится вместе со входом Microsoft" }
+                                onClick = { info = tr("Token refresh will arrive with Microsoft sign-in") }
                             ) { Text("↻", fontSize = 18.sp) }
                             Box {
                                 TextButton(onClick = { menu = true }) { Text("⋮", fontSize = 20.sp) }
                                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                                    DropdownMenuItem(text = { Text("Удалить") }, onClick = {
+                                    DropdownMenuItem(text = { Text(tr("Delete")) }, onClick = {
                                         menu = false
                                         Accounts.remove(ctx, acc.key)
                                         if (sel) onSelect("")
@@ -112,7 +113,7 @@ fun AccountsScreen(selected: String, onSelect: (String) -> Unit) {
     if (addOpen) {
         dev.voxelith.launcher.ui.tile.TileAlertDialog(
             onDismissRequest = { addOpen = false },
-            title = { Text("Добавить аккаунт") },
+            title = { Text(tr("Add account")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     AccountProviders.all.forEach { pr ->
@@ -121,9 +122,9 @@ fun AccountsScreen(selected: String, onSelect: (String) -> Unit) {
                                 .clickable {
                                     addOpen = false
                                     when {
-                                        !pr.available -> info = "Вход через ${pr.title} пока недоступен: не задан client_id."
+                                        !pr.available -> info = tr("Sign-in with {0} is not available yet: client_id is not set.", pr.title)
                                         pr.type == AccountType.OFFLINE -> { name = ""; offlineOpen = true }
-                                        else -> info = "Вход через ${pr.title} появится в следующем обновлении"
+                                        else -> info = tr("Sign-in with {0} will arrive in the next update", pr.title)
                                     }
                                 }.padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -138,9 +139,9 @@ fun AccountsScreen(selected: String, onSelect: (String) -> Unit) {
     if (offlineOpen) {
         dev.voxelith.launcher.ui.tile.TileAlertDialog(
             onDismissRequest = { offlineOpen = false },
-            title = { Text("Оффлайн-аккаунт") },
+            title = { Text(tr("Offline account")) },
             text = {
-                VxField(value = name, onValueChange = { name = it }, label = { Text("Никнейм") }, singleLine = true)
+                VxField(value = name, onValueChange = { name = it }, label = { Text(tr("Nickname")) }, singleLine = true)
             },
             confirmButton = {
                 dev.voxelith.launcher.ui.tile.DlgBtn("add", onClick = {

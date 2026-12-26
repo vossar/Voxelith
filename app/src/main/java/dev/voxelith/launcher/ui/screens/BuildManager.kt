@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.engine.LocalTile
 import dev.voxelith.launcher.ui.tile.TileRail
 
@@ -82,13 +83,13 @@ private fun bmLoader(id: String): String = when {
 private fun bmLoaderName(k: String) = when (k) {
     "legacy-fabric" -> "Legacy Fabric"; "neoforge" -> "NeoForge"; "quilt" -> "Quilt"
     "fabric" -> "Fabric"; "forge" -> "Forge"; "optifine" -> "OptiFine"; "cleanroom" -> "Cleanroom"
-    else -> "Ванилла"
+    else -> tr("Vanilla")
 }
 
 @Composable
 fun BuildManagerDialog(versionId: String, onDelete: (String) -> Unit, onDismiss: () -> Unit) {
     var tab by remember { mutableStateOf(BuildManagerHost.startTab) }
-    val titles = listOf("Обзор", "Конфигурация", "Моды", "Миры", "Ресурс-паки", "Шейдеры", "Скриншоты")
+    val titles = listOf(tr("Overview"), tr("Configuration"), tr("Mods"), tr("Worlds"), tr("Resource packs"), tr("Shaders"), tr("Screenshots"))
     val glyphs = listOf(VoxGlyph.VERSIONS, VoxGlyph.SETTINGS, VoxGlyph.MODS, VoxGlyph.FOLDER, VoxGlyph.PALETTE, VoxGlyph.BOLT, VoxGlyph.SEARCH)
     androidx.activity.compose.BackHandler(onBack = onDismiss)
     Box(Modifier.fillMaxSize()) {
@@ -99,7 +100,7 @@ fun BuildManagerDialog(versionId: String, onDelete: (String) -> Unit, onDismiss:
         ) {
             Row(Modifier.fillMaxSize().windowInsetsPadding(dev.voxelith.launcher.ui.VxCutout.horizontal)) {
                 Column(
-                    Modifier.width(if (LocalTile.current) 132.dp else 112.dp).fillMaxHeight().vxEdit("bm.rail", "Рейка менеджера").verticalScroll(rememberScrollState()).padding(vertical = 10.dp),
+                    Modifier.width(if (LocalTile.current) 132.dp else 112.dp).fillMaxHeight().vxEdit("bm.rail", tr("Manager rail")).verticalScroll(rememberScrollState()).padding(vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     titles.forEachIndexed { i, t -> BmRail(t, glyphs[i], tab == i) { tab = i } }
@@ -107,7 +108,7 @@ fun BuildManagerDialog(versionId: String, onDelete: (String) -> Unit, onDismiss:
                 Column(Modifier.weight(1f).fillMaxHeight().padding(end = 14.dp, top = 12.dp, bottom = 12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Менеджер сборок · ${titles[tab]}", color = VxText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text(tr("Build manager · {0}", titles[tab]), color = VxText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Text(versionId, color = VxTextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         VxCloseButton(onDismiss)
@@ -122,10 +123,10 @@ fun BuildManagerDialog(versionId: String, onDelete: (String) -> Unit, onDismiss:
                             0 -> BmOverview(versionId, onDelete)
                             1 -> VersionConfigBody(versionId, Modifier.fillMaxSize())
                             2 -> BmMods(versionId)
-                            3 -> BmFolder(versionId, "saves", "Миров пока нет")
-                            4 -> BmFolder(versionId, "resourcepacks", "Ресурс-паков пока нет")
-                            5 -> BmFolder(versionId, "shaderpacks", "Шейдеров пока нет")
-                            else -> BmFolder(versionId, "screenshots", "Скриншотов пока нет", thumbs = true)
+                            3 -> BmFolder(versionId, "saves", tr("No worlds yet"))
+                            4 -> BmFolder(versionId, "resourcepacks", tr("No resource packs yet"))
+                            5 -> BmFolder(versionId, "shaderpacks", tr("No shaders yet"))
+                            else -> BmFolder(versionId, "screenshots", tr("No screenshots yet"), thumbs = true)
                         } }
                     }
                 }
@@ -157,7 +158,7 @@ private fun BmRail(text: String, glyph: VoxGlyph, selected: Boolean, onClick: ()
 
 @Composable
 private fun BmCard(content: @Composable ColumnScope.() -> Unit) = Column(
-    Modifier.vxEdit("bm.card", "Карточки менеджера").fillMaxWidth().clip(RoundedCornerShape(if (LocalTile.current) 6.dp else 28.dp)).background(if (LocalTile.current) VxSurface else VxSurface2).padding(if (LocalTile.current) 8.dp else 18.dp),
+    Modifier.vxEdit("bm.card", tr("Manager cards")).fillMaxWidth().clip(RoundedCornerShape(if (LocalTile.current) 6.dp else 28.dp)).background(if (LocalTile.current) VxSurface else VxSurface2).padding(if (LocalTile.current) 8.dp else 18.dp),
     verticalArrangement = Arrangement.spacedBy(10.dp), content = content
 )
 
@@ -188,13 +189,13 @@ private fun BmOverview(id: String, onDelete: (String) -> Unit) {
     val lk = bmLoader(id)
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) runCatching {
-            val bytes = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("нет данных")
+            val bytes = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error(tr("no data"))
             VersionIcons.save(ctx, id, bytes)
-        }.onFailure { Toast.makeText(ctx, "Не удалось загрузить иконку", Toast.LENGTH_SHORT).show() }
+        }.onFailure { Toast.makeText(ctx, tr("Failed to load the icon"), Toast.LENGTH_SHORT).show() }
     }
     fun copy(f: File) {
         clip.setText(AnnotatedString(f.absolutePath))
-        Toast.makeText(ctx, "Путь скопирован", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, tr("Path copied"), Toast.LENGTH_SHORT).show()
     }
     var vxEdit by remember { mutableStateOf(0) }
     var vxText by remember { mutableStateOf("") }
@@ -215,18 +216,18 @@ private fun BmOverview(id: String, onDelete: (String) -> Unit) {
             }
         }
         BmCard {
-            Text("Управление", color = VxText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(tr("Management"), color = VxText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                BmBtn("Скопировать путь версии", onClick = { copy(dir) })
-                BmBtn("Переименовать сборку", onClick = { vxEdit = 1; vxText = id; vxErr = null })
-                BmBtn("Редактировать описание", onClick = { vxEdit = 2; vxText = dev.voxelith.launcher.versions.VersionMeta.description(ctx, id); vxErr = null })
-                BmBtn("Выбрать иконку", onClick = { pick.launch("image/*") })
-                BmBtn("Убрать иконку", onClick = { VersionIcons.delete(ctx, id) })
-                BmBtn("Лог запуска", onClick = {
+                BmBtn(tr("Copy version path"), onClick = { copy(dir) })
+                BmBtn(tr("Rename build"), onClick = { vxEdit = 1; vxText = id; vxErr = null })
+                BmBtn(tr("Edit description"), onClick = { vxEdit = 2; vxText = dev.voxelith.launcher.versions.VersionMeta.description(ctx, id); vxErr = null })
+                BmBtn(tr("Choose icon"), onClick = { pick.launch("image/*") })
+                BmBtn(tr("Remove icon"), onClick = { VersionIcons.delete(ctx, id) })
+                BmBtn(tr("Launch log"), onClick = {
                     if (dev.voxelith.launcher.core.LaunchLog.exists(ctx, id)) logOpen = true
-                    else Toast.makeText(ctx, "Лог появится после запуска этой сборки", Toast.LENGTH_SHORT).show()
+                    else Toast.makeText(ctx, tr("The log appears after this build is launched"), Toast.LENGTH_SHORT).show()
                 })
-                BmBtn("Удалить сборку", danger = true, onClick = { onDelete(id) })
+                BmBtn(tr("Delete build"), danger = true, onClick = { onDelete(id) })
             }
             if (vxEdit != 0) {
                 val renaming = vxEdit == 1
@@ -237,7 +238,7 @@ private fun BmOverview(id: String, onDelete: (String) -> Unit) {
                     cursorBrush = androidx.compose.ui.graphics.SolidColor(VxGreen),
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(dev.voxelith.launcher.ui.VxSurface3).padding(horizontal = 10.dp, vertical = 8.dp)
                 )
-                if (!renaming && vxText.isEmpty()) Text("Пусто: описания не будет", color = VxTextMuted, fontSize = 11.sp)
+                if (!renaming && vxText.isEmpty()) Text(tr("Empty: no description"), color = VxTextMuted, fontSize = 11.sp)
                 (vxErr ?: problem)?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BmBtn("OK", onClick = {
@@ -245,7 +246,7 @@ private fun BmOverview(id: String, onDelete: (String) -> Unit) {
                             if (problem == null) {
                                 val e = dev.voxelith.launcher.versions.VersionRename.rename(ctx, id, vxText)
                                 if (e == null) {
-                                    Toast.makeText(ctx, "Сборка переименована", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(ctx, tr("Build renamed"), Toast.LENGTH_SHORT).show()
                                     dev.voxelith.launcher.versions.VersionRename.restartUi(ctx)
                                 } else vxErr = e
                             }
@@ -254,18 +255,18 @@ private fun BmOverview(id: String, onDelete: (String) -> Unit) {
                             vxEdit = 0
                         }
                     })
-                    BmBtn("Отмена", onClick = { vxEdit = 0; vxErr = null })
+                    BmBtn(tr("Cancel"), onClick = { vxEdit = 0; vxErr = null })
                 }
             }
         }
         BmCard {
-            Text("Быстрые действия", color = VxText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            Text("Нажмите, чтобы скопировать путь к папке", color = VxTextMuted, fontSize = 11.sp)
+            Text(tr("Quick actions"), color = VxText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(tr("Tap to copy the folder path"), color = VxTextMuted, fontSize = 11.sp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
-                    "Моды" to "mods", "Миры" to "saves", "Ресурс-паки" to "resourcepacks",
-                    "Шейдеры" to "shaderpacks", "Скриншоты" to "screenshots",
-                    "Логи" to "logs", "Отчёты о сбоях" to "crash-reports"
+                    tr("Mods") to "mods", tr("Worlds") to "saves", tr("Resource packs") to "resourcepacks",
+                    tr("Shaders") to "shaderpacks", tr("Screenshots") to "screenshots",
+                    tr("Logs") to "logs", tr("Crash reports") to "crash-reports"
                 ).forEach { (n, sub) -> BmBtn(n, onClick = { copy(File(dir, sub)) }) }
             }
         }
@@ -284,7 +285,7 @@ private fun BmMods(id: String) {
     }
     if (mods.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("Нет модов для этой версии", color = VxTextSecondary, fontSize = 15.sp)
+            Text(tr("No mods for this version"), color = VxTextSecondary, fontSize = 15.sp)
         }
         return
     }
@@ -295,15 +296,18 @@ private fun BmMods(id: String) {
         state = vxLs1
     ) {
         items(mods, key = { it.absolutePath }) { f ->
-            val shape = RoundedCornerShape(14.dp)
+            val shape = RoundedCornerShape(if (dev.voxelith.launcher.ui.engine.LocalTile.current) 6.dp else 14.dp)
+                val tile = dev.voxelith.launcher.ui.engine.LocalTile.current
             Row(
-                Modifier.fillMaxWidth().clip(shape).background(VxSurface).border(1.dp, VxBorder, shape)
+                Modifier.fillMaxWidth().clip(shape).background(if (tile) androidx.compose.ui.graphics.Color.Transparent else VxSurface).border(1.dp, VxBorder, shape)
                     .padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(ModManager.displayName(f), color = if (ModManager.isEnabled(f)) VxText else VxTextMuted,
                     fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Switch(
+                if (tile) Text(if (ModManager.isEnabled(f)) "[x]" else "[ ]", color = if (ModManager.isEnabled(f)) VxGreen else VxTextMuted,
+                    fontSize = 13.sp, modifier = Modifier.clickable { ModManager.setEnabled(f, !ModManager.isEnabled(f)); tick++ }.padding(10.dp))
+                else Switch(
                     checked = ModManager.isEnabled(f),
                     onCheckedChange = { ModManager.setEnabled(f, it); tick++ },
                     colors = SwitchDefaults.colors(

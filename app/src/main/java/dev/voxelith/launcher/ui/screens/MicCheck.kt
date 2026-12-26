@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
@@ -60,10 +61,10 @@ fun MicCheckRow() {
         if (granted) open = true else ask.launch(Manifest.permission.RECORD_AUDIO)
     }) {
         Column {
-            Text("Тест голоса", color = VxText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(tr("Voice test"), color = VxText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                if (denied) "Нет доступа. Нажми ещё раз или включи микрофон в настройках приложения"
-                else "Услышит ли тебя игра: нужно для голосового чата в модах",
+                if (denied) tr("No access. Tap again or enable the microphone in the app settings")
+                else tr("Will the game hear you: needed for voice chat mods"),
                 color = VxTextSecondary, fontSize = 11.sp
             )
         }
@@ -115,15 +116,15 @@ private fun MicDialog(onClose: () -> Unit) {
         ) {
             Text("> mic test", color = VxText, fontSize = 14.sp, fontFamily = FontFamily.Monospace)
             Text(
-                if (failed) "Микрофон не открылся: возможно, занят другим приложением"
-                else "Скажи что-нибудь, полоса должна прыгать",
+                if (failed) tr("The microphone did not open: it may be used by another app")
+                else tr("Say something, the bar should jump"),
                 color = VxTextSecondary, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp)
             )
             val n = level * 24 / 100
             Text("[" + "|".repeat(n) + "·".repeat(24 - n) + "]", color = VxGreen, fontSize = 18.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
             Text("$level %", color = VxText, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
             Text(
-                "[ хватит ]", color = VxGreen, fontSize = 14.sp, fontFamily = FontFamily.Monospace,
+                tr("[ enough ]"), color = VxGreen, fontSize = 14.sp, fontFamily = FontFamily.Monospace,
                 modifier = Modifier.fillMaxWidth().clickable(onClick = onClose).padding(top = 14.dp, bottom = 6.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )

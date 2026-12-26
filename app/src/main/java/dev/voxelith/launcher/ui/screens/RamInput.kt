@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -62,7 +63,7 @@ fun RamDialog(valueMb: Int, onDismiss: () -> Unit, onSet: (Int) -> Unit) {
     val ok = v != null && v >= minMb && v <= maxMb
     TileAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Выделение памяти") },
+        title = { Text(tr("Memory allocation")) },
         text = {
             Column {
                 BasicTextField(

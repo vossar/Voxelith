@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.tile
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.components.pingPong
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -123,7 +124,7 @@ internal fun TileHit(
     onFav: () -> Unit,
     onInstall: () -> Unit
 ) {
-    val ok = done || status?.startsWith("Установлено") == true
+    val ok = done || status?.startsWith(tr("Installed")) == true
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().tactile(onClick = onOpen).clip(RoundedCornerShape(8.dp))
@@ -152,7 +153,7 @@ internal fun TileHit(
                 ) {
                     categories.forEach { Text(catLabel(it), color = VxTextSecondary, fontSize = 10.sp, maxLines = 1, softWrap = false, modifier = androidx.compose.ui.Modifier.pingPong()) }
                 }
-                status?.takeIf { it != "Загрузка…" && !it.startsWith("Установлено") }?.let {
+                status?.takeIf { it != tr("Loading…") && !it.startsWith(tr("Installed")) }?.let {
                     Text(it, color = Color(0xFFF87171), fontSize = 10.sp, maxLines = 2)
                 }
             }

@@ -1,5 +1,9 @@
 package dev.voxelith.launcher.controls
 
+import dev.voxelith.launcher.core.tr
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.Icons
 import dev.voxelith.launcher.ui.engine.TileSlider
 import android.content.Context
 import androidx.compose.animation.core.AnimationSpec
@@ -113,19 +117,23 @@ private fun MenuBody(p: () -> Float, ctx: Context, engine: ControlEngine, onClos
     Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onClose() }) {
         Row(Modifier.fillMaxSize().padding(10.dp)) {
             Panel(Modifier.weight(0.42f).fillMaxHeight().graphicsLayer { val q = p(); translationX = -(1f - q) * size.width * 0.3f; alpha = q.coerceIn(0f, 1f) }) {
-                Row {
-                    listOf("ctrl", "screen", "game", "log").forEachIndexed { i, n ->
-                        Text(if (i == tab) "[$n]" else " $n ", color = if (i == tab) MGreen else MMuted,
-                            fontSize = 13.sp, fontFamily = Mono,
-                            modifier = Modifier.clickable { tab = i }.padding(horizontal = 4.dp, vertical = 8.dp))
-                    }
+                Row(Modifier.fillMaxWidth()) {
+                    listOf(Icons.Filled.Dashboard, Icons.Filled.Mouse, Icons.Filled.TouchApp, Icons.Filled.Tv, Icons.Filled.Info, Icons.Filled.Article)
+                        .forEachIndexed { i, ic ->
+                            Box(Modifier.weight(1f).clip(RoundedCornerShape(6.dp)).border(1.dp, if (i == tab) MGreen else Color.Transparent, RoundedCornerShape(6.dp))
+                                .clickable { tab = i }.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                                androidx.compose.material3.Icon(ic, null, Modifier.size(22.dp), if (i == tab) MGreen else MMuted)
+                            }
+                        }
                 }
                 Spacer(Modifier.height(4.dp).fillMaxWidth().background(MLine).height(1.dp))
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     when (tab) {
-                        0 -> TabCtrl(ctx, engine)
-                        1 -> TabScreen(onScale)
-                        2 -> TabGame(ctx)
+                        0 -> { LayoutSection(ctx, onLayout); TabCtrl(ctx, engine) }
+                        1 -> TabMouse(ctx, engine)
+                        2 -> TabGestures(ctx, engine)
+                        3 -> TabScreen(onScale)
+                        4 -> TabGame(ctx)
                         else -> TabLog(ctx)
                     }
                 }
@@ -133,47 +141,51 @@ private fun MenuBody(p: () -> Float, ctx: Context, engine: ControlEngine, onClos
             Spacer(Modifier.weight(0.16f))
             Panel(Modifier.weight(0.42f).fillMaxHeight().graphicsLayer { val q = p(); translationX = (1f - q) * size.width * 0.3f; alpha = q.coerceIn(0f, 1f) }) {
                 Row(Modifier.fillMaxWidth()) {
-                    MT("game menu", bold = true, size = 15, modifier = Modifier.weight(1f))
+                    MT(tr("Game menu"), bold = true, size = 15, modifier = Modifier.weight(1f))
                     MT(if (fps >= 0) "fps $fps" else "", MMuted)
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    MCaption("control layout")
-                    MBtn("edit layout") { ControlsEditorEntry.open?.invoke() }
-                    val list = remember { ControlsStore.list(ctx) }
-                    var sel by remember { mutableStateOf(ControlsStore.selected(ctx)) }
-                    list.forEach { i ->
-                        Row(Modifier.fillMaxWidth().clickable { sel = i.id; onLayout(i.id) }.padding(vertical = 9.dp)) {
-                            MT(if (i.id == sel) "[x]" else "[ ]", if (i.id == sel) MGreen else MMuted)
-                            Spacer(Modifier.width(10.dp))
-                            MT(i.name)
-                        }
-                    }
-                    HudSection(ctx)
-                    MCaption("game")
-                    if (dev.voxelith.launcher.terracotta.TcPrefs.enabled(ctx)) MBtn("multiplayer menu") { dev.voxelith.launcher.terracotta.TerracottaEntry.open?.invoke() }
                     var confirm by remember { mutableStateOf(false) }
-                    if (!confirm) MBtn("force close", MRed) { confirm = true }
-                    else Row(verticalAlignment = Alignment.CenterVertically) {
-                        MT("close game?", MRed)
-                        MBtn("yes", MRed) { android.os.Process.killProcess(android.os.Process.myPid()) }
-                        MBtn("no", MMuted) { confirm = false }
+                    MCard(if (confirm) tr("Tap again to close") else tr("Force close"), if (confirm) MRed else MText) {
+                        if (confirm) android.os.Process.killProcess(android.os.Process.myPid()) else confirm = true
                     }
+                    MCard(tr("Log output")) { tab = 5 }
+                    if (dev.voxelith.launcher.terracotta.TcPrefs.enabled(ctx)) MCard(tr("Multiplayer")) { dev.voxelith.launcher.terracotta.TerracottaEntry.open?.invoke() }
+                    RenderScale(onScale)
+                    HudSection(ctx)
                 }
-                MBtn("close menu", MGreen, onClose)
+                MCard(tr("Close menu"), MGreen, onClose)
             }
         }
     }
 }
 
 @Composable
+private fun MCard(label: String, color: Color = MText, onClick: () -> Unit) =
+    Text("> $label", color = color, fontSize = 13.sp, fontFamily = Mono,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(6.dp))
+            .border(1.dp, MLine, RoundedCornerShape(6.dp)).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 14.dp))
+
+@Composable
+private fun LayoutSection(ctx: Context, onLayout: (String) -> Unit) {
+    MCaption(tr("layout"))
+    MCard(tr("Edit layout")) { ControlsEditorEntry.open?.invoke() }
+    val list = remember { ControlsStore.list(ctx) }
+    var sel by remember { mutableStateOf(ControlsStore.selected(ctx)) }
+    list.forEach { i ->
+        Row(Modifier.fillMaxWidth().clickable { sel = i.id; onLayout(i.id) }.padding(vertical = 9.dp)) {
+            MT(if (i.id == sel) "[x]" else "[ ]", if (i.id == sel) MGreen else MMuted)
+            Spacer(Modifier.width(10.dp))
+            MT(i.name)
+        }
+    }
+}
+
+@Composable
 private fun TabCtrl(ctx: Context, engine: ControlEngine) {
-    var sens by remember { mutableStateOf(ControlsSettings.sens(ctx)) }
-    var ptr by remember { mutableStateOf(ControlsSettings.ptr(ctx)) }
     var hap by remember { mutableStateOf(ControlsSettings.haptics(ctx)) }
     var gs by remember { mutableStateOf(ControlsSettings.gestureScroll(ctx)) }
     fun put(k: String, v: Any) { ControlsSettings.put(ctx, k, v); ControlsSettings.apply(ctx, engine) }
-    MSlider("camera sensitivity", sens, 0.2f..4f, { "%.1f".format(it) }, { sens = it; put("sens", it) })
-    MSlider("touchpad speed", ptr, 0.3f..4f, { "%.1f".format(it) }, { ptr = it; put("ptr", it) })
     MToggle("vibration", hap) { hap = it; put("haptics", it) }
     MToggle("two-finger scroll", gs) { gs = it; put("gesture_scroll", it) }
     var hba by remember { mutableStateOf(ControlsSettings.hotbarAuto(ctx)) }
@@ -190,13 +202,70 @@ private fun TabCtrl(ctx: Context, engine: ControlEngine) {
 }
 
 @Composable
-private fun TabScreen(onScale: (Int) -> Unit) {
+private fun <T> rememberSet(ctx: Context, engine: ControlEngine, key: String, start: T): Pair<T, (T) -> Unit> {
+    var v by remember { mutableStateOf(start) }
+    return v to { n: T ->
+        v = n
+        ControlsSettings.put(ctx, key, n as Any)
+        ControlsSettings.apply(ctx, engine)
+    }
+}
+
+@Composable
+private fun MChoice(title: String, names: List<String>, sel: Int, onPick: (Int) -> Unit) {
+    MCaption(title)
+    Row {
+        names.forEachIndexed { i, n ->
+            Text(if (i == sel) "[$n]" else " $n ", color = if (i == sel) MGreen else MMuted, fontSize = 13.sp, fontFamily = Mono,
+                modifier = Modifier.clickable { onPick(i) }.padding(horizontal = 4.dp, vertical = 9.dp))
+        }
+    }
+}
+
+@Composable
+private fun TabMouse(ctx: Context, engine: ControlEngine) {
+    val slide = rememberSet(ctx, engine, "mouse_slide", ControlsSettings.slideMode(ctx))
+    val hide = rememberSet(ctx, engine, "hide_mouse", ControlsSettings.hideMouse(ctx))
+    val size = rememberSet(ctx, engine, "mouse_size", ControlsSettings.mouseSize(ctx))
+    val click = rememberSet(ctx, engine, "mouse_click", ControlsSettings.click(ctx))
+    val hold = rememberSet(ctx, engine, "mouse_hold", ControlsSettings.mouseHold(ctx))
+    val block = rememberSet(ctx, engine, "mouse_block", ControlsSettings.block(ctx))
+    val ptr = rememberSet(ctx, engine, "ptr", ControlsSettings.ptr(ctx))
+    val sens = rememberSet(ctx, engine, "sens", ControlsSettings.sens(ctx))
+    MChoice("control mode", listOf("slide", "click"), if (slide.first) 0 else 1) { slide.second(it == 0) }
+    if (slide.first) MToggle("tap to click", click.first, click.second)
+    else MToggle("hide pointer", hide.first, hide.second)
+    MSlider("pointer size", size.first.toFloat(), 5f..50f, { "${it.toInt()} dp" }, { size.second(it.toInt()) })
+    MSlider("pointer speed", ptr.first, 0.25f..3f, { "${(it * 100).toInt()}%" }, ptr.second)
+    MSlider("camera speed", sens.first, 0.25f..3f, { "${(it * 100).toInt()}%" }, sens.second)
+    MSlider("long press delay", hold.first.toFloat(), 100f..1000f, { "${it.toInt()} ms" }, { hold.second(it.toInt()) })
+    MChoice("block touches on", listOf("none", "left", "right"), block.first, block.second)
+}
+
+@Composable
+private fun TabGestures(ctx: Context, engine: ControlEngine) {
+    val on = rememberSet(ctx, engine, "gestures", ControlsSettings.gestures(ctx))
+    val tap = rememberSet(ctx, engine, "gesture_tap", ControlsSettings.tapButton(ctx))
+    val long = rememberSet(ctx, engine, "gesture_long", ControlsSettings.holdButton(ctx))
+    val hold = rememberSet(ctx, engine, "gesture_hold", ControlsSettings.gestureHold(ctx))
+    MToggle("gesture control", on.first, on.second)
+    if (!on.first) return
+    MChoice("tap", listOf("lmb", "rmb"), tap.first, tap.second)
+    MChoice("long press", listOf("lmb", "rmb"), long.first, long.second)
+    MSlider("long press delay", hold.first.toFloat(), 100f..1000f, { "${it.toInt()} ms" }, { hold.second(it.toInt()) })
+}
+
+@Composable
+private fun RenderScale(onScale: (Int) -> Unit) {
     var rs by remember { mutableStateOf(Prefs.resScale.toFloat()) }
-    var hz by remember { mutableStateOf(Prefs.refreshVote) }
-    var sus by remember { mutableStateOf(Prefs.sustained) }
     MSlider("render scale", rs, 25f..300f, { "${it.toInt()}%" }, { rs = it },
         { Prefs.resScale = rs.toInt(); onScale(rs.toInt()) })
-    MCaption("applies on next launch")
+}
+
+@Composable
+private fun TabScreen(onScale: (Int) -> Unit) {
+    var hz by remember { mutableStateOf(Prefs.refreshVote) }
+    var sus by remember { mutableStateOf(Prefs.sustained) }
     MToggle("high refresh rate", hz) { hz = it; Prefs.refreshVote = it }
     MToggle("sustained performance", sus) { sus = it; Prefs.sustained = it }
 }

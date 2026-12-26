@@ -1,5 +1,6 @@
 package dev.voxelith.launcher
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.core.LogPaths
 import dev.voxelith.launcher.runtime.RuntimeManager
 import android.app.ActivityManager
@@ -66,7 +67,7 @@ object JvmRun {
             add("argv", JsonArray().also { a -> argv.forEach { a.add(it) } })
         }.toString())
 
-        if (cancelled()) throw java.util.concurrent.CancellationException("Отменено")
+        if (cancelled()) throw java.util.concurrent.CancellationException(tr("Cancelled"))
         ctx.startForegroundService(Intent(ctx, JvmRunService::class.java))
 
         val t0 = System.currentTimeMillis()
@@ -86,7 +87,7 @@ object JvmRun {
                 procs(ctx, setOf(ctx.packageName + ":jvm")).forEach { runCatching { android.os.Process.killProcess(it) } }
                 var k = 0
                 while (jvmAlive(ctx) && k < 50) { Thread.sleep(100); k++ }
-                throw java.util.concurrent.CancellationException("Отменено")
+                throw java.util.concurrent.CancellationException(tr("Cancelled"))
             }
             val line = tail(ctx, 1).trim().take(110)
             if (line.isNotEmpty() && line != lastShown && !cancelled()) { lastShown = line; onLine(line) }
@@ -101,7 +102,7 @@ object JvmRun {
         }
         killOthers(ctx)
         mark("runOnce done code=$code")
-        if (cancelled()) throw java.util.concurrent.CancellationException("Отменено")
+        if (cancelled()) throw java.util.concurrent.CancellationException(tr("Cancelled"))
         return code
     }
 
@@ -109,7 +110,7 @@ object JvmRun {
     fun runRetry(ctx: Context, argv: List<String>, home: String, cancelled: () -> Boolean = { false }, onLine: (String) -> Unit): Int {
         val rts = listOf("Internal 8", "Internal 17", "Internal 21")
             .filter { RuntimeManager.findJava(RuntimeManager.dir(ctx, it)) != null }
-        require(rts.isNotEmpty()) { "Не установлена ни одна Java (нужна 8, 17 или 21). Установите её в настройках." }
+        require(rts.isNotEmpty()) { tr("No Java is installed (8, 17 or 21 is needed). Install it in settings.") }
         runCatching { if (logFile.length() > 2_000_000) logFile.writeText("") }
         var code = 0
         for (rt in rts) {

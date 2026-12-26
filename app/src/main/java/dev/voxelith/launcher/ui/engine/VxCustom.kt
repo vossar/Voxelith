@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.engine
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.components.VxField
 
 import android.content.Context
@@ -96,7 +97,7 @@ object VxCustom {
 
 private fun openUrl(ctx: Context, url: String) {
     runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        .onFailure { Toast.makeText(ctx, "Не удалось открыть ссылку", Toast.LENGTH_SHORT).show() }
+        .onFailure { Toast.makeText(ctx, tr("Could not open the link"), Toast.LENGTH_SHORT).show() }
 }
 
 /** Ряд пользовательских кнопок на главной. В режиме редактора показывает карточку добавления. */
@@ -118,7 +119,7 @@ fun VxCustomRow() {
             VxCard(onClick = { addOpen = true }) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     VxMiniIcon(VxMini.PLUS, VxGreen, 22.dp)
-                    Text("Кнопка", color = VxGreen, fontSize = 15.sp)
+                    Text(tr("Button"), color = VxGreen, fontSize = 15.sp)
                 }
             }
         }
@@ -128,17 +129,17 @@ fun VxCustomRow() {
         var url by remember { mutableStateOf("") }
         dev.voxelith.launcher.ui.tile.TileAlertDialog(
             onDismissRequest = { addOpen = false },
-            title = { Text("Новая кнопка") },
+            title = { Text(tr("New button")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    VxField(value = title, onValueChange = { title = it.take(24) }, singleLine = true, label = { Text("Название") })
-                    VxField(value = url, onValueChange = { url = it }, singleLine = true, label = { Text("Ссылка (http или https)") })
+                    VxField(value = title, onValueChange = { title = it.take(24) }, singleLine = true, label = { Text(tr("Name")) })
+                    VxField(value = url, onValueChange = { url = it }, singleLine = true, label = { Text(tr("Link (http or https)")) })
                 }
             },
             confirmButton = {
                 dev.voxelith.launcher.ui.tile.DlgBtn("add", onClick = {
                     if (VxCustom.add(title, url)) addOpen = false
-                    else Toast.makeText(ctx, "Введите название и ссылку http/https", Toast.LENGTH_SHORT).show()
+                    else Toast.makeText(ctx, tr("Enter a name and an http/https link"), Toast.LENGTH_SHORT).show()
                 })
             },
             dismissButton = { dev.voxelith.launcher.ui.tile.DlgBtn("cancel", onClick = { addOpen = false }, muted = true) }

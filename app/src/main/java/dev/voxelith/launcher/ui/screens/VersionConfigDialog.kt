@@ -1,5 +1,7 @@
 package dev.voxelith.launcher.ui.screens
 
+import androidx.compose.foundation.layout.heightIn
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.engine.LocalTile
 
 import dev.voxelith.launcher.ui.engine.TileSlider
@@ -64,7 +66,11 @@ import dev.voxelith.launcher.ui.VxText
 import dev.voxelith.launcher.ui.VxTextSecondary
 
 @Composable
-private fun SectionTitle(text: String) = VxSection(text)
+private fun SectionTitle(text: String) {
+    if (dev.voxelith.launcher.ui.engine.LocalTile.current) Text("[" + text.lowercase() + "]", color = VxGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 2.dp))
+    else VxSection(text)
+}
 
 @Composable
 private fun SettingCard(
@@ -73,6 +79,10 @@ private fun SettingCard(
     description: String,
     onClick: () -> Unit
 ) {
+    if (dev.voxelith.launcher.ui.engine.LocalTile.current) {
+        dev.voxelith.launcher.ui.engine.TileRow(title, description, onClick) { Text(value, color = VxGreen, fontSize = 12.sp) }
+        return
+    }
     VxCard(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -118,6 +128,7 @@ private fun SelectSettingCard(
         )
 
         DropdownMenu(
+            modifier = Modifier.heightIn(max = 240.dp),
             expanded = expanded,
             onDismissRequest = {
                 expanded = false
@@ -270,32 +281,32 @@ fun VersionConfigBody(
 
     val javaCtx = androidx.compose.ui.platform.LocalContext.current
     val javaOptions =
-        listOf("Глобально") +
+        listOf(tr("Global")) +
             androidx.compose.runtime.remember { dev.voxelith.launcher.runtime.RuntimeTools.choices(javaCtx) }
                 .distinct()
 
     val rendererOptions =
-        listOf("Глобально") +
+        listOf(tr("Global")) +
             DriverManager.NAMES
                 .distinct()
 
     val isolationText =
         when (isolation) {
             SettingState.FOLLOW_GLOBAL ->
-                "Глобально"
+                tr("Global")
 
             SettingState.ENABLE ->
-                "Включена"
+                tr("On")
 
             SettingState.DISABLE ->
-                "Выключена"
+                tr("Off")
         }
 
     Column(
         modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-                SectionTitle("ОСНОВНЫЕ")
+                SectionTitle(tr("GENERAL"))
 
                 VxField(
                     value = name,
@@ -307,22 +318,22 @@ fun VersionConfigBody(
                         Modifier.fillMaxWidth(),
                     singleLine = true,
                     label = {
-                        Text("Название")
+                        Text(tr("Name"))
                     },
                     supportingText = {
                         Text(
-                            "Пусто = стандартное имя"
+                            tr("Empty = default name")
                         )
                     }
                 )
 
                 SelectSettingCard(
-                    title = "Иконка",
+                    title = tr("Icon"),
                     current = icon,
-                    globalText = "По умолчанию",
+                    globalText = tr("Default"),
                     options =
                         listOf(
-                            "Глобально",
+                            tr("Global"),
                             "grass",
                             "fabric",
                             "legacy-fabric",
@@ -333,10 +344,10 @@ fun VersionConfigBody(
                             "cleanroom"
                         ),
                     description =
-                        "Своя иконка для этой версии",
+                        tr("Custom icon for this version"),
                     onSelect = {
                         icon =
-                            if (it == "Глобально") {
+                            if (it == tr("Global")) {
                                 ""
                             } else {
                                 it
@@ -345,18 +356,18 @@ fun VersionConfigBody(
                     }
                 )
 
-                SectionTitle("ЗАПУСК")
+                SectionTitle(tr("LAUNCH"))
 
                 SelectSettingCard(
                     title = "Java",
                     current = java,
-                    globalText = "Глобально",
+                    globalText = tr("Global"),
                     options = javaOptions,
                     description =
-                        "Пусто = глобальная Java",
+                        tr("Empty = global Java"),
                     onSelect = {
                         java =
-                            if (it == "Глобально") {
+                            if (it == tr("Global")) {
                                 ""
                             } else {
                                 it
@@ -366,15 +377,15 @@ fun VersionConfigBody(
                 )
 
                 SelectSettingCard(
-                    title = "Рендерер",
+                    title = tr("Renderer"),
                     current = renderer,
-                    globalText = "Глобально",
+                    globalText = tr("Global"),
                     options = rendererOptions,
                     description =
-                        "Пусто = глобальный рендерер",
+                        tr("Empty = global renderer"),
                     onSelect = {
                         renderer =
-                            if (it == "Глобально") {
+                            if (it == tr("Global")) {
                                 ""
                             } else {
                                 it
@@ -384,16 +395,16 @@ fun VersionConfigBody(
                 )
 
                 val vkList = remember { dev.voxelith.launcher.runtime.VxTurnip.list(context) }
-                val vkOptions = listOf("" to "Глобально", "system" to "Системный") + vkList.map { d ->
+                val vkOptions = listOf("" to tr("Global"), "system" to tr("System")) + vkList.map { d ->
                     d.id to (if (vkList.count { it.name == d.name } > 1) d.name + " [" + d.id + "]" else d.name)
                 }
                 SelectSettingCard(
-                    title = "Драйвер Vulkan",
+                    title = tr("Vulkan driver"),
                     current = if (vkDriver.isBlank()) "" else
-                        vkOptions.firstOrNull { it.first == vkDriver }?.second ?: "Удалён, будет Turnip",
-                    globalText = "Глобально",
+                        vkOptions.firstOrNull { it.first == vkDriver }?.second ?: tr("Removed, Turnip will be used"),
+                    globalText = tr("Global"),
                     options = vkOptions.map { it.second },
-                    description = "Для Zink и Vulkan-режима в этой сборке",
+                    description = tr("For Zink and Vulkan mode in this build"),
                     onSelect = { picked ->
                         vkDriver = vkOptions.firstOrNull { it.second == picked }?.first ?: ""
                         save()
@@ -407,9 +418,9 @@ fun VersionConfigBody(
                     SettingState.DISABLE -> false
                 }
                 fun sfpewText(s: SettingState) = when (s) {
-                    SettingState.FOLLOW_GLOBAL -> "Глобально"
-                    SettingState.ENABLE -> "Включено"
-                    SettingState.DISABLE -> "Выключено"
+                    SettingState.FOLLOW_GLOBAL -> tr("Global")
+                    SettingState.ENABLE -> tr("Enabled")
+                    SettingState.DISABLE -> tr("Disabled")
                 }
                 fun sfpewNext(s: SettingState) = when (s) {
                     SettingState.FOLLOW_GLOBAL -> SettingState.ENABLE
@@ -419,9 +430,9 @@ fun VersionConfigBody(
 
                 Box(Modifier.alpha(if (sfpewPlugin) 1f else 0.4f)) {
                 SettingCard(
-                    title = "SFPEW для плагинов",
+                    title = tr("SFPEW for plugins"),
                     value = sfpewText(sfpewLayer),
-                    description = "Старый OpenGL (до 1.17) поверх рендерера-плагина",
+                    description = tr("Legacy OpenGL (below 1.17) on top of a plugin renderer"),
                     onClick = { if (sfpewPlugin) { sfpewLayer = sfpewNext(sfpewLayer); save() } }
                 )
                 }
@@ -430,16 +441,16 @@ fun VersionConfigBody(
                 SettingCard(
                     title = "Relaxed Context",
                     value = sfpewText(sfpewRelaxed),
-                    description = "Смягчённый режим контекста SFPEW",
+                    description = tr("Relaxed SFPEW context mode"),
                     onClick = { if (sfpewPlugin && layerOn) { sfpewRelaxed = sfpewNext(sfpewRelaxed); save() } }
                 )
                 }
 
                 SettingCard(
-                    title = "Изоляция",
+                    title = tr("Isolation"),
                     value = isolationText,
                     description =
-                        "Как глобальная / включена / выключена",
+                        tr("As global / on / off"),
                     onClick = {
                         isolation =
                             when (isolation) {
@@ -463,7 +474,7 @@ fun VersionConfigBody(
                             RoundedCornerShape(if (LocalTile.current) 6.dp else 15.dp)
                         )
                         .background(
-                            VxSurface2,
+                            if (LocalTile.current) androidx.compose.ui.graphics.Color.Transparent else VxSurface2,
                             RoundedCornerShape(if (LocalTile.current) 6.dp else 15.dp)
                         )
                         .border(
@@ -492,7 +503,7 @@ fun VersionConfigBody(
                                 if (customRam) {
                                     "$ram MB"
                                 } else {
-                                    "Глобально (${Prefs.ramMb} MB)"
+                                    tr("Global ({0} MB)", Prefs.ramMb)
                                 },
                                 modifier = Modifier.ramTap(customRam) { ramDlg = true },
 color =
@@ -510,9 +521,9 @@ color =
                         ) {
                             Text(
                                 if (customRam) {
-                                    "Своя"
+                                    tr("Custom")
                                 } else {
-                                    "Глобально"
+                                    tr("Global")
                                 }
                             )
                         }
@@ -564,17 +575,17 @@ if (LocalTile.current) {
                     minLines = 3,
                     maxLines = 6,
                     label = {
-                        Text("JVM-аргументы")
+                        Text(tr("JVM arguments"))
                     },
                     supportingText = {
                         Text(
-                            "Пусто = глобальные JVM-аргументы"
+                            tr("Empty = global JVM arguments")
                         )
                     }
                 )
 
                 Text(
-                    "Значения «Глобально» не копируются в JSON. При запуске версия получает актуальное значение из общих настроек.",
+                    tr("\"Global\" values are not copied to JSON. At launch the version takes the current value from the general settings."),
                     color = VxTextSecondary,
                     fontSize = 11.sp,
                     modifier =
@@ -584,7 +595,7 @@ if (LocalTile.current) {
                         )
                 )
 
-                SectionTitle("КАСАНИЯ И ЗВУК")
+                SectionTitle(tr("TOUCH AND SOUND"))
 
                 VibrationSettings(
                     kind = vibrateKind,
@@ -638,7 +649,7 @@ fun VersionConfigDialog(
                     Modifier.weight(1f)
                 ) {
                     Text(
-                        "Настройки версии",
+                        tr("Version settings"),
                         color = VxText,
                         fontSize = 19.sp,
                         fontWeight =

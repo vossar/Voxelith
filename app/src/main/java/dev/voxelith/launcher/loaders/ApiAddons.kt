@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.loaders
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import com.google.gson.JsonParser
 import dev.voxelith.launcher.core.Net
@@ -54,7 +55,7 @@ object ApiAddons {
     }
 
     fun install(ctx: Context, loader: String, mc: String, version: String, versionId: String): File {
-        val f = files["$loader|$mc|$version"] ?: error("Нет данных о файле ${title(loader)} $version")
+        val f = files["$loader|$mc|$version"] ?: error(tr("No data for the file {0} {1}", title(loader), version))
         val dir = File(VersionsRepo.gameDir(ctx, versionId), "mods").apply { mkdirs() }
         val target = File(dir, f.name)
         Net.download(f.url, target, f.sha1)

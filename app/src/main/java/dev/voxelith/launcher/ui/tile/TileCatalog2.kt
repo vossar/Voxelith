@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.tile
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.components.pingPong
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.RepeatMode
@@ -126,8 +127,8 @@ internal class TileFile(
 
 @Composable
 private fun TileFileLine(f: TileFile) {
-    val busy = f.status == "Загрузка…"
-    val ok = f.installed || f.status?.startsWith("Установлено") == true
+    val busy = f.status == tr("Loading…")
+    val ok = f.installed || f.status?.startsWith(tr("Installed")) == true
     val ch = when (f.channel) { "release" -> VxGreen; "beta" -> AMBER; else -> RED }
     Column(Modifier.fillMaxWidth()) {
         Row(
@@ -141,7 +142,7 @@ private fun TileFileLine(f: TileFile) {
             Column(Modifier.weight(1f)) {
                 Text(f.name, color = VxText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = androidx.compose.ui.Modifier.pingPong())
                 Text(f.meta, color = VxTextMuted, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                f.status?.takeIf { it != "Загрузка…" && !it.startsWith("Установлено") }?.let {
+                f.status?.takeIf { it != tr("Loading…") && !it.startsWith(tr("Installed")) }?.let {
                     Text(it, color = RED, fontSize = 10.sp, maxLines = 2)
                 }
             }

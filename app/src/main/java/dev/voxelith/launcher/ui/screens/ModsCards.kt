@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.screens
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.tile.TileNotice
 import dev.voxelith.launcher.ui.tile.TileSkeleton
 
@@ -122,8 +123,8 @@ internal fun HitCard(
     onInstall: ((String) -> Unit) -> Unit
 ) {
     var status by remember { mutableStateOf<String?>(null) }
-    val busy = status == "Загрузка…"
-    val done = installed || status == "Установлено"
+    val busy = status == tr("Loading…")
+    val done = installed || status == tr("Installed")
     if (LocalTile.current) {
         TileHit(
             title = hit.title, author = hit.author, description = hit.description, iconUrl = hit.iconUrl,
@@ -152,7 +153,7 @@ internal fun HitCard(
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(hit.title, color = VxText, fontWeight = FontWeight.Bold, fontSize = 14.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                Text("От ${hit.author}", color = VxTextMuted, fontSize = 10.sp, maxLines = 1)
+                Text(tr("By {0}", hit.author), color = VxTextMuted, fontSize = 10.sp, maxLines = 1)
             }
             Text(hit.description, color = VxTextSecondary, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -166,7 +167,7 @@ internal fun HitCard(
                     )
                 }
             }
-            status?.takeIf { it != "Загрузка…" && it != "Установлено" }?.let {
+            status?.takeIf { it != tr("Loading…") && it != tr("Installed") }?.let {
                 Text(it, color = MOD_RED, fontSize = 10.sp, maxLines = 2)
             }
         }

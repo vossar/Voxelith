@@ -1278,13 +1278,13 @@ private fun DeleteDialog(st: EdState, w: Widget) {
 
 // ---------- сам редактор ----------
 @Composable
-fun ControlsEditor(ctx: Context, layoutId: String, onClose: () -> Unit) {
+fun ControlsEditor(ctx: Context, layoutId: String, onClose: () -> Unit, overGame: Boolean = false) {
     val st = remember(layoutId) { EdState(ControlsStore.load(ctx, layoutId)) }
     CDens.d = ctx.resources.displayMetrics.density
     var panels by remember { mutableStateOf(true) }
     LaunchedEffect(st.sel) { if (st.sel >= 0) panels = false }
     LaunchedEffect(st.wantPanels) { if (st.wantPanels) { panels = true; st.wantPanels = false } }
-    BoxWithConstraints(Modifier.fillMaxSize().zIndex(100f).background(KCanvas)) {
+    BoxWithConstraints(Modifier.fillMaxSize().zIndex(100f).background(if (overGame) Color(0x55000000) else KCanvas)) {
         val sw = constraints.maxWidth.toFloat()
         val sh = constraints.maxHeight.toFloat()
         st.sw = sw
