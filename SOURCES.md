@@ -31,8 +31,8 @@ Needs NDK 25.2.9519653 sysroot, Termux clang and ByteHook unpacked in ~/vxbh.
 - libvxlog.so: source tools/native/vxlog.c, build command not recorded
 
 ## Other origins
-- lwjgl/3.3.3/lwjgl-3.3.3-merged-modules.jar: presumably built from ZalithLauncher2 LWJGL/3.3.3; 27 of 672 entries differ from the 2.9.3 APK
-- lwjgl/3.4.1/lwjgl-3.4.1-merged-modules.jar: presumably built from ZalithLauncher2 LWJGL/3.4.1; 26 of 1166 entries differ from the 2.9.3 APK
+- lwjgl/3.3.3/lwjgl-3.3.3-merged-modules.jar: includes jsound and GLFW classes not in the 2.9.3 APK, sources in ZalithLauncher2 commit ed872ebf (unmodified checkout), LWJGL/3.3.3; 27 of 672 entries differ from the 2.9.3 APK
+- lwjgl/3.4.1/lwjgl-3.4.1-merged-modules.jar: includes jsound and GLFW classes not in the 2.9.3 APK, sources in ZalithLauncher2 commit ed872ebf (unmodified checkout), LWJGL/3.4.1; 26 of 1166 entries differ from the 2.9.3 APK
 - libc++_shared.so: LLVM libc++ (https://libcxx.llvm.org), from Termux; identical to the installed Termux libc++ 30
 - libterracotta.so: taken from ZalithLauncher2, last changed there in: 95376ae5f 2026-03-08 feat(Terracotta): 支持自定义服务器节点
 - MioLibPatcher.jar: https://github.com/ShirosakiMio/MioLibPatcher (license: none stated; exact commit unknown), bundles javassist 3.29.2-GA
