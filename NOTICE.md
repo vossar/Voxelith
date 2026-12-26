@@ -24,6 +24,7 @@ Voxelith is licensed under GPL-3.0 (see LICENSE). It includes code and binaries 
 
 ## Native libraries
 - **Terracotta (multiplayer)** (AGPL-3.0). Copyright © 2025 Burning_TNT. https://github.com/burningtnt/Terracotta
+- **SimpleFPEWrapper** (LGPL-3.0). Copyright © 2026 MobileGL-Dev. https://github.com/MobileGL-Dev/SimpleFPEWrapper
 - **ByteHook** (MIT). Copyright © 2020-2024 ByteDance, Inc.. https://github.com/bytedance/bhook
 - **OpenAL Soft** (LGPL-2.0-or-later; HRTF data Apache-2.0). Copyright © Chris Robinson and the OpenAL team. https://github.com/kcat/openal-soft
 - **LLVM libc++** (Apache-2.0 with LLVM exception). Copyright © LLVM Project contributors. https://libcxx.llvm.org/

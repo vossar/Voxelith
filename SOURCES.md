@@ -19,6 +19,17 @@
 Own native code and build scripts: tools/native/.
 libc++_shared.so was taken from Termux.
 
+## Native bridge
+Built by tools/native/build_bridge.py from ZalithLauncher2 jni sources (commit a82ffd63b,
+cloned to reference-sources/ZalithLauncher2) plus tools/native/zlbridge_shim.c and vx_loghook.c.
+Needs NDK 25.2.9519653 sysroot, Termux clang and ByteHook unpacked in ~/vxbh.
+- libpojavexec.so: identical to a rebuild
+- libpojavexec_awt.so: identical to a rebuild
+- libexithook.so: identical to a rebuild
+- libdriver_helper.so: identical to a rebuild
+- liblinkerhook.so: identical to a rebuild
+- libvxlog.so: source tools/native/vxlog.c, build command not recorded
+
 ## Open items
 - OpenJDK build repository URL
 - Terracotta exact version
@@ -97,15 +108,15 @@ libc++_shared.so was taken from Termux.
 | jniLibs/arm64-v8a/libbytehook.so | 69c0bbddd47850dd | ZalithLauncher2 2.9.3 APK: lib/arm64-v8a/libbytehook.so |
 | jniLibs/arm64-v8a/libc++_shared.so | 05bef9d3901910c3 | UNCONFIRMED |
 | jniLibs/arm64-v8a/libcutils.so | 04258bb1ccef8f50 | ZalithLauncher2 2.9.3 APK: lib/arm64-v8a/libcutils.so |
-| jniLibs/arm64-v8a/libdriver_helper.so | f0cd93a11de22215 | UNCONFIRMED |
-| jniLibs/arm64-v8a/libexithook.so | dd769417bf8c56d8 | UNCONFIRMED |
+| jniLibs/arm64-v8a/libdriver_helper.so | bb38c293762df903 | built from source, see Native bridge |
+| jniLibs/arm64-v8a/libexithook.so | dd769417bf8c56d8 | built from source, see Native bridge |
 | jniLibs/arm64-v8a/libfreetype.so | 9caeec136f7b9974 | same file as PojavLauncher/app_pojavlauncher/src/main/jniLibs/arm64-v8a/libfreetype.so |
 | jniLibs/arm64-v8a/libglapi.so | 4e790174e44ce555 | ZalithLauncher2 2.9.3 APK: lib/arm64-v8a/libglapi.so |
 | jniLibs/arm64-v8a/libglxshim.so | de28da7dad5c4437 | ZalithLauncher2 2.9.3 APK: lib/arm64-v8a/libglxshim.so |
-| jniLibs/arm64-v8a/liblinkerhook.so | 4472f19cec4d2234 | UNCONFIRMED |
+| jniLibs/arm64-v8a/liblinkerhook.so | 4472f19cec4d2234 | built from source, see Native bridge |
 | jniLibs/arm64-v8a/libopenal.so | e9c9171d5832637a | ZalithLauncher2 2.9.3 APK: lib/arm64-v8a/libopenal.so |
-| jniLibs/arm64-v8a/libpojavexec.so | ca34262d0f4b652c | UNCONFIRMED |
-| jniLibs/arm64-v8a/libpojavexec_awt.so | fabd6333c776d79c | UNCONFIRMED |
+| jniLibs/arm64-v8a/libpojavexec.so | ca34262d0f4b652c | built from source, see Native bridge |
+| jniLibs/arm64-v8a/libpojavexec_awt.so | 207b48f04dcb0c2e | built from source, see Native bridge |
 | jniLibs/arm64-v8a/libterracotta.so | 0f5de7f7732208ba | same file as ZalithLauncher2/Terracotta/src/main/jniLibs/arm64-v8a/libterracotta.so |
 | jniLibs/arm64-v8a/libvulkan_freedreno.so | b2e90b5ad46eaf4e | same file as ZalithLauncher2/ZalithLauncher/src/main/jniLibs/arm64-v8a/libvulkan_freedreno.so |
 | jniLibs/arm64-v8a/libvxlog.so | 9bdc820f732db8d4 | UNCONFIRMED |
