@@ -1,0 +1,756 @@
+0001	Масштаб рендера: {0}%	GameActivity.kt
+0002	Своё разрешение: {0}x{1} (меняется в настройках)	GameActivity.kt
+0003	Готово	GameActivity.kt
+0004	FPS {0}\nОЗУ {1}/{2} МБ\nИгра {3} МБ	GameActivity.kt
+0005	Версия не выбрана	GameActivity.kt
+0006	Аккаунт не выбран	GameActivity.kt
+0007	Не найден {0}.json	GameActivity.kt
+0008	Ресурсы: {0} / {1}	GameActivity.kt
+0009	Подготовка LWJGL {0}...	GameActivity.kt
+0010	Java {0} не установлена	GameActivity.kt
+0011	Рендерер {0} не найден	GameActivity.kt
+0012	Minecraft завершён\\ncode={0}	GameActivity.kt
+0013	Minecraft завершён\ncode={0}	GameActivity.kt
+0014	Ошибка запуска:\n	GameActivity.kt
+0015	Не установлена ни одна Java (нужна 8, 17 или 21). Установите её в настройках.	JvmRun.kt
+0016	Установка	JvmRunService.kt
+0017	Установка выполняется…	JvmRunService.kt
+0018	libjvm.so не найден в {0}	JvmRunService.kt
+0019	dlopen не удался: {0}	JvmRunService.kt
+0020	Проверка Java...	MainActivity.kt
+0021	{0} уже установлен	MainActivity.kt
+0022	Java Runtime готов	MainActivity.kt
+0023	Ошибка: {0}	MainActivity.kt
+0024	Выберите аккаунт	MainActivity.kt
+0025	Выберите версию	MainActivity.kt
+0026	Сначала скачайте версию	MainActivity.kt
+0027	Установите Java в настройках	MainActivity.kt
+0028	Установите или импортируйте рендерер в настройках	MainActivity.kt
+0029	Клиент	VersionsRepo.kt
+0030	Распаковка {0}: {1}	BuiltinRendererManager.kt
+0031	Скачивание драйвера: {0} МБ	DriverManager.kt
+0032	Распаковка драйвера...	DriverManager.kt
+0033	Драйвер {0} установлен	DriverManager.kt
+0034	APK не найден	RendererPluginManager.kt
+0035	Чтение RendererPlugin...	RendererPluginManager.kt
+0036	Не удалось прочитать AndroidManifest.xml	RendererPluginManager.kt
+0037	APK не содержит ApplicationInfo	RendererPluginManager.kt
+0038	Неизвестный package	RendererPluginManager.kt
+0039	Это не RendererPlugin-v2: metadata отсутствует	RendererPluginManager.kt
+0040	APK не является FCL/RendererPlugin	RendererPluginManager.kt
+0041	Renderer metadata отсутствует	RendererPluginManager.kt
+0042	Неверный renderer metadata: {0}	RendererPluginManager.kt
+0043	Извлечение {0}...	RendererPluginManager.kt
+0044	В APK нет native libraries для {0}	RendererPluginManager.kt
+0045	{0} импортирован	RendererPluginManager.kt
+0046	 — нужен доступ ко всем файлам	RendererPluginManager.kt
+0047	{0} · плагин	RendererPluginManager.kt
+0048	{0}: встроенный JRE не найден	RuntimeManager.kt
+0049	Подготовка {0}...	RuntimeManager.kt
+0050	{0} МБ	RuntimeManager.kt
+0051	Подготовка {0}: 	RuntimeManager.kt
+0052	{0} МБ / {1}	RuntimeManager.kt
+0053	Распаковка {0}...	RuntimeManager.kt
+0054	{0}: Android JRE не найден в архиве	RuntimeManager.kt
+0055	{0} установлен	RuntimeManager.kt
+0056	(нет файла {0})	Diagnostics.kt
+0057	(ошибка чтения {0}: {1})	Diagnostics.kt
+0058	(ошибка чтения: {0})	Diagnostics.kt
+0059	(ошибка чтения hs_err)	Diagnostics.kt
+0060	Устройство	Diagnostics.kt
+0061	RAM: всего {0} МБ, свободно {1} МБ, lowMemory={2}	Diagnostics.kt
+0062	Лаунчер: {0} ({1})	Diagnostics.kt
+0063	Настройки (глобальные)	Diagnostics.kt
+0064	Версия {0}	Diagnostics.kt
+0065	Применится: java={0} ram={1} renderer={2} isolation={3} jvmArgs={4}	Diagnostics.kt
+0066	установлена={0} jar={1} КБ json={2}	Diagnostics.kt
+0067	нет	Diagnostics.kt
+0068	assets: индексы=[{0}] объектов={1}	Diagnostics.kt
+0069	моды({0}): 	Diagnostics.kt
+0070	Java и рендереры	Diagnostics.kt
+0071	НЕТ	Diagnostics.kt
+0072	Рендереры: 	Diagnostics.kt
+0073	Плагины рендереров: 	Diagnostics.kt
+0074	 (установлен)	Diagnostics.kt
+0075	 (импорт)	Diagnostics.kt
+0076	Последние выходы процессов	Diagnostics.kt
+0077	(нужен Android 11+)	Diagnostics.kt
+0078	JVM-флаги последнего запуска	Diagnostics.kt
+0079	(не найдены)	Diagnostics.kt
+0080	Лог лаунчера (voxelith.log, конец)	Diagnostics.kt
+0081	Вывод JVM (jvm_out.log, конец)	Diagnostics.kt
+0082	Краш лаунчера (voxelith_crash.txt)	Diagnostics.kt
+0083	hs_err (новейший: {0})	Diagnostics.kt
+0084	Краш-репорт игры ({0})	Diagnostics.kt
+0085	ЛКМ	GameControls.kt
+0086	ПКМ	GameControls.kt
+0087	СКМ	GameControls.kt
+0088	Кол.+	GameControls.kt
+0089	Кол.-	GameControls.kt
+0090	МЫШЬ	GameControls.kt
+0091	{0}/{1} МБ · игра {2} МБ	GameControls.kt
+0092	скоро	GameControls.kt
+0093	Лог не найден	GameControls.kt
+0094	Не удалось прочитать лог	GameControls.kt
+0095	Меню игры	GameControls.kt
+0096	Управление	GameControls.kt
+0097	Экран	GameControls.kt
+0098	Игра	GameControls.kt
+0099	Лог	GameControls.kt
+0100	Править раскладку	GameControls.kt
+0101	Открыть ввод текста	GameControls.kt
+0102	Нажать на клавишу	GameControls.kt
+0103	Курсор в меню	GameControls.kt
+0104	Прямой	GameControls.kt
+0105	Тачпад	GameControls.kt
+0106	Камера и курсор	GameControls.kt
+0107	Чувствительность камеры	GameControls.kt
+0108	Скорость курсора (тачпад)	GameControls.kt
+0109	Элементы	GameControls.kt
+0110	Размер элементов	GameControls.kt
+0111	Прозрачность элементов	GameControls.kt
+0112	Вибрация	GameControls.kt
+0113	Прокрутка двумя пальцами	GameControls.kt
+0114	Хотбар	GameControls.kt
+0115	Авто	GameControls.kt
+0116	Свой	GameControls.kt
+0117	Ширина (режим «Свой»)	GameControls.kt
+0118	Высота (режим «Свой»)	GameControls.kt
+0119	В разработке	GameControls.kt
+0120	Геймпад: карта кнопок и мёртвая зона	GameControls.kt
+0121	Жесты: действия на тап и долгое нажатие	GameControls.kt
+0122	Гироскоп: чувствительность и сглаживание	GameControls.kt
+0123	Курсор: размер и форма	GameControls.kt
+0124	Ввод SDL	GameControls.kt
+0125	Двойной тап по хотбару	GameControls.kt
+0126	Показывать FPS	GameControls.kt
+0127	Показывать память	GameControls.kt
+0128	Прозрачность меню	GameControls.kt
+0129	Разрешение	GameControls.kt
+0130	Масштаб рендера	GameControls.kt
+0131	Применится со следующего запуска	GameControls.kt
+0132	Высокая частота обновления	GameControls.kt
+0133	Стабильная производительность	GameControls.kt
+0134	Вернуть меню в центр	GameControls.kt
+0135	Версия: {0}	GameControls.kt
+0136	Рендерер: {0}	GameControls.kt
+0137	Память игры: {0} МБ	GameControls.kt
+0138	Интерфейс	GameControls.kt
+0139	Скрыть кнопки управления	GameControls.kt
+0140	Очередь ввода	GameControls.kt
+0141	Отладка	GameControls.kt
+0142	Опасная зона	GameControls.kt
+0143	Принудительное закрытие	GameControls.kt
+0144	Закрыть игру?	GameControls.kt
+0145	Несохранённые данные будут потеряны, мир может повредиться.	GameControls.kt
+0146	Отмена	GameControls.kt
+0147	Закрыть	GameControls.kt
+0148	Обновить	GameControls.kt
+0149	Копировать	GameControls.kt
+0150	+ Элемент	GameControls.kt
+0151	Сброс	GameControls.kt
+0152	Клавиша 	GameControls.kt
+0153	Мышь {0}	GameControls.kt
+0154	Колесо вверх	GameControls.kt
+0155	Колесо вниз	GameControls.kt
+0156	Клавиатура	GameControls.kt
+0157	Скрыть интерфейс	GameControls.kt
+0158	Режим мыши	GameControls.kt
+0159	Удержание ЛКМ	GameControls.kt
+0160	Действие	GameControls.kt
+0161	Джойстик WASD	GameControls.kt
+0162	Элемент	GameControls.kt
+0163	Название	GameControls.kt
+0164	Размер	GameControls.kt
+0165	Прозрачность	GameControls.kt
+0166	Режим переключателя	GameControls.kt
+0167	Показывать	GameControls.kt
+0168	Всегда	GameControls.kt
+0169	В игре	GameControls.kt
+0170	В меню	GameControls.kt
+0171	Дублировать	GameControls.kt
+0172	Удалить	GameControls.kt
+0173	Назначить действие	GameControls.kt
+0174	Откройте клавиатуру и нажмите нужный символ, или выберите из списка	GameControls.kt
+0175	Нажмите клавишу…	GameControls.kt
+0176	Встроенная раскладка	LayoutStore.kt
+0177	 (копия)	LayoutStore.kt
+0178	Всё готово к установке	SetupManager.kt
+0179	Всё установлено	SetupManager.kt
+0180	{0}: файлы не найдены после установки	SetupManager.kt
+0181	компонент	SetupManager.kt
+0182	Не удалось установить {0}	SetupManager.kt
+0183	Среда Java 8 (требуется для Minecraft 1.16 и ниже)	SetupManager.kt
+0184	Среда Java 17 (требуется для Minecraft 1.17+)	SetupManager.kt
+0185	Среда Java 21 (требуется для Minecraft 1.20.5+)	SetupManager.kt
+0186	Необходимая Java 25 (для Minecraft 26.1 и выше).	SetupManager.kt
+0187	Среда выполнения Java	SetupManager.kt
+0188	Распаковка lib/modules	SetupManager.kt
+0189	Лёгкая игровая библиотека Java (требуется для Minecraft)	SetupManager.kt
+0190	Установка LWJGL {0}…	SetupManager.kt
+0191	Портативный GUI-бэкенд для OpenJDK	SetupManager.kt
+0192	Установка Caciocavallo…	SetupManager.kt
+0193	Установка {0}…	SetupManager.kt
+0194	OpenGL поверх GLES — быстрый и совместимый	SetupManager.kt
+0195	Zink: OpenGL поверх Vulkan	SetupManager.kt
+0196	Mesa Freedreno для Adreno	SetupManager.kt
+0197	Mesa Panfrost для Mali	SetupManager.kt
+0198	Графический рендерер	SetupManager.kt
+0199	Оффлайн	AccountProvider.kt
+0200	Главная	Pages.kt
+0201	Скачать	Pages.kt
+0202	Аккаунты	Pages.kt
+0203	Настройки	Pages.kt
+0204	Отчёт	Pages.kt
+0205	О нас	Pages.kt
+0206	хост не разрешён	ThemeStore.kt
+0207	слишком большой ответ	ThemeStore.kt
+0208	магазин не инициализирован	ThemeStore.kt
+0209	Нет сети	ThemeStoreUi.kt
+0210	Магазин тем	ThemeStoreUi.kt
+0211	Применить	ThemeStoreUi.kt
+0212	Скачать и применить	ThemeStoreUi.kt
+0213	Поиск темы	ThemeStoreUi.kt
+0214	Не удалось загрузить список: 	ThemeStoreUi.kt
+0215	Повторить	ThemeStoreUi.kt
+0216	Загрузка списка...	ThemeStoreUi.kt
+0217	Ничего не найдено	ThemeStoreUi.kt
+0218	скачана	ThemeStoreUi.kt
+0219	Выберите тему слева	ThemeStoreUi.kt
+0220	Загрузка...	ThemeStoreUi.kt
+0221	тёмная	ThemeStoreUi.kt
+0222	светлая	ThemeStoreUi.kt
+0223	Запустить	ThemeStoreUi.kt
+0224	Java 8 · 1280 МБ · GL4ES	ThemeStoreUi.kt
+0225	Источник: iTerm2-Color-Schemes (github.com/mbadolato/iTerm2-Color-Schemes). Данных о лицензиях отдельных тем в каталоге нет. Нажмите, чтобы открыть.	ThemeStoreUi.kt
+0226	Шапка: приветствие и аккаунт	UiCfg.kt
+0227	Кубик в карточке запуска	UiCfg.kt
+0228	Статистика запусков	UiCfg.kt
+0229	Подсказка по Java	UiCfg.kt
+0230	Плитки: версии, аккаунты, настройки	UiCfg.kt
+0231	Цвет	UiCfg.kt
+0232	Источник цвета	UiCfg.kt
+0233	Палитра	UiCfg.kt
+0234	Свой цвет	UiCfg.kt
+0235	Свой оттенок	UiCfg.kt
+0236	Насыщенность своего цвета	UiCfg.kt
+0237	Эффекты	UiCfg.kt
+0238	Плавное появление карточек	UiCfg.kt
+0239	Наклон карточки по датчику	UiCfg.kt
+0240	Конфетти после установки	UiCfg.kt
+0241	Анимация переходов между окнами	UiCfg.kt
+0242	Желе	UiCfg.kt
+0243	Плавная	UiCfg.kt
+0244	Сдвиг	UiCfg.kt
+0245	Зум	UiCfg.kt
+0246	Подъём	UiCfg.kt
+0247	Без анимации	UiCfg.kt
+0248	Оформление	UiCfg.kt
+0249	Скругление карточек	UiCfg.kt
+0250	Внутренний отступ карточек	UiCfg.kt
+0251	Размер заголовков карточек	UiCfg.kt
+0252	Бирюза	VoxelithTheme.kt
+0253	Трава	VoxelithTheme.kt
+0254	Лаванда	VoxelithTheme.kt
+0255	Янтарь	VoxelithTheme.kt
+0256	Роза	VoxelithTheme.kt
+0257	Белый	VoxelithTheme.kt
+0258	Динамическая (Android 12+)	VxThemes.kt
+0259	Эмбермайр	VxThemes.kt
+0260	Бархатная роза	VxThemes.kt
+0261	Туманная волна	VxThemes.kt
+0262	Ледник	VxThemes.kt
+0263	Зелёные сумерки	VxThemes.kt
+0264	Городской серый	VxThemes.kt
+0265	Безмолвный рассвет	VxThemes.kt
+0266	Пользовательский	VxThemes.kt
+0267	Лаунчер Minecraft: Java Edition для Android	AboutScreen.kt
+0268	ИСПОЛЬЗУЕТСЯ	AboutScreen.kt
+0269	MCIM (зеркало CurseForge)	AboutScreen.kt
+0270	Minecraft является торговой маркой Mojang Studios. Voxelith не связан с Mojang и Microsoft.	AboutScreen.kt
+0271	Профиль аккаунта	AccountsScreen.kt
+0272	Кнопка добавления	AccountsScreen.kt
+0273	Добавить аккаунт	AccountsScreen.kt
+0274	Заголовок	AccountsScreen.kt
+0275	Аккаунтов пока нет. Добавьте первый.	AccountsScreen.kt
+0276	Карточки аккаунтов	AccountsScreen.kt
+0277	 · выбран	AccountsScreen.kt
+0278	Обновление токена появится вместе со входом Microsoft	AccountsScreen.kt
+0279	Вход через {0} пока недоступен: не задан client_id.	AccountsScreen.kt
+0280	Вход через {0} появится в следующем обновлении	AccountsScreen.kt
+0281	Оффлайн-аккаунт	AccountsScreen.kt
+0282	Никнейм	AccountsScreen.kt
+0283	Добавить	AccountsScreen.kt
+0284	Понятно	AccountsScreen.kt
+0285	Копирование файла...	AdvancedSetup.kt
+0286	Не удалось открыть файл	AdvancedSetup.kt
+0287	Установка Java и драйверов	AdvancedSetup.kt
+0288	Ссылка на рантайм	AdvancedSetup.kt
+0289	Укажите ссылку на рантайм	AdvancedSetup.kt
+0290	Импортировать файл	AdvancedSetup.kt
+0291	ДРАЙВЕР	AdvancedSetup.kt
+0292	Ссылка на драйвер	AdvancedSetup.kt
+0293	Укажите ссылку на драйвер	AdvancedSetup.kt
+0294	Ванилла	BuildManager.kt
+0295	Обзор	BuildManager.kt
+0296	Конфигурация	BuildManager.kt
+0297	Моды	BuildManager.kt
+0298	Миры	BuildManager.kt
+0299	Ресурс-паки	BuildManager.kt
+0300	Шейдеры	BuildManager.kt
+0301	Скриншоты	BuildManager.kt
+0302	Рейка менеджера	BuildManager.kt
+0303	Менеджер сборок · {0}	BuildManager.kt
+0304	Миров пока нет	BuildManager.kt
+0305	Ресурс-паков пока нет	BuildManager.kt
+0306	Шейдеров пока нет	BuildManager.kt
+0307	Скриншотов пока нет	BuildManager.kt
+0308	Карточки менеджера	BuildManager.kt
+0309	нет данных	BuildManager.kt
+0310	Не удалось загрузить иконку	BuildManager.kt
+0311	Путь скопирован	BuildManager.kt
+0312	Скопировать путь версии	BuildManager.kt
+0313	Выбрать иконку	BuildManager.kt
+0314	Убрать иконку	BuildManager.kt
+0315	Удалить сборку	BuildManager.kt
+0316	Быстрые действия	BuildManager.kt
+0317	Нажмите, чтобы скопировать путь к папке	BuildManager.kt
+0318	Логи	BuildManager.kt
+0319	Отчёты о сбоях	BuildManager.kt
+0320	Нет модов для этой версии	BuildManager.kt
+0321	%.1f ГБ	BuildManagerFolders.kt
+0322	%.1f МБ	BuildManagerFolders.kt
+0323	{0} КБ	BuildManagerFolders.kt
+0324	{0} Б	BuildManagerFolders.kt
+0325	{0} шт. · {1} · нажмите, чтобы скопировать путь	BuildManagerFolders.kt
+0326	Удалить?	BuildManagerFolders.kt
+0327	Карточка версии	HomeScreen.kt
+0328	Запусков	HomeScreen.kt
+0329	Последний запуск	HomeScreen.kt
+0330	Быстрый выбор	HomeScreen.kt
+0331	Панель аккаунта и запуска	HomeScreen.kt
+0332	Аккаунт	HomeScreen.kt
+0333	Управление аккаунтами	HomeScreen.kt
+0334	Выбрать версию	HomeScreen.kt
+0335	Удалить сборку?	HomeScreen.kt
+0336	Рекомендуется {0} (сейчас {1}). Нажмите, чтобы применить	HomeScreen.kt
+0337	Список сборок	HomeScreen.kt
+0338	Папка игры	HomeScreen.kt
+0339	Скопировать путь	HomeScreen.kt
+0340	Установить новую	HomeScreen.kt
+0341	Все ({0})	HomeScreen.kt
+0342	Нет установленных версий	HomeScreen.kt
+0343	Буква {0}	LayoutEditor.kt
+0344	Цифра {0}	LayoutEditor.kt
+0345	Пробел	LayoutEditor.kt
+0346	Апостроф	LayoutEditor.kt
+0347	Запятая	LayoutEditor.kt
+0348	Минус	LayoutEditor.kt
+0349	Точка	LayoutEditor.kt
+0350	Слэш	LayoutEditor.kt
+0351	Точка с запятой	LayoutEditor.kt
+0352	Равно	LayoutEditor.kt
+0353	Левая скобка	LayoutEditor.kt
+0354	Обратный слэш	LayoutEditor.kt
+0355	Правая скобка	LayoutEditor.kt
+0356	Гравис	LayoutEditor.kt
+0357	Стрелка вправо	LayoutEditor.kt
+0358	Стрелка влево	LayoutEditor.kt
+0359	Стрелка вниз	LayoutEditor.kt
+0360	Стрелка вверх	LayoutEditor.kt
+0361	Цифровой блок {0}	LayoutEditor.kt
+0362	Цифровой блок .	LayoutEditor.kt
+0363	Цифровой блок /	LayoutEditor.kt
+0364	Цифровой блок *	LayoutEditor.kt
+0365	Цифровой блок -	LayoutEditor.kt
+0366	Цифровой блок +	LayoutEditor.kt
+0367	Цифровой блок Enter	LayoutEditor.kt
+0368	Цифровой блок =	LayoutEditor.kt
+0369	Левый Shift	LayoutEditor.kt
+0370	Левый Ctrl	LayoutEditor.kt
+0371	Левый Alt	LayoutEditor.kt
+0372	Левый Win	LayoutEditor.kt
+0373	Правый Shift	LayoutEditor.kt
+0374	Правый Ctrl	LayoutEditor.kt
+0375	Правый Alt	LayoutEditor.kt
+0376	Правый Win	LayoutEditor.kt
+0377	Клавиша {0}	LayoutEditor.kt
+0378	Прокрутка	LayoutEditor.kt
+0379	Экранная клавиатура	LayoutEditor.kt
+0380	Скрыть кнопки	LayoutEditor.kt
+0381	{0} · редактор	LayoutEditor.kt
+0382	Стандартные	LayoutEditor.kt
+0383	Название (до 6)	LayoutEditor.kt
+0384	Действие: 	LayoutEditor.kt
+0385	Размер: {0} dp	LayoutEditor.kt
+0386	Прозрачность: {0}%	LayoutEditor.kt
+0387	Выбор действия	LayoutEditor.kt
+0388	Клавиши	LayoutEditor.kt
+0389	Мышь	LayoutEditor.kt
+0390	Действия	LayoutEditor.kt
+0391	Джойстик	LayoutEditor.kt
+0392	Поиск клавиши	LayoutEditor.kt
+0393	Левая кнопка мыши	LayoutEditor.kt
+0394	Правая кнопка мыши	LayoutEditor.kt
+0395	Средняя кнопка мыши	LayoutEditor.kt
+0396	Создать раскладку	LayoutsPage.kt
+0397	Копия	LayoutsPage.kt
+0398	Название: 	LayoutsPage.kt
+0399	Автор: 	LayoutsPage.kt
+0400	Не указано	LayoutsPage.kt
+0401	Версия: 	LayoutsPage.kt
+0402	Описание: 	LayoutsPage.kt
+0403	Нет описания	LayoutsPage.kt
+0404	Редактировать	LayoutsPage.kt
+0405	Новая раскладка управления	LayoutsPage.kt
+0406	Название раскладки	LayoutsPage.kt
+0407	Автор раскладки	LayoutsPage.kt
+0408	Создать	LayoutsPage.kt
+0409	Удалить раскладку?	LayoutsPage.kt
+0410	Не найдена нативная библиотека: проверьте java.library.path и jniLibs.	LogsScreen.kt
+0411	Окно рендера потеряно: перезапустите игру.	LogsScreen.kt
+0412	Не хватает памяти: увеличьте ОЗУ в настройках.	LogsScreen.kt
+0413	Версия Java слишком старая для этой версии игры.	LogsScreen.kt
+0414	Краш JVM: см. раздел hs_err ниже.	LogsScreen.kt
+0415	Не найден главный класс: проверьте версию и classpath.	LogsScreen.kt
+0416	JVM не принимает один из аргументов: уберите его из настроек.	LogsScreen.kt
+0417	Не хватает класса: неверный набор LWJGL или библиотек.	LogsScreen.kt
+0418	Android убил процесс игры из-за нехватки памяти: уменьшите RAM.	LogsScreen.kt
+0419	Ошибка сборки отчёта: {0}	LogsScreen.kt
+0420	Скопировано	LogsScreen.kt
+0421	Сохранено: 	LogsScreen.kt
+0422	Сохранить	LogsScreen.kt
+0423	Ошибки	LogsScreen.kt
+0424	Возможные причины	LogsScreen.kt
+0425	Загрузка…	ModsCards.kt
+0426	Установлено	ModsCards.kt
+0427	От {0}	ModsCards.kt
+0428	Платформа	ModsPanels.kt
+0429	Версия игры	ModsPanels.kt
+0430	Любая	ModsPanels.kt
+0431	Сортировать по	ModsPanels.kt
+0432	Релевантность	ModsPanels.kt
+0433	Категория	ModsPanels.kt
+0434	Не выбрано	ModsPanels.kt
+0435	Мод-лоудер	ModsPanels.kt
+0436	Любой	ModsPanels.kt
+0437	Сбросить фильтры	ModsPanels.kt
+0438	Поиск по имени	ModsPanels.kt
+0439	CurseForge: данные через зеркало MCIM (mod.mcimirror.top). Файлы кэшируются только для модов до 20 МБ, у ресурс-паков, шейдеров и сборок скачивание может не сработать.	ModsPanels.kt
+0440	Страница	ModsPanels.kt
+0441	Код	ModsPanels.kt
+0442	Задачи	ModsPanels.kt
+0443	Только {0}	ModsPanels.kt
+0444	Только релизы	ModsPanels.kt
+0445	Нет файлов для выбранных условий. Попробуйте снять фильтры.	ModsPanels.kt
+0446	Нужен файл .jar	ModsPanes.kt
+0447	Нужен файл .zip	ModsPanes.kt
+0448	Добавлен: {0}	ModsPanes.kt
+0449	Ошибка добавления	ModsPanes.kt
+0450	Установка сборок появится позже.	ModsPanes.kt
+0451	Поиск	ModsPanes.kt
+0452	Включено {0} из {1}	ModsPanes.kt
+0453	Всего: {0}	ModsPanes.kt
+0454	Все	ModsPanes.kt
+0455	Вкл	ModsPanes.kt
+0456	Выкл	ModsPanes.kt
+0457	Здесь пока пусто. Скачайте из каталога или добавьте свой файл.	ModsPanes.kt
+0458	 · выключен	ModsPanes.kt
+0459	Релизы	ModsPanes.kt
+0460	Снапшоты	ModsPanes.kt
+0461	Бета	ModsPanes.kt
+0462	Альфа	ModsPanes.kt
+0463	Ошибка загрузки	ModsPanes.kt
+0464	Версии	ModsScreen.kt
+0465	Сборки	ModsScreen.kt
+0466	Загрузки	ModsScreen.kt
+0467	Подписчики	ModsScreen.kt
+0468	Новые	ModsScreen.kt
+0469	Обновлённые	ModsScreen.kt
+0470	Оптимизация	ModsScreen.kt
+0471	Библиотеки	ModsScreen.kt
+0472	Утилиты	ModsScreen.kt
+0473	Технологии	ModsScreen.kt
+0474	Магия	ModsScreen.kt
+0475	Приключения	ModsScreen.kt
+0476	Декор	ModsScreen.kt
+0477	Снаряжение	ModsScreen.kt
+0478	Еда	ModsScreen.kt
+0479	Механики	ModsScreen.kt
+0480	Мобы	ModsScreen.kt
+0481	Хранение	ModsScreen.kt
+0482	Транспорт	ModsScreen.kt
+0483	Генерация мира	ModsScreen.kt
+0484	Социальное	ModsScreen.kt
+0485	Экономика	ModsScreen.kt
+0486	Мини-игры	ModsScreen.kt
+0487	Проклятое	ModsScreen.kt
+0488	Реализм	ModsScreen.kt
+0489	Как в ваниле	ModsScreen.kt
+0490	Фэнтези	ModsScreen.kt
+0491	Тематические	ModsScreen.kt
+0492	Минимализм	ModsScreen.kt
+0493	Правки	ModsScreen.kt
+0494	Блоки	ModsScreen.kt
+0495	Предметы	ModsScreen.kt
+0496	Сущности	ModsScreen.kt
+0497	Окружение	ModsScreen.kt
+0498	Шрифты	ModsScreen.kt
+0499	Локализация	ModsScreen.kt
+0500	Бой	ModsScreen.kt
+0501	Для модов	ModsScreen.kt
+0502	Модели	ModsScreen.kt
+0503	Шейдеры ядра	ModsScreen.kt
+0504	Мультяшные	ModsScreen.kt
+0505	Полуреализм	ModsScreen.kt
+0506	Мультиплеер	ModsScreen.kt
+0507	Всё в одном	ModsScreen.kt
+0508	Лёгкие	ModsScreen.kt
+0509	Квесты	ModsScreen.kt
+0510	Сложные	ModsScreen.kt
+0511	сегодня	ModsScreen.kt
+0512	{0} дн. назад	ModsScreen.kt
+0513	{0} мес. назад	ModsScreen.kt
+0514	{0} г. назад	ModsScreen.kt
+0515	Стабильная	ModsScreen.kt
+0516	папка	ModsScreen.kt
+0517	Установлено: {0}	ModsScreen.kt
+0518	Ошибка установки	ModsScreen.kt
+0519	этой версии	ModsScreen.kt
+0520	Нет файла для {0}	ModsScreen.kt
+0521	Также установлено: 	ModsScreen.kt
+0522	Ошибка	ModsScreen.kt
+0523	Для Alpha и Beta моды недоступны	ModsScreen.kt
+0524	Нет загрузчика: моды не загрузятся	ModsScreen.kt
+0525	Избранное: {0}	ModsScreen.kt
+0526	Найдено: {0}	ModsScreen.kt
+0527	Фильтры	ModsScreen.kt
+0528	Установить для каких версий игры?	ModsScreen.kt
+0529	Установить	ModsScreen.kt
+0530	Верхняя панель разделов	ModsScreen.kt
+0531	Список версий	ModsScreen.kt
+0532	Установленное	ModsScreen.kt
+0533	Удаление пока доступно в старой главной	NewHomeScreen.kt
+0534	Верхний ряд	NewHomeScreen.kt
+0535	Сборок пока нет	NewHomeScreen.kt
+0536	Скачать версию	NewHomeScreen.kt
+0537	Карусель сборок	NewHomeScreen.kt
+0538	Кнопки запуска	NewHomeScreen.kt
+0539	Сборка или раздел	NewHomeScreen.kt
+0540	{0} · {1} МБ · {2}	NewHomeScreen.kt
+0541	Подготовка Voxelith	RuntimeSetupScreen.kt
+0542	Устанавливаем Java Runtime	RuntimeSetupScreen.kt
+0543	Графика	SettingsScreen.kt
+0544	Хранилище	SettingsScreen.kt
+0545	Раскладки	SettingsScreen.kt
+0546	Выбрано: 	SettingsScreen.kt
+0547	Автовыбор Java	SettingsScreen.kt
+0548	По версии игры, если нужная установлена	SettingsScreen.kt
+0549	Скачать или обновить среды	SettingsScreen.kt
+0550	Память	SettingsScreen.kt
+0551	Устройство: {0} МБ, свободно {1} МБ	SettingsScreen.kt
+0552	Около {0} МБ нужно игре, свободно {1} МБ: систему может закрыть игру.	SettingsScreen.kt
+0553	Рекомендуемое: {0} МБ	SettingsScreen.kt
+0554	Аргументы JVM	SettingsScreen.kt
+0555	Изоляция версий	SettingsScreen.kt
+0556	Отдельная папка данных для каждой версии	SettingsScreen.kt
+0557	Плашка FPS и памяти	SettingsScreen.kt
+0558	В углу игры; зажать: масштаб рендера	SettingsScreen.kt
+0559	Закрыть лаунчер перед запуском игры	SettingsScreen.kt
+0560	Освобождает память, меньше вылетов по нехватке RAM	SettingsScreen.kt
+0561	Подробные логи JVM и дампы в папку Загрузки (чуть медленнее)	SettingsScreen.kt
+0562	Выдать доступ ко всем файлам	SettingsScreen.kt
+0563	Без него логи в Загрузки не запишутся	SettingsScreen.kt
+0564	Открыть	SettingsScreen.kt
+0565	Рендерер	SettingsScreen.kt
+0566	Разрешение игры	SettingsScreen.kt
+0567	Проценты	SettingsScreen.kt
+0568	Своё	SettingsScreen.kt
+0569	Меньше значение: выше FPS, картинка мягче. Применяется при запуске игры.	SettingsScreen.kt
+0570	Точный размер окна игры в пикселях, от 20% до 300% экрана ({0}x{1}). Картинка вписывается с сохранением пропорций.	SettingsScreen.kt
+0571	Ширина	SettingsScreen.kt
+0572	Высота	SettingsScreen.kt
+0573	Реже сбрасываются частоты при нагреве	SettingsScreen.kt
+0574	Просить 90/120 Гц у экрана (Android 12+)	SettingsScreen.kt
+0575	Системный драйвер Vulkan	SettingsScreen.kt
+0576	Для Adreno вместо Turnip. Влияет только на Zink	SettingsScreen.kt
+0577	Вертикальная синхронизация Zink	SettingsScreen.kt
+0578	Включить vsync для Zink	SettingsScreen.kt
+0579	Логирование шейдеров	SettingsScreen.kt
+0580	Писать преобразованные шейдеры в лог для отладки	SettingsScreen.kt
+0581	Полноэкранный режим	SettingsScreen.kt
+0582	Скрывать системные панели	SettingsScreen.kt
+0583	Вырез камеры в игре	SettingsScreen.kt
+0584	Рисовать игру под вырезом	SettingsScreen.kt
+0585	Новая главная (прототип)	SettingsScreen.kt
+0586	Карусель сборок, настройки сборки на карточке, поиск	SettingsScreen.kt
+0587	Масштаб интерфейса	SettingsScreen.kt
+0588	По умолчанию 85%. Применяется, когда отпустите ползунок.	SettingsScreen.kt
+0589	Режим редактора	SettingsScreen.kt
+0590	Под каждым пунктом на страницах Игра, Графика и Экран появятся кнопки: выше, ниже, на другую страницу, скрыть, переименовать	SettingsScreen.kt
+0591	Сбросить раскладку и правки блоков	SettingsScreen.kt
+0592	Порядок, страницы, названия, скрытые пункты, размер, сдвиг, размытие	SettingsScreen.kt
+0593	Сбросить	SettingsScreen.kt
+0594	Скачать цветовые схемы из каталога iTerm2-Color-Schemes	SettingsScreen.kt
+0595	Цветовая тема	SettingsScreen.kt
+0596	Настройте цветовую тему лаунчера	SettingsScreen.kt
+0597	Тёмный режим	SettingsScreen.kt
+0598	Системный	SettingsScreen.kt
+0599	Светлый	SettingsScreen.kt
+0600	Тёмный	SettingsScreen.kt
+0601	%.2f ГБ	SettingsScreen.kt
+0602	Ассеты	SettingsScreen.kt
+0603	Краш-репорты	SettingsScreen.kt
+0604	Кэш лаунчера	SettingsScreen.kt
+0605	Очистить кэш	SettingsScreen.kt
+0606	Удалить краш-репорты	SettingsScreen.kt
+0607	Точный размер окна игры в пикселях (экран {0}x{1}).	SettingsScreen.kt
+0608	Название пункта	SettingsScreen.kt
+0609	Исходное	SettingsScreen.kt
+0610	Лаунчеру необходимо установить эти файлы для корректной работы Minecraft. Они включены в приложение и должны быть распакованы перед использованием. Нажмите кнопку ниже, чтобы начать распаковку и обновление.	SetupScreen.kt
+0611	Лаунчер распаковывает файлы. После завершения вы автоматически перейдёте на главный экран. Пожалуйста, подождите.	SetupScreen.kt
+0612	Всё установлено. Сейчас откроется главный экран.	SetupScreen.kt
+0613	Не удалось установить файлы.	SetupScreen.kt
+0614	Играть	SetupScreen.kt
+0615	Первый запуск	SetupScreen.kt
+0616	{0} из {1}	SetupScreen.kt
+0617	Установка… {0}%	SetupScreen.kt
+0618	Поиск настройки	UiCustomize.kt
+0619	Настройки скопированы в буфер	UiCustomize.kt
+0620	Экспорт	UiCustomize.kt
+0621	Применено значений: {0}	UiCustomize.kt
+0622	В буфере нет настроек Voxelith	UiCustomize.kt
+0623	Импорт	UiCustomize.kt
+0624	Сбросить всё	UiCustomize.kt
+0625	Сбросить интерфейс?	UiCustomize.kt
+0626	Все значения вернутся к стандартным.	UiCustomize.kt
+0627	Сброшено	UiCustomize.kt
+0628	Глобально	VersionConfigDialog.kt
+0629	Включена	VersionConfigDialog.kt
+0630	Выключена	VersionConfigDialog.kt
+0631	ОСНОВНЫЕ	VersionConfigDialog.kt
+0632	Пусто = стандартное имя	VersionConfigDialog.kt
+0633	Иконка	VersionConfigDialog.kt
+0634	По умолчанию	VersionConfigDialog.kt
+0635	Своя иконка для этой версии	VersionConfigDialog.kt
+0636	ЗАПУСК	VersionConfigDialog.kt
+0637	Пусто = глобальная Java	VersionConfigDialog.kt
+0638	Пусто = глобальный рендерер	VersionConfigDialog.kt
+0639	Изоляция	VersionConfigDialog.kt
+0640	Как глобальная / включена / выключена	VersionConfigDialog.kt
+0641	Глобально ({0} МБ)	VersionConfigDialog.kt
+0642	Своя	VersionConfigDialog.kt
+0643	JVM-аргументы	VersionConfigDialog.kt
+0644	Пусто = глобальные JVM-аргументы	VersionConfigDialog.kt
+0645	Значения «Глобально» не копируются в JSON. При запуске версия получает актуальное значение из общих настроек.	VersionConfigDialog.kt
+0646	Настройки версии	VersionConfigDialog.kt
+0647	только 1.12.2	VersionSheet.kt
+0648	проверка…	VersionSheet.kt
+0649	нет для {0}	VersionSheet.kt
+0650	выбрано	VersionSheet.kt
+0651	установлена	VersionSheet.kt
+0652	чистая игра	VersionSheet.kt
+0653	{0} верс.	VersionSheet.kt
+0654	совместим	VersionSheet.kt
+0655	не проверено	VersionSheet.kt
+0656	не совместим	VersionSheet.kt
+0657	Совместим: 	VersionSheet.kt
+0658	Не проверено: 	VersionSheet.kt
+0659	Не совместим: 	VersionSheet.kt
+0660	Установка запускает Java-процессоры: нужна Java 8, держите лаунчер открытым, это несколько минут. 	VersionSheet.kt
+0661	Модом: в папку mods, работает с Forge. Версией: отдельная сборка без Forge (1.13 и старше).	VersionSheet.kt
+0662	Подготовка…	VersionSheet.kt
+0663	Готово: {0} добавлен в моды	VersionSheet.kt
+0664	Загрузка OptiFine…	VersionSheet.kt
+0665	Поиск версии	VersionSheet.kt
+0666	Чистая игра без модов. Выберите загрузчик слева.	VersionSheet.kt
+0667	Установка появится позже.	VersionSheet.kt
+0668	последняя	VersionSheet.kt
+0669	Версией	VersionSheet.kt
+0670	Выбрать	VersionSheet.kt
+0671	Модом {0}	VersionSheet.kt
+0672	Установить {0}	VersionSheet.kt
+0673	Скоро	VersionSheet.kt
+0674	не скачана	VersionSheet.kt
+0675	Выбрана	VersionSheet.kt
+0676	Установлена	VersionSheet.kt
+0677	Плагин читает свои настройки из /sdcard, ему нужен доступ ко всем файлам.	PluginAccessRow.kt
+0678	Выдать	PluginAccessRow.kt
+0679	Открыть настройки плагина	PluginAccessRow.kt
+0680	Не удалось открыть ссылку	VxCustom.kt
+0681	Кнопка	VxCustom.kt
+0682	Новая кнопка	VxCustom.kt
+0683	Ссылка (http или https)	VxCustom.kt
+0684	Введите название и ссылку http/https	VxCustom.kt
+0685	Масштаб	VxEdit.kt
+0686	Сдвиг по X	VxEdit.kt
+0687	Сдвиг по Y	VxEdit.kt
+0688	Размытие	VxEdit.kt
+0689	Скругление	VxEdit.kt
+0690	Подложка	VxEdit.kt
+0691	Размытие работает на Android 12 и новее	VxEdit.kt
+0692	Скрыть элемент	VxEdit.kt
+0693	Верхняя панель	VxNav.kt
+0694	Заголовок главной: 	VxNav.kt
+0695	Сбросить панель	VxNav.kt
+0696	Неверный дескриптор: {0}	ForgeLikeInstaller.kt
+0697	Неверный шаблон (нет }): {0}	ForgeLikeInstaller.kt
+0698	Нет значения для {{0}} в {1}	ForgeLikeInstaller.kt
+0699	Неверный шаблон (нет '): {0}	ForgeLikeInstaller.kt
+0700	Скачивание Minecraft {0}…	ForgeLikeInstaller.kt
+0701	Скачивание Minecraft {0}… {1}%	ForgeLikeInstaller.kt
+0702	Загрузка установщика…	ForgeLikeInstaller.kt
+0703	В установщике нет файла {0}	ForgeLikeInstaller.kt
+0704	Чтение установщика…	ForgeLikeInstaller.kt
+0705	Профиль установщика без processors: такая версия пока не поддерживается	ForgeLikeInstaller.kt
+0706	Библиотека {0}/{1}: {2}	ForgeLikeInstaller.kt
+0707	В версии нет client_mappings	ForgeLikeInstaller.kt
+0708	Загрузка Mojang mappings…	ForgeLikeInstaller.kt
+0709	Неверный ключ outputs: {0}	ForgeLikeInstaller.kt
+0710	Неверное значение outputs: {0}	ForgeLikeInstaller.kt
+0711	Не найден файл процессора: {0}	ForgeLikeInstaller.kt
+0712	В {0} нет Main-Class	ForgeLikeInstaller.kt
+0713	Не найдена зависимость: {0}	ForgeLikeInstaller.kt
+0714	Неверный аргумент установки: {0}	ForgeLikeInstaller.kt
+0715	Процессор {0}/{1}	ForgeLikeInstaller.kt
+0716	{0} ({1}) завершился с кодом {2}.\n	ForgeLikeInstaller.kt
+0717	\nПолный лог: {0}	ForgeLikeInstaller.kt
+0718	Процессор не создал файл {0}	ForgeLikeInstaller.kt
+0719	Контрольная сумма {0}: ожидалась {1}, получена {2}	ForgeLikeInstaller.kt
+0720	Сборка версии…	ForgeLikeInstaller.kt
+0721	предварительная	LoaderExtras.kt
+0722	OptiFine ставится как мод Forge	LoaderExtras.kt
+0723	Cleanroom заменяет Forge, нужен один из двух	LoaderExtras.kt
+0724	отдельные ветки, моды не взаимозаменяемы	LoaderExtras.kt
+0725	разные загрузчики	LoaderExtras.kt
+0726	официальной поддержки нет, зависит от версии	LoaderExtras.kt
+0727	Quilt запускает большинство модов Fabric	LoaderExtras.kt
+0728	Legacy Fabric для старых версий, моды другие	LoaderExtras.kt
+0729	вместо него Sodium и Iris	LoaderExtras.kt
+0730	Для этой версии Forge ставится установщиком с запуском Java (пока недоступно)	LoaderExtras.kt
+0731	Загрузка установщика Forge…	LoaderExtras.kt
+0732	Для этой версии OptiFine ставится установщиком с запуском Java (пока недоступно)	LoaderExtras.kt
+0733	Загрузка launchwrapper…	LoaderExtras.kt
+0734	Установка \"{0}\" пока не поддерживается	LoaderExtras.kt
+0735	Загрузка профиля загрузчика…	LoaderExtras.kt
+0736	CurseForge (MCIM): пустой ответ	CurseForgeMirror.kt
+0737	Установка этого типа пока недоступна	ModsLogic.kt
+0738	CurseForge-сборки пока не поддерживаются	MrpackInstaller.kt
+0739	Для сборок включите «Изоляцию версий» в настройках	MrpackInstaller.kt
+0740	Поиск файла сборки…	MrpackInstaller.kt
+0741	У сборки нет файлов	MrpackInstaller.kt
+0742	Неизвестный формат сборки: {0}	MrpackInstaller.kt
+0743	Загрузка сборки…	MrpackInstaller.kt
+0744	В архиве нет modrinth.index.json	MrpackInstaller.kt
+0745	В сборке не указаны зависимости	MrpackInstaller.kt
+0746	В сборке не указана версия игры	MrpackInstaller.kt
+0747	сборка	MrpackInstaller.kt
+0748	Версия игры {0}…	MrpackInstaller.kt
+0749	Версия {0} не найдена в каталоге Mojang	MrpackInstaller.kt
+0750	Игра {0}: {1} / {2}	MrpackInstaller.kt
+0751	Загрузчик {0} {1}…	MrpackInstaller.kt
+0752	Небезопасный путь в сборке: {0}	MrpackInstaller.kt
+0753	Нет разрешённой ссылки для {0}	MrpackInstaller.kt
+0754	Файлы: {0} / {1}	MrpackInstaller.kt
+0755	Копирование настроек сборки…	MrpackInstaller.kt
+0756	Готово: {0}	MrpackInstaller.kt

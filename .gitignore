@@ -1,0 +1,14 @@
+build/
+.gradle/
+bak/
+reference-sources/
+*.apk
+app/src/main/assets/oauth_client_id.txt
+
+local.properties
+*.jks
+*.keystore
+.kotlin/
+.cxx/
+*.bak
+*.bak.*

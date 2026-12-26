@@ -1,0 +1,88 @@
+package dev.voxelith.launcher.core
+
+import android.content.Context
+import android.os.Build
+import java.io.File
+
+/** Лог запуска сборки в формате ZL2: шапка в launch_head.log, вывод игры в jvm_out.log. */
+object LaunchLog {
+    @Volatile private var head: File? = null
+
+    private fun vdir(c: Context, id: String) = File(c.getExternalFilesDir(null), "game/versions/$id")
+    private fun owner(c: Context) = File(c.filesDir, "launch_owner")
+
+    fun begin(c: Context, id: String) {
+        runCatching {
+            val out = LogPaths.file("jvm_out.log")
+            val prev = owner(c).takeIf { it.isFile }?.readText().orEmpty()
+            if (prev.isNotEmpty() && out.length() > 0 && vdir(c, prev).isDirectory)
+                out.copyTo(File(vdir(c, prev), "launch_game.log"), overwrite = true)
+            out.writeText("")
+            owner(c).writeText(id)
+            head = File(vdir(c, id), "launch_head.log").also { it.writeText("") }
+        }
+    }
+
+    fun add(line: String) {
+        runCatching { head?.appendText(mask(line) + "\n") }
+    }
+
+    fun section(title: String) = add("==================== $title ====================")
+
+    fun header(
+        c: Context, id: String, renderer: String, gameDir: String, isolated: Boolean,
+        javaArgs: String, runtime: String, account: String, lwjgl: String
+    ) {
+        val ver = runCatching { c.packageManager.getPackageInfo(c.packageName, 0).versionName }.getOrNull() ?: "?"
+        section("Launch Minecraft")
+        listOf(
+            "Launcher version: $ver",
+            "Architecture: ${Build.SUPPORTED_ABIS.firstOrNull()}",
+            "Device model: ${Build.MANUFACTURER}, ${Build.MODEL}",
+            "API version: ${Build.VERSION.SDK_INT}",
+            "Renderer: $renderer",
+            "Selected Minecraft version: $id",
+            "Game Path: $gameDir (Isolation: $isolated)",
+            "Custom Java arguments: ${javaArgs.ifBlank { "NONE" }}",
+            "Java Runtime: $runtime",
+            "Account: ${account.removePrefix("offline:")}",
+            "LWJGL: $lwjgl"
+        ).forEach { add("▷ $it") }
+    }
+
+    fun args(argv: Array<String>) {
+        section("JVM Args")
+        var secret = false
+        argv.forEach { a ->
+            add("▷ " + if (secret) "********" else a)
+            secret = a == "--accessToken" || a == "--session"
+        }
+    }
+
+    /** Прячет токены аккаунта: лог уходит наружу. Короткие оффлайн-значения не трогает. */
+    fun mask(s: String): String = s
+        .replace(Regex("eyJ[\\w-]+\\.[\\w-]+\\.[\\w-]+"), "********")
+        .replace(Regex("token:[^\\s):]{20,}"), "token:********")
+        .replace(Regex("(--accessToken[= ])\\S{20,}"), "$1********")
+
+    fun exists(c: Context, id: String) = File(vdir(c, id), "launch_head.log").length() > 0
+
+    fun text(c: Context, id: String): String {
+        val h = File(vdir(c, id), "launch_head.log")
+        val live = owner(c).takeIf { it.isFile }?.readText() == id
+        val g = if (live) LogPaths.file("jvm_out.log") else File(vdir(c, id), "launch_game.log")
+        val top = if (h.isFile) h.readText() else ""
+        val game = if (g.isFile) mask(tail(g, 3 * 1024 * 1024)) else ""
+        return top + "==================== Game Log ====================\n" + game
+    }
+
+    private fun tail(f: File, max: Int): String {
+        if (f.length() <= max) return f.readText()
+        return java.io.RandomAccessFile(f, "r").use { r ->
+            r.seek(r.length() - max)
+            val b = ByteArray(max)
+            r.readFully(b)
+            String(b)
+        }
+    }
+}

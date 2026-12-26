@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Material 3 Dark color roles -->
+
+    <color name="md_theme_primary">#8CF7A8</color>
+    <color name="md_theme_onPrimary">#003918</color>
+    <color name="md_theme_primaryContainer">#005326</color>
+    <color name="md_theme_onPrimaryContainer">#A8FABB</color>
+
+    <color name="md_theme_secondary">#B4CCB8</color>
+    <color name="md_theme_onSecondary">#203527</color>
+    <color name="md_theme_secondaryContainer">#354B3C</color>
+    <color name="md_theme_onSecondaryContainer">#D0E8D2</color>
+
+    <color name="md_theme_tertiary">#A8CED0</color>
+    <color name="md_theme_onTertiary">#123638</color>
+    <color name="md_theme_tertiaryContainer">#294B4D</color>
+    <color name="md_theme_onTertiaryContainer">#C4EAEC</color>
+
+    <color name="md_theme_error">#FFB4AB</color>
+    <color name="md_theme_onError">#690005</color>
+    <color name="md_theme_errorContainer">#93000A</color>
+    <color name="md_theme_onErrorContainer">#FFDAD6</color>
+
+    <color name="md_theme_background">#0F1410</color>
+    <color name="md_theme_onBackground">#E1E9DE</color>
+
+    <color name="md_theme_surface">#0F1410</color>
+    <color name="md_theme_onSurface">#E1E9DE</color>
+
+    <color name="md_theme_surfaceVariant">#414941</color>
+    <color name="md_theme_onSurfaceVariant">#C1C9BF</color>
+
+    <color name="md_theme_outline">#8B9389</color>
+    <color name="md_theme_outlineVariant">#414941</color>
+
+    <color name="md_theme_scrim">#000000</color>
+
+    <!-- Compatibility aliases used by the existing XML -->
+
+    <color name="bg">#0F1410</color>
+    <color name="rail">#121813</color>
+
+    <color name="card">#191F1A</color>
+    <color name="card2">#232A24</color>
+    <color name="surface">#191F1A</color>
+    <color name="surface_variant">#2A312B</color>
+
+    <color name="accent">#8CF7A8</color>
+    <color name="accent_dim">#005326</color>
+    <color name="on_accent">#003918</color>
+
+    <color name="text">#E1E9DE</color>
+    <color name="muted">#C1C9BF</color>
+    <color name="line">#414941</color>
+
+    <color name="danger">#FFB4AB</color>
+    <color name="on_danger">#690005</color>
+
+</resources>

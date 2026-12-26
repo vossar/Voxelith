@@ -1,0 +1,645 @@
+package dev.voxelith.launcher.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import dev.voxelith.launcher.loaders.LoaderType
+import dev.voxelith.launcher.mods.Mod
+import dev.voxelith.launcher.mods.ModManager
+import dev.voxelith.launcher.mods.ModrinthRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+@Composable
+fun ModsScreen(
+    instanceId: String,
+    minecraftVersion: String
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val repository = remember { ModrinthRepository() }
+
+    var query by remember { mutableStateOf("") }
+    var selectedLoader by remember { mutableStateOf<LoaderType?>(null) }
+
+    var results by remember { mutableStateOf<List<Mod>>(emptyList()) }
+    var installed by remember { mutableStateOf<List<File>>(emptyList()) }
+
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    var installedTab by remember { mutableStateOf(false) }
+
+    val listState = rememberLazyListState()
+
+    fun reloadInstalled() {
+        installed = ModManager.list(context, instanceId)
+    }
+
+    fun searchMods() {
+        if (loading) return
+
+        scope.launch {
+            loading = true
+            error = null
+
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    repository.search(
+                        query = query.trim(),
+                        minecraftVersion = minecraftVersion.ifBlank { null },
+                        loader = selectedLoader
+                    )
+                }
+
+                results = result
+            } catch (t: Throwable) {
+                error = t.message ?: "Не удалось загрузить моды"
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    LaunchedEffect(instanceId) {
+        reloadInstalled()
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 20.dp, vertical = 16.dp)
+    ) {
+
+        // ----------------------------------------------------
+        // Header
+        // ----------------------------------------------------
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = "Моды",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(Modifier.height(3.dp))
+
+                Text(
+                    text = "Modrinth  •  Minecraft $minecraftVersion",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Text(
+                    text = "${installed.size} установлено",
+                    modifier = Modifier.padding(
+                        horizontal = 13.dp,
+                        vertical = 8.dp
+                    ),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        // ----------------------------------------------------
+        // Search
+        // ----------------------------------------------------
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                placeholder = {
+                    Text("Найти мод на Modrinth")
+                },
+                leadingIcon = {
+                    Text(
+                        text = "⌕",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                }
+            )
+
+            Spacer(Modifier.width(10.dp))
+
+            Button(
+                onClick = {
+                    installedTab = false
+                    searchMods()
+                },
+                enabled = !loading,
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Text("Найти")
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+
+        // ----------------------------------------------------
+        // Loader + tabs
+        // ----------------------------------------------------
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FilterChip(
+                selected = installedTab,
+                onClick = {
+                    installedTab = true
+                    error = null
+                },
+                label = {
+                    Text("Установленные")
+                }
+            )
+
+            FilterChip(
+                selected = !installedTab,
+                onClick = {
+                    installedTab = false
+                },
+                label = {
+                    Text("Modrinth")
+                }
+            )
+
+            Spacer(Modifier.width(4.dp))
+
+            LoaderChip(
+                text = "Все",
+                selected = selectedLoader == null,
+                onClick = {
+                    selectedLoader = null
+                }
+            )
+
+            LoaderChip(
+                text = "Fabric",
+                selected = selectedLoader == LoaderType.FABRIC,
+                onClick = {
+                    selectedLoader = LoaderType.FABRIC
+                }
+            )
+
+            LoaderChip(
+                text = "Forge",
+                selected = selectedLoader == LoaderType.FORGE,
+                onClick = {
+                    selectedLoader = LoaderType.FORGE
+                }
+            )
+
+            LoaderChip(
+                text = "NeoForge",
+                selected = selectedLoader == LoaderType.NEOFORGE,
+                onClick = {
+                    selectedLoader = LoaderType.NEOFORGE
+                }
+            )
+
+            LoaderChip(
+                text = "Quilt",
+                selected = selectedLoader == LoaderType.QUILT,
+                onClick = {
+                    selectedLoader = LoaderType.QUILT
+                }
+            )
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        // ----------------------------------------------------
+        // Status
+        // ----------------------------------------------------
+
+        if (loading) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    strokeWidth = 2.dp
+                )
+
+                Spacer(Modifier.width(10.dp))
+
+                Text("Загрузка модов…")
+            }
+        }
+
+        error?.let {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 10.dp),
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.errorContainer
+            ) {
+                Text(
+                    text = it,
+                    modifier = Modifier.padding(14.dp),
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+            }
+        }
+
+        // ----------------------------------------------------
+        // FULL SCREEN CATALOG
+        // ----------------------------------------------------
+
+        if (installedTab) {
+            InstalledModsList(
+                installed = installed,
+                onRemove = { file ->
+                    scope.launch {
+                        withContext(Dispatchers.IO) {
+                            ModManager.remove(
+                                context,
+                                instanceId,
+                                file
+                            )
+                        }
+
+                        reloadInstalled()
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
+        } else {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    bottom = 20.dp
+                )
+            ) {
+                if (!loading && results.isEmpty()) {
+                    item {
+                        EmptyModsState()
+                    }
+                }
+
+                items(
+                    items = results,
+                    key = { mod ->
+                        "${mod.id}:${mod.version}:${mod.fileName}"
+                    }
+                ) { mod ->
+
+                    val target = File(
+                        ModManager.modsDir(
+                            context,
+                            instanceId
+                        ),
+                        mod.fileName
+                    )
+
+                    var installing by remember(
+                        mod.id,
+                        mod.fileName
+                    ) {
+                        mutableStateOf(false)
+                    }
+
+                    val isInstalled =
+                        target.exists()
+
+                    ModCatalogCard(
+                        mod = mod,
+                        installed = isInstalled,
+                        installing = installing,
+                        onInstall = {
+                            if (installing || isInstalled) return@ModCatalogCard
+
+                            scope.launch {
+                                installing = true
+                                error = null
+
+                                try {
+                                    withContext(Dispatchers.IO) {
+                                        ModManager.install(
+                                            context,
+                                            instanceId,
+                                            mod
+                                        )
+                                    }
+
+                                    reloadInstalled()
+                                } catch (t: Throwable) {
+                                    error =
+                                        t.message
+                                            ?: "Не удалось установить мод"
+                                } finally {
+                                    installing = false
+                                }
+                            }
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoaderChip(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = {
+            Text(text)
+        }
+    )
+}
+
+@Composable
+private fun ModCatalogCard(
+    mod: Mod,
+    installed: Boolean,
+    installing: Boolean,
+    onInstall: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        tonalElevation = 2.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            // ------------------------------------------------
+            // Modrinth icon
+            // ------------------------------------------------
+
+            Box(
+                modifier = Modifier
+                    .size(68.dp)
+                    .clip(RoundedCornerShape(15.dp))
+                    .background(
+                        MaterialTheme.colorScheme.surfaceVariant
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                if (!mod.iconUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = mod.iconUrl,
+                        contentDescription = mod.name,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Text(
+                        text = "◆",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(Modifier.width(14.dp))
+
+            // ------------------------------------------------
+            // Information
+            // ------------------------------------------------
+
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = mod.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Spacer(Modifier.height(3.dp))
+
+                Text(
+                    text = mod.version,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                Spacer(Modifier.height(5.dp))
+
+                val description =
+                    mod.description
+                        ?.takeIf { it.isNotBlank() }
+                        ?: "Мод для Minecraft"
+
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Spacer(Modifier.height(5.dp))
+
+                Text(
+                    text = "${mod.downloads} загрузок",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Spacer(Modifier.width(12.dp))
+
+            // ------------------------------------------------
+            // Action
+            // ------------------------------------------------
+
+            when {
+                installing -> {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(28.dp),
+                        strokeWidth = 2.dp
+                    )
+                }
+
+                installed -> {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer
+                    ) {
+                        Text(
+                            text = "✓",
+                            modifier = Modifier.padding(
+                                horizontal = 12.dp,
+                                vertical = 9.dp
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                }
+
+                else -> {
+                    Button(
+                        onClick = onInstall,
+                        shape = RoundedCornerShape(11.dp)
+                    ) {
+                        Text("Скачать")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InstalledModsList(
+    installed: List<File>,
+    onRemove: (File) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (installed.isEmpty()) {
+        Box(
+            modifier = modifier,
+            contentAlignment = Alignment.Center
+        ) {
+            EmptyModsState(
+                title = "Нет установленных модов",
+                subtitle = "Найди мод через Modrinth и скачай его"
+            )
+        }
+
+        return
+    }
+
+    LazyColumn(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            bottom = 20.dp
+        )
+    ) {
+        items(
+            items = installed,
+            key = { it.absolutePath }
+        ) { file ->
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                tonalElevation = 2.dp
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(15.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(52.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                MaterialTheme.colorScheme.surfaceVariant
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "JAR",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Spacer(Modifier.width(14.dp))
+
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = file.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 2,
+                           
