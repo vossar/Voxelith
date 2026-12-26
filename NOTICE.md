@@ -1,8 +1,8 @@
 # Notice
 
-Voxelith is licensed under GPL-3.0 (see LICENSE). It is based on, and includes code and binaries from, the projects below. Each keeps its own license and copyright.
+Voxelith is licensed under GPL-3.0 (see LICENSE). It includes code and binaries from the projects below. Each keeps its own license and copyright.
 
-## Base projects
+## Source projects
 - **ZalithLauncher 2** (GPL-3.0). Copyright © MovTery and ZalithLauncher 2 contributors. https://github.com/ZalithLauncher/ZalithLauncher2
 - **PojavLauncher** (LGPL-3.0). Copyright © PojavLauncher Team and contributors. https://github.com/PojavLauncherTeam/PojavLauncher
 - **FCL (Fold Craft Launcher)** (GPL-3.0). Copyright © Fold Craft Launcher contributors. https://github.com/FCL-Team/FoldCraftLauncher
