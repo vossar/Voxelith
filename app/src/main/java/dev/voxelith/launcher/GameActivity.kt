@@ -1,5 +1,6 @@
 package dev.voxelith.launcher
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.launch.buildJvmCommand
 import dev.voxelith.launcher.launch.ClasspathBuilder
 import dev.voxelith.launcher.core.ExitInfoDump
@@ -300,7 +301,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
         val label = TextView(this).apply {
             setTextColor(Color.WHITE); textSize = 13f
             typeface = android.graphics.Typeface.MONOSPACE
-            text = "Масштаб рендера: ${Prefs.resScale}%"
+            text = tr("Render scale: {0}%", Prefs.resScale)
         }
         val bar = android.widget.SeekBar(this).apply {
             max = 275
@@ -310,17 +311,17 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
         }
         if (Prefs.resRule == 1) {
             bar.visibility = android.view.View.GONE
-            label.text = "Своё разрешение: ${Prefs.customW}x${Prefs.customH} (меняется в настройках)"
+            label.text = tr("Custom resolution: {0}x{1} (change in settings)", Prefs.customW, Prefs.customH)
         }
         bar.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: android.widget.SeekBar?, p: Int, fromUser: Boolean) {
-                label.text = "Масштаб рендера: ${p + 25}%"
+                label.text = tr("Render scale: {0}%", p + 25)
             }
             override fun onStartTrackingTouch(sb: android.widget.SeekBar?) {}
             override fun onStopTrackingTouch(sb: android.widget.SeekBar?) { requestResScale(bar.progress + 25) }
         })
         val close = TextView(this).apply {
-            text = "[ Готово ]"; setTextColor(0xFF3DDC84.toInt()); textSize = 14f; typeface = android.graphics.Typeface.MONOSPACE
+            text = tr("[ Done ]"); setTextColor(0xFF3DDC84.toInt()); textSize = 14f; typeface = android.graphics.Typeface.MONOSPACE
             gravity = android.view.Gravity.END; setPadding(0, 18, 0, 0)
             setOnClickListener { root.removeView(panel); scalePanel = null }
         }
@@ -417,7 +418,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
                 val total = mi.totalMem / 1048576L
                 val used = total - mi.availMem / 1048576L
                 val pss = android.os.Debug.getPss() / 1024
-                hud.text = if (compact) "FPS $fps" else "FPS $fps\nОЗУ $used/$total MB\nИгра $pss MB"
+                hud.text = if (compact) "FPS $fps" else tr("FPS {0}\nRAM {1}/{2} MB\nGame {3} MB", fps, used, total, pss)
                 hud.postDelayed(this, 1000)
             }
         }
@@ -527,11 +528,11 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
             val accName = Prefs.account
 
             if (id.isEmpty()) {
-                throw IllegalStateException("Версия не выбрана")
+                throw IllegalStateException(tr("No version selected"))
             }
 
             if (accName.isEmpty()) {
-                throw IllegalStateException("Аккаунт не выбран")
+                throw IllegalStateException(tr("No account selected"))
             }
 
             val gameRoot = VersionsRepo.gameRoot(this)
@@ -557,7 +558,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
             val vjsonFile = File(vdir, "$id.json")
 
             if (!vjsonFile.isFile) {
-                throw IllegalStateException("Не найден $id.json")
+                throw IllegalStateException(tr("{0}.json not found", id))
             }
 
             val vjson = JsonParser.parseString(
@@ -567,9 +568,9 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
             val lwjglVersion = LwjglPort.detectVersion(vjson)
 
             runCatching {
-                VersionsRepo.ensureAssets(this, id, vjson) { _, d, t -> uiStatus("Ресурсы: $d / $t") }
+                VersionsRepo.ensureAssets(this, id, vjson) { _, d, t -> uiStatus(tr("Assets: {0} / {1}", d, t)) }
             }.onSuccess { log("ASSETS_OK") }.onFailure { log("ASSETS_FAIL: " + it.stackTraceToString()) }
-            uiStatus("Подготовка LWJGL $lwjglVersion...")
+            uiStatus(tr("Preparing LWJGL {0}...", lwjglVersion))
 
             runCatching {
                 LwjglPort.ensure(this, lwjglVersion)
@@ -609,7 +610,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
             val runtimeDir = RuntimeManager.dir(this, rtName)
             val javaBin = RuntimeManager.findJava(runtimeDir)
                 ?: throw IllegalStateException(
-                    "Java $rtName не установлена"
+                    tr("Java {0} is not installed", rtName)
                 )
 
             val rtRoot = javaBin.parentFile!!.parentFile!!
@@ -687,7 +688,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
                     }
             } else {
                 throw IllegalStateException(
-                    "Рендерер ${versionSettings.renderer} не найден"
+                    tr("Renderer {0} not found", versionSettings.renderer)
                 )
             }
 
@@ -859,7 +860,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
             env["DALVIK_APPLICATION"] = applicationObject
             log("DALVIK_JAVAVM=$javaVm")
             log("DALVIK_APPLICATION=$applicationObject")
-            env["ALSOFT_DRIVERS"] = "opensl"
+            env["ALSOFT_DRIVERS"] = "oboe,opensl"
 
             // Renderer
             env["SDL_OPENGL_LIBRARY"] = rendererId
@@ -1182,7 +1183,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
                         runOnUiThread { finish() }
 
                         runOnUiThread {
-                            status.text = "Minecraft завершён\\ncode=$exitCode"
+                            status.text = tr("Minecraft exited\\ncode={0}", exitCode)
                         }
 
                         launching = false
@@ -1210,6 +1211,18 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
 
             try {
                 val gameDir = VersionsRepo.gameDir(this, Prefs.version).also { it.mkdirs() }
+                runCatching {
+                    val of = File(gameDir, "options.txt")
+                    val lines = if (of.exists()) of.readLines() else emptyList()
+                    if (lines.none { it.startsWith("lang:") }) {
+                        val loc = java.util.Locale.getDefault()
+                        val minor = Regex("(?<![\\d.])1\\.(\\d+)").find(Prefs.version)?.groupValues?.get(1)?.toIntOrNull()
+                        val country = if (minor != null && minor <= 10) loc.country.uppercase(java.util.Locale.ROOT)
+                            else loc.country.lowercase(java.util.Locale.ROOT)
+                        of.writeText((lines + "lang:${loc.language}_$country").joinToString("\n") + "\n")
+                        log("GAME_LANG=${loc.language}_$country")
+                    }
+                }
                 runCatching {
                     val api = Prefs.graphicsApi
                     val key = "preferredGraphicsBackend"
@@ -1340,7 +1353,7 @@ try {
 
             runOnUiThread {
                 status.text =
-                    "Minecraft завершён\ncode=$code"
+                    tr("Minecraft exited\ncode={0}", code)
             }
 
         } catch (e: Throwable) {
@@ -1351,7 +1364,7 @@ try {
 
             runOnUiThread {
                 status.text =
-                    "Ошибка запуска:\n" +
+                    tr("Error starting:\n") +
                     (e.message ?: e.javaClass.name)
             }
         } finally {
@@ -1572,7 +1585,7 @@ try {
 
             try {
                 if (!ZLBridge.dlopen(file.absolutePath)) {
-                    val why = runCatching { System.load(file.absolutePath); "System.load прошёл, проблема в пространстве имён" }
+                    val why = runCatching { System.load(file.absolutePath); tr("System.load succeeded, the problem is in the namespace") }
                         .getOrElse { it.message ?: it.javaClass.simpleName }
                     log("DLOPEN_WHY=$why")
                     throw IllegalStateException("dlopen failed: ${file.absolutePath} :: $why")
