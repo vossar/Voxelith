@@ -8,6 +8,8 @@
 
 Minecraft: Java Edition launcher for Android.
 
+![Voxelith Launcher](docs/screenshot.jpg)
+
 **Early alpha:** unfinished features and unknown bugs. Back up your worlds. Adreno GPUs are untested.
 
 ## Contact
