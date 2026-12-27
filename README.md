@@ -1,16 +1,18 @@
-# Voxelith
-![downloads](https://img.shields.io/github/downloads/vossar/Voxelith/total)
+# Voxelith Launcher
+
+[![Downloads](https://img.shields.io/github/downloads/vossar/VoxelithLauncher/total)](https://github.com/vossar/VoxelithLauncher/releases)
+![Gradle](https://img.shields.io/badge/Gradle-9.9.4-02303A?logo=gradle&logoColor=white)
+![Commit activity](https://img.shields.io/github/commit-activity/m/vossar/VoxelithLauncher)
+![Architecture](https://img.shields.io/badge/arch-arm64--v8a-blue)
 
 Minecraft: Java Edition launcher for Android.
 
-**Early alpha.** Many things are unfinished, some features may do nothing or be removed later, and there are bugs we do not know about yet. Back up your worlds.
+**Early alpha:** unfinished features and unknown bugs. Back up your worlds. Adreno GPUs are untested.
 
-- Tested only on Mali GPUs. Adreno (including Turnip) is untested.
-- arm64 only.
-
-Bug reports are welcome in Issues: include your device model, Minecraft version, renderer and the log.
-
-Includes code from ZalithLauncher 2. Voxelith is not affiliated with its authors, Mojang or Microsoft.
+## Contact
+Bugs: [Issues](https://github.com/vossar/VoxelithLauncher/issues) (add device, Minecraft version, renderer and log).
+Email: voxelithmc@gmail.com
 
 ## License and credits
-GPL-3.0, see [LICENSE](LICENSE). Third-party code and binaries are listed in [NOTICE.md](NOTICE.md).
+GPL-3.0, see [LICENSE](LICENSE). Includes code from ZalithLauncher 2; not affiliated with its authors, Mojang or Microsoft.
+Third-party components: [NOTICE.md](NOTICE.md), [SOURCES.md](SOURCES.md).
