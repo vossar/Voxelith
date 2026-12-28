@@ -27,6 +27,8 @@ object LaunchLog {
         runCatching { head?.appendText(mask(line) + "\n") }
     }
 
+    fun headText(): String = head?.takeIf { it.isFile }?.readText().orEmpty()
+
     fun section(title: String) = add("==================== $title ====================")
 
     fun header(
@@ -72,7 +74,8 @@ object LaunchLog {
         val live = owner(c).takeIf { it.isFile }?.readText() == id
         val g = if (live) LogPaths.file("jvm_out.log") else File(vdir(c, id), "launch_game.log")
         val top = if (h.isFile) h.readText() else ""
-        val game = if (g.isFile) mask(tail(g, 3 * 1024 * 1024)) else ""
+        val game = (if (g.isFile) mask(tail(g, 3 * 1024 * 1024)) else "")
+            .substringAfter("==================== Game Log ====================\n")
         return top + "==================== Game Log ====================\n" + game
     }
 

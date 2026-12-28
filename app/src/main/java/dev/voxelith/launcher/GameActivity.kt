@@ -902,10 +902,6 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
                 env["allow_higher_compat_version"] = "true"
                 env["allow_glsl_extension_directive_midshader"] = "true"
                 env["LIBGL_DRIVERS_PATH"] = applicationInfo.nativeLibraryDir
-                // временная диагностика Zink: сообщения Mesa и EGL идут в stderr, то есть в jvm_out.log
-                env["MESA_DEBUG"] = "1"
-                env["LIBGL_DEBUG"] = "verbose"
-                env["EGL_LOG_LEVEL"] = "debug"
                 log("KOPPER_ENV egl=${env["POJAVEXEC_EGL"]}")
             }
 
@@ -1309,33 +1305,22 @@ try {
     argv.forEachIndexed { index, arg ->
         log("JVM_BRIDGE_ARGV[$index]=$arg")
     }
-    runCatching {
-        val nld = this@GameActivity.applicationInfo.nativeLibraryDir
-        val lib = java.io.File(nld, "libopenal.so")
-        log("OPENAL_PROBE dir=$nld exists=${lib.isFile} size=${lib.length()}")
-        java.io.File(nld).list()?.sorted()?.joinToString(" ")?.let { log("OPENAL_PROBE libs=$it") }
-        try { System.load(lib.absolutePath); log("OPENAL_PROBE System.load OK") }
-        catch (e: Throwable) { log("OPENAL_PROBE System.load FAIL: ${e.message}") }
-    }
-    runCatching {
-        val nld = this@GameActivity.applicationInfo.nativeLibraryDir
-        val lib = java.io.File(nld, "libopenal.so")
-        log("OPENAL_PROBE dir=$nld exists=${lib.isFile} size=${lib.length()}")
-        java.io.File(nld).list()?.sorted()?.joinToString(" ")?.let { log("OPENAL_PROBE libs=$it") }
-        try { System.load(lib.absolutePath); log("OPENAL_PROBE System.load OK") }
-        catch (e: Throwable) { log("OPENAL_PROBE System.load FAIL: ${e.message}") }
-    }
     log("JVM_BRIDGE_BEFORE_NATIVE")
     log("VXLOG_UNBUFFER=${dev.voxelith.launcher.runtime.VxLog.unbuffer()}")
-    runCatching {
-        val fd = android.system.Os.open(
-            LogPaths.file("jvm_out.log").absolutePath,
-            android.system.OsConstants.O_WRONLY or android.system.OsConstants.O_CREAT or android.system.OsConstants.O_TRUNC,
-            420
-        )
-        android.system.Os.dup2(fd, 1)
-        android.system.Os.dup2(fd, 2)
+    val gameLog = LogPaths.file("jvm_out.log")
+    val logHead = dev.voxelith.launcher.core.LaunchLog.headText().trimEnd() +
+        "\n==================== Game Log ===================="
+    val loggerReady = java.util.concurrent.CountDownLatch(1)
+    // ZL2 запускает LoggerBridge в главном потоке
+    runOnUiThread {
+        runCatching {
+            gameLog.createNewFile()
+            com.movtery.zalithlauncher.bridge.LoggerBridge.start(gameLog.absolutePath)
+            com.movtery.zalithlauncher.bridge.LoggerBridge.append(logHead)
+        }.onFailure { log("LOGGER_BRIDGE_FAILED=${it.stackTraceToString()}") }
+        loggerReady.countDown()
     }
+    loggerReady.await()
 
     code = ZLBridge.launchJVM(argv)
 

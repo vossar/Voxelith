@@ -248,7 +248,7 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
     var filesLoading by remember { mutableStateOf(false) }
     var filesError by remember { mutableStateOf<String?>(null) }
     var onlyMc by remember { mutableStateOf(false) }
-    var onlyRelease by remember { mutableStateOf(false) }
+    var onlyRelease by remember { mutableStateOf(true) }
     val fileStatus = remember { mutableStateMapOf<String, String>() }
     val listState = rememberLazyListState()
 
@@ -462,11 +462,13 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
             { openHit(it) }, { toggleFav(it) }, { h, set -> if (h.type == "modpack") quickInstall(h, set) else askTargets { quickInstall(h, set) } }, m
         )
     }
+    val myMc = remember(st.selected?.id) { currentMc(context) }
+    val myLoader = remember(st.selected?.id) { loaderIdOf(Prefs.version) }
     val detailPanel: @Composable (Modifier) -> Unit = { m ->
         st.selected?.let { h ->
             DetailPanel(
                 hit = h, info = detail, files = files, loading = filesLoading, error = filesError, sec = sec,
-                fav = favs.any { it.id == h.id }, mc = st.mc, myMc = gameMc, myLoader = gameLoader, onlyMc = onlyMc, onlyRelease = onlyRelease,
+                fav = favs.any { it.id == h.id }, mc = st.mc, myMc = myMc, myLoader = myLoader, onlyMc = onlyMc, onlyRelease = onlyRelease,
                 dir = dir, status = fileStatus,
                 onClose = { st.selected = null }, onFav = { toggleFav(h) },
                 onToggleMc = { onlyMc = !onlyMc }, onToggleRelease = { onlyRelease = !onlyRelease },
@@ -558,4 +560,17 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
             }
         }
     }
+}
+
+/** Версия Minecraft выбранной сборки: inheritsFrom из её json, иначе из имени. */
+internal fun currentMc(c: Context): String {
+    val id = Prefs.version
+    val parent = runCatching {
+        val json = File(VersionsRepo.gameRoot(c), "versions/$id/$id.json").readText()
+        com.google.gson.JsonParser.parseString(json).asJsonObject.get("inheritsFrom")?.asString
+    }.getOrNull()
+    val name = parent ?: id
+    val mc = Regex("(?<![\\d.])(1\\.\\d+(\\.\\d+)?|[2-9]\\d\\.\\d+(\\.\\d+)?)")
+    val all = mc.findAll(name).toList()
+    return (all.firstOrNull { it.range.first == 0 } ?: all.lastOrNull())?.value ?: ""
 }
