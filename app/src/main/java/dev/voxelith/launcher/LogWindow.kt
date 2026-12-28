@@ -93,7 +93,7 @@ class LogWindow(c: Context) : LinearLayout(c) {
         alive = true
         val every = Prefs.logFlush.toLong().coerceIn(100L, 1000L)
         Thread {
-            val f = LogPaths.file("jvm_out.log")
+            val f = LogPaths.file("latest_game.log")
             var off = 0L
             var rest = ByteArray(0)
             while (alive) {

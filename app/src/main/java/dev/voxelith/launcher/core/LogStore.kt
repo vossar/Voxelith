@@ -67,9 +67,9 @@ object LogStore {
         Thread {
             runCatching {
                 val dir = LogPaths.dir()
-                val names = setOf("voxelith.log", "jvm_out.log", "jvm_install.log", "voxelith_crash.txt", "hs_err_last.log")
+                val names = setOf("voxelith.log", "jvm_install.log", "voxelith_crash.txt", "hs_err_last.log")
                 val files = (dir.listFiles()?.filter { it.isFile && (it.name in names || OLD.matches(it.name)) } ?: emptyList()) +
-                    listOf(File("/sdcard/Download/crash_last.txt")).filter { it.isFile }
+                    listOf(LogPaths.file("latest_game.log"), File("/sdcard/Download/crash_last.txt")).filter { it.isFile }
                 check(files.isNotEmpty()) { "no log files" }
                 val zip = File(c.cacheDir, "share/logs.zip")
                 zip.parentFile?.mkdirs()

@@ -318,7 +318,7 @@ private fun KeyPad(engine: ControlEngine) {
 }
 
 private fun logTail(n: Int = 18): String = runCatching {
-    val f = dev.voxelith.launcher.core.LogPaths.file("jvm_out.log")
+    val f = dev.voxelith.launcher.core.LogPaths.file("latest_game.log")
     if (!f.isFile) return@runCatching "log not found"
     java.io.RandomAccessFile(f, "r").use { raf ->
         val len = raf.length()

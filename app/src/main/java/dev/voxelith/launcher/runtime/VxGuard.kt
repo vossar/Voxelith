@@ -74,7 +74,7 @@ object VxGuard {
         f.delete()
         // чёрный экран: драйвер не отдаёт кадры Android, но игра не падает
         val noPicture = runCatching {
-            dev.voxelith.launcher.core.LogPaths.file("jvm_out.log").useLines { s ->
+            dev.voxelith.launcher.core.LogPaths.file("latest_game.log").useLines { s ->
                 s.any { "VK_ERROR_INVALID_EXTERNAL_HANDLE" in it }
             }
         }.getOrDefault(false)

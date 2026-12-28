@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Build
 import java.io.File
 
-/** Лог запуска сборки в формате ZL2: шапка в launch_head.log, вывод игры в jvm_out.log. */
+/** Лог запуска сборки в формате ZL2: шапка в launch_head.log, вывод игры в latest_game.log. */
 object LaunchLog {
     @Volatile private var head: File? = null
 
@@ -13,12 +13,9 @@ object LaunchLog {
 
     fun begin(c: Context, id: String) {
         runCatching {
-            val out = LogPaths.file("jvm_out.log")
-            val prev = owner(c).takeIf { it.isFile }?.readText().orEmpty()
-            if (prev.isNotEmpty() && out.length() > 0 && vdir(c, prev).isDirectory)
-                out.copyTo(File(vdir(c, prev), "launch_game.log"), overwrite = true)
-            out.writeText("")
+            LogPaths.mirrorGameLog()
             owner(c).writeText(id)
+            LogPaths.file("latest_game.log").writeText("")
             head = File(vdir(c, id), "launch_head.log").also { it.writeText("") }
         }
     }
@@ -71,8 +68,8 @@ object LaunchLog {
 
     fun text(c: Context, id: String): String {
         val h = File(vdir(c, id), "launch_head.log")
-        val live = owner(c).takeIf { it.isFile }?.readText() == id
-        val g = if (live) LogPaths.file("jvm_out.log") else File(vdir(c, id), "launch_game.log")
+        val cur = File(vdir(c, id), "Voxelith/latest_game.log")
+        val g = if (cur.isFile) cur else File(vdir(c, id), "launch_game.log")
         val top = if (h.isFile) h.readText() else ""
         val game = (if (g.isFile) mask(tail(g, 3 * 1024 * 1024)) else "")
             .substringAfter("==================== Game Log ====================\n")

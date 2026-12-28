@@ -1307,7 +1307,7 @@ try {
     }
     log("JVM_BRIDGE_BEFORE_NATIVE")
     log("VXLOG_UNBUFFER=${dev.voxelith.launcher.runtime.VxLog.unbuffer()}")
-    val gameLog = LogPaths.file("jvm_out.log")
+    val gameLog = LogPaths.file("latest_game.log")
     val logHead = dev.voxelith.launcher.core.LaunchLog.headText().trimEnd() +
         "\n==================== Game Log ===================="
     val loggerReady = java.util.concurrent.CountDownLatch(1)
@@ -1513,7 +1513,7 @@ try {
         rtRoot: File,
         rtName: String
     ) {
-        runCatching { LogPaths.file("jvm_out.log").writeText("") }
+        runCatching { LogPaths.file("latest_game.log").writeText("") }
         LogPaths.markLaunch()
         runCatching { LogPaths.file("hs_err_last.log").delete() }
         log("========== JAVA RUNTIME LOAD ==========")

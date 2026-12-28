@@ -135,8 +135,8 @@ object Diagnostics {
         } else line("(requires Android 11+)")
 
         sec("Vulkan driver")
-        for (name in listOf("voxelith.log", "jvm_out.log")) runCatching {
-            File("$DL/$name").useLines { s ->
+        for (name in listOf("voxelith.log", "latest_game.log")) runCatching {
+            LogPaths.file(name).useLines { s ->
                 s.filter { l -> listOf("VULKAN_DRIVER", "DriverSupp", "OSMDroid").any { it in l } }.toList().takeLast(6)
             }.forEach { line(it) }
         }
@@ -147,8 +147,8 @@ object Diagnostics {
         sec("Launcher log (voxelith.log, tail)")
         tailLines(File("$DL/voxelith.log"), n, ml) { it.startsWith("JVM_BRIDGE_ARGV") }.forEach(::line)
 
-        sec("JVM output (jvm_out.log, tail)")
-        tailLines(File("$DL/jvm_out.log"), n, ml) {
+        sec("JVM output (latest_game.log, tail)")
+        tailLines(LogPaths.file("latest_game.log"), n, ml) {
             it.startsWith("[DEBUG]") || it.contains("Missing sound") || it.contains("option[") ||
                 it.contains("argv[") || it.contains("glGetError") || it.startsWith("[Loaded") || it.startsWith("[Opened")
         }.forEach(::line)

@@ -74,7 +74,7 @@ fun TileAbout() {
     TileAboutPage()
 }
 
-private val LOG_TABS = listOf("report", "voxelith.log", "jvm_out.log", "jvm_install.log", "hs_err", "crash")
+private val LOG_TABS = listOf("report", "voxelith.log", "latest_game.log", "jvm_install.log", "hs_err", "crash")
 
 private fun readLogTab(ctx: android.content.Context, tab: String): String {
     if (tab == "report") return Diagnostics.build(ctx, true)
