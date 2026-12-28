@@ -530,6 +530,7 @@
  "The processor did not create the file {0}": "Процессор не создал файл {0}",
  "Checksum of {0}: expected {1}, got {2}": "Контрольная сумма {0}: ожидалась {1}, получена {2}",
  "Cannot reach Microsoft servers: ": "Нет связи с серверами Microsoft: ",
+ "microsoft - sign-in not available yet": "microsoft - вход пока недоступен",
  "Microsoft sign-in is not configured: no client_id": "Вход Microsoft не настроен: нет client_id",
  "Empty server response": "Пустой ответ сервера",
  "Sign-in was declined on the Microsoft page": "Вход отклонён на странице Microsoft",

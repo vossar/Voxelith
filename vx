@@ -1,0 +1,13 @@
+#!/data/data/com.termux/files/usr/bin/bash
+cd ~/voxelith
+S=app/src/main/java/dev/voxelith/launcher
+case "$1" in
+ map) (cd $S; for f in $(find . -name '*.kt' -o -name '*.java' | sort); do echo "# $f $(wc -l <$f)"; grep -n -E '^\s*(private |internal )?(fun|class|object|enum class|data class) ' $f | cut -c1-100; done);;
+ show) sed -n "${3:-1},${4:-80}p" $S/$2 | cut -c1-170;;
+ diff) git add -A -n >/dev/null; git diff --stat HEAD | tail -15;;
+ snap) git add -A; git commit -qm "snap $(date +%H:%M)" && echo SNAP_OK || echo "нет изменений";;
+ undo) git checkout -- $S && git clean -fdq $S && echo UNDO_OK;;
+ build) out=$(gradle assembleDebug -q 2>&1 | grep -E '^e: |FAILED' | head -10); if [ -n "$out" ]; then echo "$out"; echo BUILD_FAILED; else cp -f app/build/outputs/apk/debug/app-debug.apk ~/storage/downloads/Voxelith-debug.apk && echo BUILD_OK; fi;;
+ check) b=$HOME/jvm_before${2:+_$2}.log; f='argv\[|CP\['; n='s#/data/app/[^/]+/[^/]+/#APP/#'; diff <(grep -a -E "$f" $b | sed -E "$n") <(grep -a -E "$f" /sdcard/Download/jvm_out.log | sed -E "$n") && echo ARGV_SAME || echo ARGV_DIFF;;
+ *) echo "vx map|show F a b|diff|snap|undo|build";;
+esac

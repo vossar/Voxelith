@@ -1,0 +1,389 @@
+===== BUILD =====
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+android {
+    namespace 'dev.voxelith.launcher'
+    compileSdk 34
+    defaultConfig {
+        applicationId "dev.voxelith.launcher"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    androidResources {
+        noCompress += ['tar.xz']
+    }
+
+    buildFeatures {
+        compose true
+    }
+
+    composeOptions {
+        kotlinCompilerExtensionVersion '1.5.14'
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+dependencies {
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+
+    // Jetpack Compose — безопасный стек для Kotlin 1.9.24
+    implementation platform('androidx.compose:compose-bom:2024.06.00')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.activity:activity-compose:1.9.0'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+    implementation 'com.google.code.gson:gson:2.11.0'
+    implementation 'org.apache.commons:commons-compress:1.26.2'
+    implementation 'org.tukaani:xz:1.10'
+}
+
+===== SETTINGS =====
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "VoxelithLauncher"
+include ':app'
+
+===== MOD =====
+package dev.voxelith.launcher.mods
+
+import dev.voxelith.launcher.loaders.LoaderType
+
+data class Mod(
+    val id: String,
+    val name: String,
+    val version: String,
+    val minecraftVersions: List<String>,
+    val loaders: List<LoaderType>,
+    val downloadUrl: String,
+    val fileName: String,
+    val source: ModSource,
+    val projectUrl: String? = null,
+    val sha1: String? = null,
+    val size: Long? = null
+)
+
+enum class ModSource {
+    MODRINTH,
+    CURSEFORGE,
+    LOCAL
+}
+
+===== MOD REPOSITORY =====
+package dev.voxelith.launcher.mods
+
+import dev.voxelith.launcher.loaders.LoaderType
+
+interface ModRepository {
+
+    fun search(
+        query: String,
+        minecraftVersion: String? = null,
+        loader: LoaderType? = null
+    ): List<Mod>
+
+    fun versions(
+        projectId: String,
+        minecraftVersion: String? = null,
+        loader: LoaderType? = null
+    ): List<Mod>
+}
+
+===== MODRINTH REPOSITORY =====
+package dev.voxelith.launcher.mods
+
+import dev.voxelith.launcher.Net
+import dev.voxelith.launcher.loaders.LoaderType
+import com.google.gson.JsonParser
+import java.net.URLEncoder
+
+class ModrinthRepository : ModRepository {
+
+    companion object {
+        private const val API = "https://api.modrinth.com/v2"
+    }
+
+    override fun search(
+        query: String,
+        minecraftVersion: String?,
+        loader: LoaderType?
+    ): List<Mod> {
+
+        val facets = mutableListOf<String>()
+
+        minecraftVersion?.let {
+            facets += """["versions:$it"]"""
+        }
+
+        loader?.takeUnless { it == LoaderType.VANILLA }?.let {
+            facets += """["categories:${it.id}"]"""
+        }
+
+        val facetQuery =
+            if (facets.isEmpty()) ""
+            else "&facets=" + URLEncoder.encode(
+                "[" + facets.joinToString(",") + "]",
+                "UTF-8"
+            )
+
+        val url =
+            "$API/search?query=" +
+                URLEncoder.encode(query, "UTF-8") +
+                facetQuery
+
+        val root =
+            JsonParser.parseString(Net.getString(url)).asJsonObject
+
+        return root.getAsJsonArray("hits").mapNotNull { e ->
+            val o = e.asJsonObject
+
+            Mod(
+                id = o.get("project_id")?.asString ?: return@mapNotNull null,
+                name = o.get("title")?.asString ?: "Unknown",
+                version = "",
+                minecraftVersions = emptyList(),
+                loaders = emptyList(),
+                downloadUrl = "",
+                fileName = "",
+                source = ModSource.MODRINTH,
+                projectUrl = o.get("project_id")?.asString?.let {
+                    "https://modrinth.com/mod/$it"
+                }
+            )
+        }
+    }
+
+    override fun versions(
+        projectId: String,
+        minecraftVersion: String?,
+        loader: LoaderType?
+    ): List<Mod> {
+
+        val params = mutableListOf<String>()
+
+        minecraftVersion?.let {
+            params += "game_versions=" +
+                URLEncoder.encode("""["$it"]""", "UTF-8")
+        }
+
+        loader?.takeUnless { it == LoaderType.VANILLA }?.let {
+            params += "loaders=" +
+                URLEncoder.encode("""["${it.id}"]""", "UTF-8")
+        }
+
+        val suffix =
+            if (params.isEmpty()) ""
+            else "?" + params.joinToString("&")
+
+        val array =
+            JsonParser.parseString(
+                Net.getString("$API/project/$projectId/version$suffix")
+            ).asJsonArray
+
+        return array.flatMap { element ->
+            val o = element.asJsonObject
+
+            val gameVersions =
+                o.getAsJsonArray("game_versions")
+                    ?.map { it.asString }
+                    ?: emptyList()
+
+            val loaders =
+                o.getAsJsonArray("loaders")
+                    ?.mapNotNull { value ->
+                        LoaderType.entries.firstOrNull {
+                            it.id == value.asString
+                        }
+                    }
+                    ?: emptyList()
+
+            o.getAsJsonArray("files")?.mapNotNull { fileElement ->
+                val f = fileElement.asJsonObject
+
+                Mod(
+                    id = projectId,
+                    name = o.get("name")?.asString ?: projectId,
+                    version = o.get("version_number")?.asString ?: "",
+                    minecraftVersions = gameVersions,
+                    loaders = loaders,
+                    downloadUrl = f.get("url")?.asString ?: return@mapNotNull null,
+                    fileName = f.get("filename")?.asString ?: "mod.jar",
+                    source = ModSource.MODRINTH,
+                    projectUrl = "https://modrinth.com/mod/$projectId",
+                    sha1 = f.getAsJsonObject("hashes")
+                        ?.get("sha1")?.asString,
+                    size = f.get("size")?.asLong
+                )
+            } ?: emptyList()
+        }
+    }
+}
+
+===== MOD MANAGER =====
+package dev.voxelith.launcher.mods
+
+import android.content.Context
+import dev.voxelith.launcher.VersionsRepo
+import dev.voxelith.launcher.Net
+import dev.voxelith.launcher.loaders.LoaderType
+import java.io.File
+
+object ModManager {
+
+    fun modsDir(
+        context: Context,
+        instanceId: String
+    ): File =
+        File(
+            VersionsRepo.gameRoot(context),
+            "instances/$instanceId/mods"
+        ).apply { mkdirs() }
+
+    fun list(
+        context: Context,
+        instanceId: String
+    ): List<File> =
+        modsDir(context, instanceId)
+            .listFiles()
+            ?.filter { it.isFile && it.extension.equals("jar", true) }
+            ?.sortedBy { it.name.lowercase() }
+            ?: emptyList()
+
+    fun install(
+        context: Context,
+        instanceId: String,
+        mod: Mod
+    ): File {
+
+        val target =
+            File(modsDir(context, instanceId), mod.fileName)
+
+        Net.download(
+            mod.downloadUrl,
+            target,
+            mod.sha1
+        )
+
+        return target
+    }
+
+    fun remove(
+        context: Context,
+        instanceId: String,
+        file: File
+    ) {
+        val root = modsDir(context, instanceId)
+        val target = file.canonicalFile
+
+        if (
+            target.parentFile?.canonicalFile !=
+            root.canonicalFile
+        ) return
+
+        target.delete()
+    }
+}
+
+===== MOD SCREEN REFERENCES =====
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:29:import androidx.compose.ui.Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:55:        modifier = Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:62:            modifier = Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:76:            Spacer(Modifier.height(if (compact) 12.dp else 18.dp))
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:79:                modifier = Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:87:                    modifier = Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:93:                    modifier = Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:103:                        modifier = Modifier.weight(1f)
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:111:                        modifier = Modifier.weight(1f)
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:119:                        modifier = Modifier.weight(1f)
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:133:        modifier = Modifier.fillMaxWidth(),
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:137:            modifier = Modifier.weight(1f)
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:148:            Spacer(Modifier.height(2.dp))
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:159:            modifier = Modifier.height(38.dp),
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:180:    modifier: Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:189:            modifier = Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:204:                        modifier = Modifier.padding(
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:214:                Spacer(Modifier.height(if (compact) 12.dp else 18.dp))
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:225:                Spacer(Modifier.height(4.dp))
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:240:                modifier = Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:252:                    modifier = Modifier.size(19.dp)
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:255:                Spacer(Modifier.width(9.dp))
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:273:    modifier: Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:285:            modifier = Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:291:                modifier = Modifier.size(42.dp),
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:296:                    modifier = Modifier.fillMaxSize(),
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:302:                        modifier = Modifier.size(20.dp),
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:308:            Spacer(Modifier.width(12.dp))
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:311:                modifier = Modifier.weight(1f)
+app/src/main/java/dev/voxelith/launcher/ui/screens/HomeScreen.kt:321:                Spacer(Modifier.height(2.dp))
+app/src/main/java/dev/voxelith/launcher/ui/screens/InfoScreen.kt:6:import androidx.compose.ui.Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/InfoScreen.kt:21:        modifier = Modifier.fillMaxSize()
+app/src/main/java/dev/voxelith/launcher/ui/screens/InfoScreen.kt:42:            modifier = Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/InfoScreen.kt:54:                modifier = Modifier.height(4.dp)
+app/src/main/java/dev/voxelith/launcher/ui/screens/InfoScreen.kt:64:                modifier = Modifier.height(topSpacing)
+app/src/main/java/dev/voxelith/launcher/ui/screens/InfoScreen.kt:69:                    modifier = Modifier.padding(cardPadding)
+app/src/main/java/dev/voxelith/launcher/ui/screens/RuntimeSetupScreen.kt:12:import androidx.compose.ui.Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/RuntimeSetupScreen.kt:22:        modifier = Modifier
+app/src/main/java/dev/voxelith/launcher/ui/screens/RuntimeSetupScreen.kt:34:            modifier = Modifier.padding(top = 8.dp),
+app/src/main/java/dev/voxelith/launcher/ui/screens/RuntimeSetupScreen.kt:40:            modifier = Modifier.padding(
+app/src/main/java/dev/voxelith/launcher/ui/screens/RuntimeSetupScreen.kt:48:                modifier = Modifier.fillMaxWidth()
+app/src/main/java/dev/voxelith/launcher/ui/screens/RuntimeSetupScreen.kt:53:                modifier = Modifier.fillMaxWidth()
+app/src/main/java/dev/voxelith/launcher/ui/components/VoxelithCard.kt:12:import androidx.compose.ui.Modifier
+app/src/main/java/dev/voxelith/launcher/ui/components/VoxelithCard.kt:19:    modifier: Modifier = Modifier,
+app/src/main/java/dev/voxelith/launcher/ui/components/VoxelithButton.kt:10:import androidx.compose.ui.Modifier
+app/src/main/java/dev/voxelith/launcher/ui/components/VoxelithButton.kt:22:    modifier: Modifier = Modifier,
+app/src/main/java/dev/voxelith/launcher/ui/components/VoxelithNavigation.kt:14:import androidx.compose.ui.Modifier
+app/src/main/java/dev/voxelith/launcher/ui/components/VoxelithNavigation.kt:41:        modifier = Modifier.fillMaxHeight(),
+app/src/main/java/dev/voxelith/launcher/ui/components/VoxelithNavigation.kt:51:                    modifier = Modifier.size(24.dp)
+app/src/main/java/dev/voxelith/launcher/ui/components/VoxelithNavigation.kt:144:        modifier = Modifier.size(24.dp)
+app/src/main/java/dev/voxelith/launcher/ui/VoxelithRoot.kt:34:        modifier = androidx.compose.ui.Modifier
+app/src/main/java/dev/voxelith/launcher/ui/VoxelithRoot.kt:55:            modifier = androidx.compose.ui.Modifier
+app/src/main/java/dev/voxelith/launcher/mods/Mod.kt:5:data class Mod(
+app/src/main/java/dev/voxelith/launcher/mods/Mod.kt:13:    val source: ModSource,
+app/src/main/java/dev/voxelith/launcher/mods/Mod.kt:19:enum class ModSource {
+app/src/main/java/dev/voxelith/launcher/mods/ModRepository.kt:5:interface ModRepository {
+app/src/main/java/dev/voxelith/launcher/mods/ModRepository.kt:11:    ): List<Mod>
+app/src/main/java/dev/voxelith/launcher/mods/ModRepository.kt:17:    ): List<Mod>
+app/src/main/java/dev/voxelith/launcher/mods/ModrinthRepository.kt:8:class ModrinthRepository : ModRepository {
+app/src/main/java/dev/voxelith/launcher/mods/ModrinthRepository.kt:18:    ): List<Mod> {
+app/src/main/java/dev/voxelith/launcher/mods/ModrinthRepository.kt:48:            Mod(
+app/src/main/java/dev/voxelith/launcher/mods/ModrinthRepository.kt:56:                source = ModSource.MODRINTH,
+app/src/main/java/dev/voxelith/launcher/mods/ModrinthRepository.kt:68:    ): List<Mod> {
+app/src/main/java/dev/voxelith/launcher/mods/ModrinthRepository.kt:111:                Mod(
+app/src/main/java/dev/voxelith/launcher/mods/ModrinthRepository.kt:119:                    source = ModSource.MODRINTH,
+app/src/main/java/dev/voxelith/launcher/mods/CurseForgeRepository.kt:8: * The repository is deliberately separated from Modrinth so the key
+app/src/main/java/dev/voxelith/launcher/mods/CurseForgeRepository.kt:13:) : ModRepository {
+app/src/main/java/dev/voxelith/launcher/mods/CurseForgeRepository.kt:19:    ): List<Mod> {
+app/src/main/java/dev/voxelith/launcher/mods/CurseForgeRepository.kt:31:    ): List<Mod> {
+app/src/main/java/dev/voxelith/launcher/mods/ModManager.kt:9:object ModManager {
+app/src/main/java/dev/voxelith/launcher/mods/ModManager.kt:33:        mod: Mod
+
+===== INTERNET PERMISSION =====
+4:    <uses-permission android:name="android.permission.INTERNET" />

@@ -335,7 +335,7 @@ fun TileAccounts(selected: String, onSelect: (String) -> Unit) {
                 TileTag("[+] " + pr.title.lowercase()) { name = ""; adding = true }
             } else if (!pr.available) {
                 Text(
-                    "microsoft - not configured (no client_id)",
+                    tr("microsoft - sign-in not available yet"),
                     color = VxTextMuted, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
                 )
             } else if (msActive) {

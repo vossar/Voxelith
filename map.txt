@@ -1,0 +1,750 @@
+# ./AboutFragment.kt 13
+9:class AboutFragment : Fragment() {
+# ./Accounts.kt 39
+9:object Accounts {
+10:    data class Account(val name: String, val uuid: String)
+14:    private fun file(c: Context) = File(c.filesDir, "accounts.json")
+16:    fun list(c: Context): MutableList<Account> {
+26:    fun add(c: Context, name: String) {
+34:    fun remove(c: Context, name: String) {
+# ./AccountsFragment.kt 103
+18:class AccountsFragment : Fragment() {
+33:    private fun showAddDialog(inflater: LayoutInflater) {
+54:    private fun notifyPanel() {
+75:        fun reload() {
+# ./BuiltinRendererManager.kt 184
+6:object BuiltinRendererManager {
+8:    data class Renderer(
+110:    fun list(): List<Renderer> = renderers
+119:    fun find(name: String): Renderer? =
+123:    fun isBuiltin(name: String): Boolean =
+126:    fun root(c: Context): File =
+129:    fun dir(c: Context, renderer: Renderer): File =
+132:    fun libraryDir(c: Context, renderer: Renderer): File =
+135:    fun isInstalled(c: Context, renderer: Renderer): Boolean {
+143:    fun ensureInstalled(
+176:    fun ensureSelected(
+# ./DeviceInfo.kt 31
+6:object DeviceInfo {
+7:    private fun info(c: Context): ActivityManager.MemoryInfo {
+12:    fun totalRamMb(c: Context): Int = (info(c).totalMem / 1048576L).toInt()
+13:    fun availRamMb(c: Context): Int = (info(c).availMem / 1048576L).toInt()
+15:    fun recommendedRamMb(totalMb: Int): Int =
+18:    fun recommendJava(mc: String): String? {
+# ./Diagnostics.kt 180
+15:object Diagnostics {
+18:    private fun tailLines(f: File, n: Int, maxLine: Int, skip: (String) -> Boolean = { false }): 
+34:    private fun headLines(f: File, n: Int, maxLine: Int): List<String> {
+40:    private fun reasonName(r: Int) = when (r) {
+47:    private fun jvmFlags(): String {
+60:    private fun hsSummary(f: File, full: Boolean, ml: Int): List<String> {
+68:        fun block(h: String, n: Int) {
+77:    fun build(c: Context, full: Boolean): String {
+81:        fun sec(t: String) { sb.append("\n== ").append(t).append('\n') }
+82:        fun line(s: String) { sb.append(s).append('\n') }
+168:    fun copy(c: Context, text: String) {
+173:    fun save(c: Context, text: String): String {
+# ./DriverManager.kt 147
+6:object DriverManager {
+16:    fun init(c: Context) {
+20:    data class R(
+26:    fun isPlugin(c: Context, name: String): Boolean =
+29:    fun plugin(c: Context, name: String): RendererPluginManager.Plugin? =
+32:    fun info(name: String): R = when (name) {
+82:    fun dir(c: Context): File =
+88:    fun isInstalled(c: Context): Boolean {
+102:    fun install(
+119:    fun installFile(
+127:    private fun extractTo(
+# ./ExitInfoDump.kt 30
+8:object ExitInfoDump {
+9:    fun dump(c: Context) {
+# ./GameActivity.kt 1703
+19:class GameActivity : Activity(), SurfaceHolder.Callback {
+141:    private fun friendlyRes(side: Int, scale: Float): Int {
+148:    private fun computeRenderSize(sw: Int, sh: Int): IntArray {
+150:            fun side(v: Int, s: Int): Int {
+162:    private fun prepareRender(sw: Int, sh: Int, live: Boolean): IntArray {
+223:    private fun requestResScale(percent: Int) {
+231:    private fun applyResScale(percent: Int) {
+236:    private fun refreshRender() {
+247:    private fun toggleScalePanel(root: FrameLayout) {
+296:    private fun setupHud(root: FrameLayout) {
+432:    private fun uiStatus(text: String) {
+438:    private fun log(text: String) {
+451:    private fun launchMinecraft(surface: Surface) {
+1323:                object : com.movtery.zalithlauncher.bridge.ZLNativeInvoker.ExitCallback {
+1466:    private fun prepareJavaRuntime(
+1574:    private fun detectJavaLibDir(rtRoot: File): String {
+1610:    private fun dlopenJavaRuntime(
+1688:    private fun subst(
+# ./GameControls.kt 1629
+50:class GameControls(
+103:    private class El(
+119:    private class Role(val kind: Int) {
+260:    private fun save() {
+272:    private fun saveLayout() {
+284:    private fun loadLayout(): MutableList<El>? = runCatching {
+301:    private fun defaults(w: Float, h: Float): MutableList<El> {
+302:        fun x(dp: Float) = dp * d / w
+303:        fun xr(dp: Float) = (w - dp * d) / w
+304:        fun y(dp: Float) = dp * d / h
+305:        fun yb(dp: Float) = (h - dp * d) / h
+308:        fun add(lb: String, kind: Int, code: Int, fx: Float, fy: Float, size: Float, vis: Int = 
+330:    private fun nextId(): Int = (els.maxOfOrNull { it.id } ?: 0) + 1
+342:    private fun relayout() {
+354:    private fun pillLabel(): String {
+364:    private fun layoutPill(label: String) {
+373:    private fun hotbarRect(): RectF? {
+399:    private fun visible(e: El): Boolean {
+409:    private fun hitEl(e: El, x: Float, y: Float): Boolean =
+414:    private fun gameX(x: Float): Float {
+420:    private fun gameY(y: Float): Float {
+440:    private fun applyQueue() {
+444:    private fun updateMem() {
+467:    private fun key(code: Int, down: Boolean) {
+474:    private fun mouse(button: Int, down: Boolean) {
+486:    private fun flushPos() {
+497:    private fun pos(x: Float, y: Float) {
+504:    private fun click(button: Int) {
+509:    private fun tapKey(k: Int) {
+514:    private fun sendScroll(dy: Double) {
+519:    private fun runAct(a: Int) {
+535:    private fun actOn(a: Int): Boolean = when (a) {
+543:    private fun performOnce(kind: Int, code: Int) {
+552:    private fun press(e: El, down: Boolean) {
+585:    private fun runOn(): Boolean = els.any { it.kind == K_KEY && it.code == KEY_CTRL && it.on }
+587:    private fun stickMove(e: El, x: Float, y: Float) {
+609:    private fun stickRelease() {
+617:    private fun releaseAll() {
+629:    private fun charKey(c: Char): Int {
+650:    private fun typeChar(c: Char) {
+658:    private fun feed(s: String) {
+662:    private fun handleAndroidKey(ev: KeyEvent): Boolean {
+686:    fun toggleKb() {
+751:    private fun down(ev: MotionEvent, i: Int) {
+877:    private fun move(ev: MotionEvent, i: Int) {
+944:    private fun up(id: Int, x: Float, y: Float) {
+995:    private fun drawEl(c: Canvas, e: El) {
+1033:    private fun drawPill(c: Canvas) {
+1079:    private fun px(v: Float): Int = (v * d + 0.5f).toInt()
+1081:    private fun shape(color: Int, radius: Float, stroke: Int = 0): GradientDrawable =
+1088:    private fun label(text: String, size: Float, color: Int = cText, bold: Boolean = false): Te
+1096:    private fun caption(text: String): TextView =
+1099:    private fun flatBtn(text: String, color: Int = cText, onClick: () -> Unit): TextView =
+1108:    private fun switchRow(title: String, value: Boolean, onChange: (Boolean) -> Unit): View {
+1125:    private fun sliderRow(
+1160:    private fun chipsRow(options: List<String>, selectedIdx: Int, onPick: (Int) -> Unit): View 
+1185:    private fun soonRow(title: String): View {
+1196:    private fun copyText(text: String) {
+1203:    private fun logTail(n: Int): String = runCatching {
+1217:    private fun openMenu() {
+1252:        fun showTab(i: Int) {
+1280:    private fun closeMenu() {
+1285:    private fun buildTab(i: Int): View {
+1359:    private fun select(e: El?) {
+1365:    private fun enterEdit() {
+1373:    private fun exitEdit() {
+1383:    private fun resetLayout() {
+1392:    private fun addElementFlow() {
+1402:    private fun showEditBar() {
+1410:        fun chip(t: String, color: Int = cText, f: () -> Unit): TextView =
+1424:    private fun hideEditBar() {
+1429:    private fun describe(e: El): String = when (e.kind) {
+1444:    private fun showInspector() {
+1519:    private fun hideInspector() {
+1525:    private fun hidePicker() {
+1534:    private fun showKeyPicker(onPick: (String, Int, Int) -> Unit) {
+# ./JvmRun.kt 108
+12:object JvmRun {
+13:    fun dir(c: Context): File = File(c.filesDir, "jvm_run").apply { mkdirs() }
+17:    fun mark(msg: String) {
+24:    private fun procs(c: Context, names: Set<String>): List<Int> {
+32:    private fun exclusive(c: Context) = procs(c, setOf(c.packageName + ":jvm", c.packageName + ":
+33:    private fun jvmAlive(c: Context) = procs(c, setOf(c.packageName + ":jvm")).isNotEmpty()
+35:    private fun killOthers(c: Context) {
+39:    fun tail(c: Context, n: Int): String = runCatching {
+53:    fun runOnce(ctx: Context, rt: String, argv: List<String>, home: String, onLine: (String) -> U
+96:    fun runRetry(ctx: Context, argv: List<String>, home: String, onLine: (String) -> Unit): Int {
+# ./JvmRunService.kt 173
+21:class JvmRunService : Service() {
+47:    private fun finish(code: Int) {
+59:    private fun job() {
+75:    private fun javaLibDir(rtRoot: File): String {
+91:    private fun runJvm(rt: String, home: String, args: List<String>): Int {
+# ./LaunchService.kt 318
+19:class LaunchService : Service() {
+35:    private fun startForegroundCompat(text: String) {
+46:    private fun buildNotif(text: String): Notification {
+59:    private fun notify(text: String) {
+68:    private fun log(line: String) {
+74:    private fun runGame() {
+313:    private fun subst(s: String, vars: Map<String, String>): String {
+# ./LauncherNotch.kt 28
+7:fun applyLauncherNotch(a: Activity) {
+# ./LayerControlView.kt 430
+20:class LayerControlView(
+26:    private class Style(
+32:    private class Ev(val type: String, val key: String)
+33:    private class Btn(
+41:    private class Stick(
+49:    private class Layer(
+53:    private class Hold(val btn: Btn?, val stick: Stick?)
+95:    private fun JsonObject.str(k: String, def: String = ""): String =
+97:    private fun JsonObject.num(k: String, def: Float = 0f): Float =
+99:    private fun JsonObject.bool(k: String, def: Boolean = false): Boolean =
+101:    private fun JsonObject.lng(k: String, def: Long): Long =
+104:    private fun textOf(e: JsonElement?): String = when {
+110:    private fun events(arr: com.google.gson.JsonArray?): List<Ev> {
+119:    private fun parseStyle(o: JsonObject): Style {
+120:        fun rad(r: JsonObject?) =
+136:    private fun load() {
+186:    private fun refSize(ref: String) = if (ref.contains("width")) width.toFloat() else height.to
+219:    private fun grabbed() = CallbackBridge.isGrabbed
+220:    private fun vis(v: String) = when (v.lowercase()) {
+225:    private fun layerVisible(l: Layer) = !l.hidden && vis(l.vis)
+228:    private fun withAlpha(c: Int, a: Float): Int =
+244:    private fun drawBtn(c: Canvas, b: Btn) {
+275:    private fun drawStick(c: Canvas, s: Stick) {
+301:    private fun sendKey(code: Int, down: Boolean) {
+310:    private fun sendMouse(btn: Int, down: Boolean) {
+319:    private fun fire(evs: List<Ev>, down: Boolean) {
+340:    private fun hit(x: Float, y: Float): Hold? {
+354:    private fun stick(s: Stick, x: Float, y: Float) {
+369:    private fun stickRelease(s: Stick) {
+379:    private fun begin(h: Hold, x: Float, y: Float) {
+387:    private fun end(h: Hold) {
+395:    private fun releaseAll() {
+# ./LogPaths.kt 22
+7:object LogPaths {
+10:    fun init(c: Context) {
+16:    fun dir(): File {
+21:    fun file(name: String) = File(dir(), name)
+# ./LogsFragment.kt 73
+13:class LogsFragment : Fragment() {
+58:    private fun loadLog() {
+# ./LwjglPort.kt 207
+7:object LwjglPort {
+11:    fun dir(c: Context, version: String): File =
+14:    fun nativesDir(c: Context, version: String): File =
+17:    fun detectVersion(manifest: JsonObject): String {
+58:    fun isLwjgl2(manifest: JsonObject): Boolean {
+67:    fun ensure(c: Context, version: String) {
+105:    fun classPath(
+132:    fun nativePath(
+147:    fun jvmProperties(
+159:    private fun jarOrder(
+173:    private fun copyAssetTree(
+# ./MainActivity.kt 361
+27:class MainActivity : AppCompatActivity() {
+108:            object : OnBackPressedCallback(true) {
+122:    private fun requestNotificationPermission() {
+136:    private fun registerStatusReceiver() {
+156:    private fun refreshCompose() {
+205:    private fun openFragment(fragment: Fragment) {
+232:    private fun closeFragment() {
+247:    private fun startRuntimeSetup() {
+295:    private fun launchGame() {
+335:    private fun toast(
+# ./Net.kt 191
+12:object Net {
+17:    private class HttpFail(val code: Int, msg: String) : IOException(msg)
+19:    private fun retryable(e: Exception): Boolean = when {
+25:    private fun <T> withRetry(block: (Int) -> T): T {
+41:    private fun open(url: String, range: Long, readTimeout: Int): HttpURLConnection {
+64:    fun getBytes(url: String): ByteArray = withRetry {
+75:    fun getString(url: String) = String(getBytes(url), Charsets.UTF_8)
+77:    fun sha1(data: ByteArray): String {
+82:    fun sha1File(f: File): String {
+95:    fun download(
+154:    fun unzip(zip: File, dir: File) {
+172:    fun untarXz(file: File, dir: File) {
+# ./Prefs.kt 149
+5:object Prefs {
+8:    fun init(c: Context) {
+# ./RendererPluginManager.kt 365
+19:object RendererPluginManager {
+23:    data class Plugin(
+42:    fun root(c: Context): File =
+45:    fun pluginDir(c: Context, id: String): File =
+48:    private fun metadataFile(c: Context, id: String): File =
+51:    private fun importedList(c: Context): List<Plugin> {
+71:    fun find(c: Context, id: String): Plugin? =
+74:    fun isPlugin(c: Context, id: String): Boolean =
+77:    fun libraryDir(c: Context, plugin: Plugin): File =
+80:    fun importApk(
+224:    fun list(c: Context): List<Plugin> {
+229:    fun refreshInstalled(c: Context) {
+235:    private fun installed(c: Context): List<Plugin> {
+246:    private fun scanInstalled(c: Context): List<Plugin> {
+266:    private fun Bundle.verStr(key: String): String? =
+269:    private fun libName(path: String, nativeDir: String): String =
+272:    private fun parseInstalledV1(c: Context, ai: ApplicationInfo, meta: Bundle): Plugin? {
+296:    private fun parseInstalledV2(c: Context, ai: ApplicationInfo, meta: Bundle): Plugin? {
+300:        fun s(k: String) = o.get(k)?.takeUnless { it.isJsonNull }?.asString
+320:    private fun makeInstalled(
+344:    private fun buildId(
+350:    private fun parseEnv(value: String?): Map<String, String> {
+# ./RuntimeManager.kt 151
+7:object RuntimeManager {
+27:    fun dir(c: Context, name: String): File =
+30:    fun isInstalled(c: Context, name: String): Boolean =
+33:    fun allInstalled(c: Context): Boolean =
+36:    fun findJava(root: File): File? {
+54:    fun install(
+63:    fun installBundled(
+108:    fun installFromFile(
+117:    private fun extractTo(
+# ./SettingsFragment.kt 174
+22:class SettingsFragment : Fragment() {
+139:    private fun importFile(uri: Uri, isRuntime: Boolean) {
+163:    private fun updateRamLabel() {
+167:    private fun status(s: String) {
+# ./SetupActivity.kt 49
+10:class SetupActivity : ComponentActivity() {
+# ./SetupManager.kt 330
+17:enum class ItemState { IDLE, RUNNING, DONE, ERROR }
+18:enum class SetupPhase { READY, RUNNING, DONE, ERROR }
+20:class SetupItem(
+34:class SetupController(private val appCtx: Context, private val demo: Boolean = false) {
+68:    fun start() {
+104:private class CountingStream(input: InputStream) : FilterInputStream(input) {
+121:object SetupManager {
+123:    fun allDone(c: Context): Boolean = build(c).all { it.check(c) }
+125:    fun build(c: Context): List<SetupItem> {
+210:    fun buildDemo(c: Context): List<SetupItem> {
+229:    private fun rendererDesc(id: String): String = when (id.lowercase()) {
+240:    private fun countAssets(c: Context, path: String): Int {
+246:    private fun installLwjgl(c: Context, v: String, onProgress: (Float) -> Unit) {
+266:    private fun assetSize(c: Context, path: String): Long {
+280:    private fun installRuntime(c: Context, name: String, onProgress: (Float) -> Unit) {
+# ./VersionsFragment.kt 156
+18:class VersionsFragment : Fragment() {
+50:    private fun reload() {
+65:    private fun refresh() {
+70:    private fun toast(s: String) = Toast.makeText(context, s, Toast.LENGTH_LONG).show()
+72:    private fun select(item: VersionsRepo.VInfo) {
+130:        private fun download(item: VersionsRepo.VInfo) {
+# ./VersionsRepo.kt 282
+9:object VersionsRepo {
+19:    data class VInfo(val id: String, val type: String, val url: String)
+21:    fun manifest(): List<VInfo> {
+29:    fun gameRoot(c: Context) = File(c.getExternalFilesDir(null), "game")
+30:    fun gameDir(c: Context, id: String): File =
+38:    fun librariesRoot(c: Context) = File(gameRoot(c), "libraries")
+39:    fun assetsRoot(c: Context) = File(gameRoot(c), "assets")
+41:    fun isInstalled(c: Context, id: String) =
+44:    fun download(c: Context, v: VInfo, progress: (String, Int, Int) -> Unit) {
+115:    fun rulesAllow(rules: JsonArray?): Boolean {
+162:    fun currentOs(): String {
+171:    fun currentArch(): String {
+192:    private fun pickClassifier(lib: JsonObject, classifiers: JsonObject, os: String): String? {
+218:    fun ensureAssets(c: Context, id: String, vjson: JsonObject, progress: (String, Int, Int) -> 
+# ./VoxelithApp.kt 34
+6:class VoxelithApp : Application() {
+# ./instances/Instance.kt 15
+5:data class Instance(
+# ./instances/InstanceManager.kt 65
+8:object InstanceManager {
+13:    fun root(context: Context): File =
+19:    fun directory(
+25:    fun configFile(
+31:    fun save(
+39:    fun load(
+56:    fun list(
+# ./instances/VersionConfig.kt 42
+5:data class VersionConfig(
+33:enum class SettingState {
+# ./instances/VersionConfigStore.kt 152
+9:object VersionConfigStore {
+16:    fun file(
+25:    fun exists(
+31:    fun load(
+106:    fun save(
+140:    fun ensureExists(
+# ./instances/VersionSettings.kt 68
+6:data class EffectiveVersionSettings(
+16:object VersionSettings {
+18:    fun resolve(
+# ./loaders/FabricLoader.kt 17
+3:class FabricLoader : MinecraftLoader {
+# ./loaders/ForgeLikeInstaller.kt 336
+19:object ForgeLikeInstaller {
+21:    private fun sha1(f: File): String {
+30:    private fun strList(a: JsonArray?): List<String> = a?.map { it.asString } ?: emptyList()
+33:    private fun descPath(d: String): String {
+44:    private fun surrounded(s: String, a: String, b: String) =
+47:    private fun replaceTokens(vars: Map<String, String>, value: String): String {
+71:    private fun parseLiteral(
+80:    private fun parseOptions(libRoot: File, args: List<String>, vars: Map<String, String>): Map<S
+96:    private fun isLoaderOwn(path: String): Boolean {
+108:    private fun cmp(a: String, b: String): Int {
+118:    private class Job(val label: String, val argv: List<String>, val outputs: Map<String, String
+120:    fun install(
+161:            fun text(n: String): String {
+# ./loaders/ForgeLoader.kt 17
+3:class ForgeLoader : MinecraftLoader {
+# ./loaders/LegacyFabricLoader.kt 16
+3:class LegacyFabricLoader : MinecraftLoader {
+# ./loaders/Loader.kt 40
+3:enum class LoaderType(
+15:data class LoaderVersion(
+22:data class LoaderInstall(
+34:    fun supports(minecraftVersion: String): Boolean = true
+36:    fun resolve(
+# ./loaders/LoaderExtras.kt 447
+12:data class LV(val version: String, val note: String = "")
+14:object LoaderExtras {
+23:    private fun xmlVersions(url: String): List<String> {
+32:    fun isOldOptifineMc(mc: String): Boolean {
+38:    fun isLegacyForgeMc(mc: String): Boolean {
+45:    fun optifineModUrl(mc: String, type: String, patch: String): String {
+46:        fun e(x: String) = URLEncoder.encode(x, "UTF-8")
+52:    fun optifineVersions(mc: String): List<LV> {
+60:        fun key(p: String) = Regex("\\d+|\\D+").findAll(p.lowercase())
+67:    fun versions(id: String, mc: String): List<LV> = when (id) {
+98:object LoaderCompat {
+99:    enum class Rel { OK, PARTIAL, NO }
+100:    data class R(val rel: Rel, val why: String)
+126:    fun relation(a: String, b: String): R? = M[setOf(a, b)]
+129:object LoaderInstaller {
+130:    private fun mavenPath(name: String): String {
+137:    private fun fixForgeHost(u: String): String =
+142:    fun installLegacyForge(
+172:            fun text(name: String): String {
+176:            fun extract(e: java.util.zip.ZipEntry, target: File) {
+266:    fun installOptifineVersion(
+311:        fun libEntry(name: String, path: String, f: File) = JsonObject().apply {
+346:    fun installOptifineMod(ctx: Context, mc: String, ver: String, versionId: String = dev.voxeli
+356:    private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
+358:    fun profileUrl(type: String, mc: String, lv: String): String = when (type) {
+366:    fun install(
+# ./loaders/LoaderRegistry.kt 28
+3:object LoaderRegistry {
+16:    fun register(loader: MinecraftLoader) {
+20:    fun get(type: LoaderType): MinecraftLoader? =
+23:    fun all(): List<MinecraftLoader> =
+26:    fun allTypes(): List<LoaderType> =
+# ./loaders/LoaderRepository.kt 60
+7:object LoaderRepository {
+15:    fun fabricVersions(
+39:    fun quiltVersions(
+# ./loaders/NeoForgeLoader.kt 17
+3:class NeoForgeLoader : MinecraftLoader {
+# ./loaders/QuiltLoader.kt 17
+3:class QuiltLoader : MinecraftLoader {
+# ./loaders/VanillaLoader.kt 16
+3:class VanillaLoader : MinecraftLoader {
+# ./mods/CurseForgeMirror.kt 184
+11:object CurseForgeMirror {
+17:    private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
+19:    private fun get(url: String, cacheIt: Boolean = false): String {
+37:    private fun JsonObject.str(k: String): String =
+40:    private fun strList(a: JsonArray?): List<String> = a?.map { it.asString } ?: emptyList()
+42:    private fun classId(type: String): Int = when (type) {
+49:    private fun loaderType(l: String?): Int = when (l) {
+57:    private fun catMap(cid: Int): Map<String, Int> {
+71:    fun categories(type: String): List<String> =
+74:    fun search(
+117:    fun project(id: String): ProjectInfo {
+121:        fun l(k: String): String? = links?.str(k)?.ifEmpty { null }
+137:    fun versions(id: String, mc: String?, loader: String?): List<FileVer> {
+# ./mods/CurseForgeRepository.kt 38
+11:class CurseForgeRepository(
+# ./mods/Mod.kt 25
+5:enum class ModSource {
+9:data class Mod(
+# ./mods/ModManager.kt 80
+9:object ModManager {
+12:    fun modsDir(context: Context, instanceId: String): File {
+18:    private fun migrateOld(context: Context, instanceId: String, dir: File) {
+32:    fun isEnabled(file: File): Boolean = !file.name.endsWith(".disabled", true)
+35:    fun list(context: Context, instanceId: String): List<File> =
+44:    fun setEnabled(file: File, enabled: Boolean): File {
+51:    fun displayName(file: File): String =
+54:    fun isInstalled(context: Context, instanceId: String, fileName: String): Boolean {
+60:    fun install(context: Context, instanceId: String, mod: Mod): File {
+66:    fun importFrom(context: Context, instanceId: String, uri: Uri, name: String): File {
+74:    fun remove(context: Context, instanceId: String, file: File) {
+# ./mods/ModRepository.kt 20
+7:    fun search(
+13:    fun versions(
+19:    fun gameVersions(): List<String>
+# ./mods/ModrinthBrowse.kt 198
+10:data class BrowseHit(
+21:data class BrowsePage(val hits: List<BrowseHit>, val total: Int)
+23:data class ProjectInfo(
+36:data class FileVer(
+52:object ModrinthBrowse {
+57:    private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
+59:    private fun get(url: String, cacheIt: Boolean = false): String {
+77:    private fun JsonObject.str(k: String): String =
+80:    private fun strList(a: JsonArray?): List<String> = a?.map { it.asString } ?: emptyList()
+82:    fun search(
+93:        fun add(v: String) { facets.add(JsonArray().also { it.add(v) }) }
+119:    fun project(id: String): ProjectInfo {
+136:    fun versions(id: String, mc: String?, loader: String?): List<FileVer> {
+177:    fun categories(type: String): List<String> = runCatching {
+184:    fun loaders(): List<String> = runCatching {
+192:    fun gameVersions(): List<String> = runCatching {
+# ./mods/ModrinthRepository.kt 462
+15:class ModrinthRepository : ModRepository {
+299:    private fun getJson(url: String): JsonElement {
+377:    private fun loaderName(
+384:    private fun parseLoader(
+403:    private fun modrinthSource(): ModSource =
+413:    private fun encode(
+421:    private fun encodePath(
+428:    private fun JsonObject.string(
+435:    private fun JsonObject.long(
+443:    private fun JsonObject.bool(
+450:    private fun JsonObject.stringList(
+# ./shaders/ShaderManager.kt 66
+7:object ShaderManager {
+9:    fun shaderDir(
+18:    fun list(
+34:    fun install(
+52:    fun remove(
+# ./ui/FxLayers.kt 132
+32:private class Ribbon(val y: Float, val thick: Float, val color: Color, val phase: Float, val freq
+33:private class Star(val x: Float, val y: Float, val size: Float, val ph: Float)
+36:fun AuroraLayer() {
+83:fun StarsLayer() {
+107:fun Modifier.touchGlow(): Modifier = composed {
+# ./ui/GlassStyle.kt 27
+14:fun Modifier.glass(radius: Dp = 28.dp, solid: Boolean = false): Modifier {
+# ./ui/UiCfg.kt 124
+9:enum class OptType { BOOL, CHOICE, SLIDER }
+11:class Opt(
+25:object UiCfg {
+58:    fun init(c: Context) {
+65:    fun int(key: String): Int = state[key] ?: byKey[key]?.def ?: 0
+66:    fun bool(key: String): Boolean = int(key) != 0
+68:    fun set(key: String, v: Int) {
+80:    fun reset() {
+85:    fun export(): String {
+95:    fun import(text: String): Int {
+109:    fun customAccent(): VxAccentSet? {
+123:    fun accentSet(): VxAccentSet = customAccent() ?: VxAccents[VxAccent.index]
+# ./ui/VoxelithCompose.kt 41
+9:fun VoxelithHome(
+# ./ui/VoxelithRoot.kt 114
+47:fun VoxelithRoot(
+# ./ui/VoxelithTheme.kt 92
+20:class VxAccentSet(val name: String, val main: Color, val bright: Color, val dark: Color)
+31:object VxAccent {
+35:    fun set(i: Int) {
+73:fun VoxelithTheme(content: @Composable () -> Unit) {
+# ./ui/VxUi.kt 22
+8:object VxUi {
+18:    fun set(p: Int) { percent = p.coerceIn(60, 100); Prefs.uiScale = percent }
+19:    fun updateAurora(v: Boolean) { aurora = v; Prefs.fxAurora = v }
+20:    fun updateStars(v: Boolean) { stars = v; Prefs.fxStars = v }
+21:    fun updateTouch(v: Boolean) { touch = v; Prefs.fxTouch = v }
+# ./ui/components/Fx.kt 176
+34:object VxFx {
+36:    fun set(v: Boolean) { enabled = v; runCatching { Prefs.fx = v } }
+41:fun WavyProgress(progress: Float?, modifier: Modifier = Modifier, height: Dp = 14.dp) {
+85:fun AuroraBackdrop(modifier: Modifier = Modifier) {
+98:            fun blob(c: Color, x: Float, y: Float, al: Float) {
+123:fun Modifier.appear(index: Int = 0): Modifier = composed {
+139:fun GlowButton(
+# ./ui/components/Fx2.kt 186
+33:object Tilt {
+38:object Confetti {
+40:    fun burst() { trigger += 1 }
+43:fun Modifier.tilt3d(): Modifier = graphicsLayer {
+51:fun TiltSensor() {
+83:fun LiveBackdrop() {
+89:private fun AuroraParallax() {
+130:private fun ShaderBackdrop() {
+137:private fun ShaderLayer(shader: RuntimeShader) {
+158:fun ConfettiLayer() {
+# ./ui/components/LoaderBadge.kt 33
+12:fun detectLoaderId(version: String): String? {
+27:fun LoaderBadge(version: String, size: Dp = 24.dp) {
+# ./ui/components/PluginAccessRow.kt 85
+31:private fun hasAllFiles(): Boolean =
+34:private fun openAllFilesSettings(ctx: Context) {
+46:private fun pluginWantsAllFiles(ctx: Context, p: RendererPluginManager.Plugin): Boolean {
+55:fun PluginAccessRow(rendererName: String) {
+# ./ui/components/VersionIcons.kt 74
+28:fun VersionTypeIcon(type: String, modifier: Modifier = Modifier, size: Dp = 36.dp) {
+39:private fun noise(x: Int, y: Int, s: Int): Float {
+45:private fun shade(base: Long, r: Float): Color {
+51:private fun DrawScope.drawPixelBlock(type: String) {
+# ./ui/components/VoxelCube.kt 47
+18:fun VoxelCube(boxSize: Dp, modifier: Modifier = Modifier) {
+30:        fun p(vararg pts: Pair<Float, Float>) = Path().apply {
+# ./ui/components/VoxelIcons.kt 177
+33:enum class VoxGlyph {
+38:fun VoxIcon(glyph: VoxGlyph, tint: Color, modifier: Modifier = Modifier, size: Dp = 24.dp, accent
+43:fun VoxIconTile(
+59:private fun DrawScope.drawGlyph(g: VoxGlyph, c: Color, a: Color) {
+64:    fun o(x: Float, y: Float) = Offset(x * s, y * s)
+65:    fun path(vararg p: Pair<Float, Float>, closed: Boolean = true): Path = Path().apply {
+70:    fun line(x0: Float, y0: Float, x1: Float, y1: Float, w: Float = sw) =
+72:    fun shape(p: Path) {
+155:class VoxPainter(private val glyph: VoxGlyph) : Painter() {
+163:fun voxelPainter(resId: Int): Painter {
+# ./ui/components/VoxelithButton.kt 43
+20:fun VoxelithButton(
+# ./ui/components/VoxelithCard.kt 38
+18:fun VoxelithCard(
+# ./ui/components/VoxelithIcons.kt 66
+24:fun GrassIcon(modifier: Modifier = Modifier, size: Dp = 40.dp) =
+28:fun LoaderIcon(id: String, modifier: Modifier = Modifier, size: Dp = 40.dp) {
+46:fun LoaderIcon(type: LoaderType, modifier: Modifier = Modifier, size: Dp = 40.dp) =
+50:private fun ResIcon(resName: String, letter: String, fallback: Color, modifier: Modifier, size: D
+# ./ui/components/VoxelithNavigation.kt 114
+40:enum class VoxelithPage { HOME, MODS, ACCOUNTS, SETTINGS, LOGS, ABOUT }
+43:fun VoxelithNavigation(page: VoxelithPage, onPage: (VoxelithPage) -> Unit) {
+86:private fun RailItem(
+# ./ui/components/VxIcons.kt 154
+27:enum class Ic {
+32:private fun DrawScope.poly(c: Color, vararg p: Float) {
+42:private fun DrawScope.ln(c: Color, x1: Float, y1: Float, x2: Float, y2: Float) =
+45:private fun heartPath(): Path = Path().apply {
+56:private fun DrawScope.drawIc(ic: Ic, c: Color) {
+132:fun VxIcon(ic: Ic, tint: Color, sz: Dp = 22.dp, modifier: Modifier = Modifier) {
+140:fun IconBtn(
+# ./ui/screens/AboutScreen.kt 66
+22:fun AboutScreen() {
+# ./ui/screens/AccountsScreen.kt 104
+24:fun AccountsScreen(selected: String, onSelect: (String) -> Unit) {
+# ./ui/screens/BuildManager.kt 193
+34:private fun bmLoader(id: String): String = when {
+45:private fun bmLoaderName(k: String) = when (k) {
+52:fun BuildManagerDialog(versionId: String, onDelete: (String) -> Unit, onDismiss: () -> Unit) {
+92:private fun BmRail(text: String, glyph: VoxGlyph, selected: Boolean, onClick: () -> Unit) {
+109:private fun BmCard(content: @Composable ColumnScope.() -> Unit) {
+119:private fun BmOverview(id: String, onDelete: (String) -> Unit) {
+124:    fun copy(f: File) {
+163:private fun BmMods(id: String) {
+# ./ui/screens/HomeScreen.kt 311
+49:private fun installedBuilds(ctx: Context): List<String> =
+56:fun HomeScreen(
+204:private fun JavaHint(version: String) {
+221:private fun bLoader(id: String): String = when {
+232:private fun bLoaderName(k: String) = when (k) {
+238:private fun bType(id: String): String = when {
+247:private fun BuildsDialog(
+# ./ui/screens/LogsScreen.kt 107
+35:private fun isErr(s: String) =
+40:fun LogsScreen() {
+# ./ui/screens/ModsScreen.kt 1281
+80:private class Sec(val type: String, val name: String, val icon: Ic, val fixed: Color?) {
+117:private fun catLabel(n: String): String =
+120:private fun prettyLoader(n: String): String = when (n) {
+126:private fun loaderIdOf(id: String): String? {
+137:private fun fmt(n: Long): String = when {
+144:private fun ago(iso: String): String = runCatching {
+154:private fun channelRu(c: String): String = when (c) {
+160:private fun sizeText(f: File): String {
+168:private fun installedBuildIds(ctx: Context): List<String> =
+174:private fun dirForVer(ctx: Context, vid: String, type: String): File? {
+184:private fun dirFor(ctx: Context, instanceId: String, type: String): File? = when (type) {
+191:private fun listFor(ctx: Context, instanceId: String, type: String): List<File> = when (type) {
+199:private fun installWithDeps(
+209:private fun installOne(
+228:private fun fileName(c: Context, uri: Uri): String? =
+232:private fun importInto(ctx: Context, dir: File, uri: Uri, name: String): File {
+239:private object FavStore {
+241:    fun load(c: Context): List<BrowseHit> = runCatching {
+246:    fun save(c: Context, l: List<BrowseHit>) {
+252:private class BS(startMc: String, startLoader: String?) {
+271:fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -> Unit = {}) {
+365:    fun toggleFav(h: BrowseHit) {
+371:    fun openHit(h: BrowseHit) {
+375:    fun link(url: String) {
+379:    fun quickInstall(hit: BrowseHit, setStatus: (String) -> Unit) {
+402:    fun installFile(hit: BrowseHit, f: FileVer) {
+426:    fun askTargets(run: () -> Unit) {
+439:    fun resetFilters() {
+557:private fun TopBar(st: BS, sec: Sec, installedCount: Int, wide: Boolean) {
+578:private fun SectionTab(s: Sec, selected: Boolean, onClick: () -> Unit) {
+595:private fun ModeBtn(ic: Ic, selected: Boolean, color: Color, badge: Int?, onClick: () -> Unit) {
+610:private fun Pill(text: String, selected: Boolean, color: Color, compact: Boolean = false, onClic
+624:private fun SearchField(value: String, hint: String, onChange: (String) -> Unit, modifier: Modif
+644:private fun PagerBar(page: Int, pages: Int, text: String, isWarn: Boolean, color: Color, onPage:
+665:private fun DropCard(
+702:private fun FilterPanel(st: BS, sec: Sec, columns: Int, onReset: () -> Unit, modifier: Modifier)
+756:private fun ResultList(
+795:private fun Notice(text: String) {
+804:private fun SkeletonCard() {
+822:private fun HitCard(
+891:private fun LinkChip(ic: Ic, text: String, color: Color, onClick: () -> Unit) {
+905:private fun DetailPanel(
+991:private fun FileRow(f: FileVer, sec: Sec, installed: Boolean, status: String?, onInstall: () -> 
+1027:private fun InstalledPane(ctx: Context, instanceId: String, sec: Sec, version: Int, modifier: M
+1142:private fun verTypeLabel(v: String) = when (v) {
+1153:private fun VersionsPane(sec: Sec, onSelect: (String) -> Unit, modifier: Modifier) {
+1165:    fun load() {
+1180:    fun download(item: VersionsRepo.VInfo) {
+1248:private fun VersionCard(
+# ./ui/screens/RuntimeSetupScreen.kt 59
+16:fun RuntimeSetupScreen(
+# ./ui/screens/SettingsScreen.kt 355
+45:fun SettingsScreen(onAdvanced: () -> Unit) {
+74:private fun SCat(text: String, glyph: VoxGlyph, selected: Boolean, fill: Boolean, onClick: () -> 
+110:private fun SPage(cat: Int, onAdvanced: () -> Unit) {
+122:private fun SLine(
+146:private fun SSwitch(title: String, sub: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+153:private fun SChoice(title: String, value: String, options: List<String>, sub: String = "", onPic
+168:private fun SSlider(
+190:private fun GamePage(ctx: Context, onAdvanced: () -> Unit) {
+242:private fun GfxPage(ctx: Context) {
+286:private fun ScreenPage(ctx: Context) {
+294:private fun UiPage() {
+310:private fun storageDirSize(f: File): Long =
+313:private fun storageText(b: Long): String = when {
+320:private fun StoragePage(ctx: Context) {
+# ./ui/screens/SetupScreen.kt 628
+98:fun SetupScreen(c: SetupController, onFinish: () -> Unit) {
+126:private fun AnimatedBackdrop() {
+137:        fun glow(cx: Float, cy: Float, r: Float, col: Color) {
+164:private fun VoxelLogo(logoSize: Dp) {
+184:        fun face(a: Offset, b: Offset, c: Offset, d: Offset, brush: Brush) {
+198:private fun BrandTitle() {
+211:private fun ItemsCard(c: SetupController, modifier: Modifier) {
+230:private fun SetupRow(item: SetupItem, index: Int) {
+276:private fun ProgressStrip(p: Float, state: ItemState) {
+312:private fun IconTile(kind: String, state: ItemState) {
+341:private fun StatusSlot(state: ItemState, p: Float) {
+355:private fun CheckBadge(badgeSize: Dp, color: Color) {
+379:private fun OverallRing(progress: Float, done: Boolean, ringSize: Dp, caption: String) {
+413:private fun SidePanel(c: SetupController, onFinish: () -> Unit, modifier: Modifier) {
+437:private fun StatusText(c: SetupController) {
+448:private fun CompactHeader(c: SetupController) {
+461:private fun ActionButton(c: SetupController, onFinish: () -> Unit, modifier: Modifier) {
+471:private fun PrimaryButton(
+522:private fun Modifier.matchParentSizeCompat(): Modifier = this.fillMaxSize()
+525:private fun shade(c: Color, f: Float) =
+528:private fun DrawScope.drawJavaGlyph(tint: Color) {
+549:private fun DrawScope.isoCube(cx: Float, cy: Float, r: Float, tint: Color) {
+558:    fun face(a: Offset, b: Offset, c: Offset, d: Offset, col: Color) {
+568:private fun DrawScope.drawLibGlyph(tint: Color) {
+576:private fun DrawScope.drawWindowGlyph(tint: Color) {
+602:private fun DrawScope.drawGpuGlyph(tint: Color) {
+# ./ui/screens/UiCustomize.kt 150
+30:fun UiCustomizeEntry() {
+49:private fun UiCustomizeDialog(onClose: () -> Unit) {
+110:private fun OptRow(o: Opt) {
+# ./ui/screens/VersionConfigDialog.kt 625
+55:private fun SectionTitle(
+71:private fun SettingCard(
+140:private fun SelectSettingCard(
+193:fun VersionConfigBody(
+263:    fun save() {
+557:fun VersionConfigDialog(
+# ./ui/screens/VersionSheet.kt 438
+42:private class LEntry(val id: String, val name: String)
+61:fun VersionSheet(
+93:    fun unavailable(id: String): String? = when (id) {
+103:    fun nameOf(id: String) = ENTRIES.first { it.id == id }.name
+105:    fun subtitle(id: String): Pair<String, Color> {
+125:        fun pick(rel: LoaderCompat.Rel) = others.filter { LoaderCompat.relation(sel, it.id)?.rel
+149:    fun install(asVersion: Boolean) {
+376:private fun LoaderRow(e: LEntry, selected: Boolean, sub: String, subColor: Color, onClick: () ->
+395:private fun LoaderChip(e: LEntry, selected: Boolean, subColor: Color, onClick: () -> Unit) {
+412:fun OwnBuildCard(id: String, selected: Boolean, onClick: () -> Unit) {
