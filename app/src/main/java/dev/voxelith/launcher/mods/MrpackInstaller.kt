@@ -70,7 +70,7 @@ object MrpackInstaller {
                 .filter { it.getAsJsonObject("env")?.get("client")?.asString != "unsupported" }
             val total = todo.size
             val done = AtomicInteger(0)
-            val pool = Executors.newFixedThreadPool(4)
+            val pool = Executors.newFixedThreadPool(32)
             try {
                 val jobs = todo.map { f ->
                     pool.submit(Runnable {

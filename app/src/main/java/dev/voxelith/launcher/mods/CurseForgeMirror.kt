@@ -140,13 +140,22 @@ object CurseForgeMirror {
         if (!mc.isNullOrBlank()) sb.append("&gameVersion=").append(enc(mc))
         val lt = loaderType(loader)
         if (lt != 0) sb.append("&modLoaderType=").append(lt)
+        fun page(i: Int) = JsonParser.parseString(get("$sb&index=$i")).asJsonObject
+        val first = page(0)
         val arr = com.google.gson.JsonArray()
-        var index = 0
-        while (index < 500) {
-            val page = JsonParser.parseString(get("$sb&index=$index")).asJsonObject.getAsJsonArray("data") ?: break
-            arr.addAll(page)
-            if (page.size() < 50) break
-            index += 50
+        first.getAsJsonArray("data")?.let { arr.addAll(it) }
+        if (arr.size() == 50) {
+            val total = first.getAsJsonObject("pagination")?.get("totalCount")?.asInt ?: 500
+            val starts = (50 until minOf(total, 500) step 50).toList()
+            if (starts.isNotEmpty()) {
+                val pool = java.util.concurrent.Executors.newFixedThreadPool(starts.size)
+                try {
+                    starts.map { i -> pool.submit(java.util.concurrent.Callable { page(i).getAsJsonArray("data") }) }
+                        .forEach { job -> job.get()?.let { arr.addAll(it) } }
+                } finally {
+                    pool.shutdownNow()
+                }
+            }
         }
         val mcRe = Regex("^\\d+\\.\\d+(\\.\\d+)?$")
         val known = setOf("forge", "fabric", "quilt", "neoforge")

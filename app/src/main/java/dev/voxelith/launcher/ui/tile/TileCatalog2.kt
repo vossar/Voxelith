@@ -56,7 +56,7 @@ private fun TileDrop(label: String, current: String, options: List<Pair<String, 
             Modifier.fillMaxWidth().tactile { open = !open }.heightIn(min = 36.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(label, color = VxTextMuted, fontSize = 12.sp, modifier = Modifier.width(60.dp))
+            Text(label, color = VxTextMuted, fontSize = 12.sp, maxLines = 1, modifier = Modifier.width(68.dp))
             Text(current, color = VxGreen, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = (Modifier.weight(1f)).pingPong())
             Text(if (open) "^" else "v", color = VxTextMuted, fontSize = 11.sp)
         }
@@ -85,8 +85,8 @@ private fun TileDrop(label: String, current: String, options: List<Pair<String, 
 internal fun TileFilters(st: BS, sec: Sec, onReset: () -> Unit, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         SearchField(st.query, "search", { st.query = it; st.page = 0 }, Modifier.fillMaxWidth())
+        Text("source", color = VxTextMuted, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("source", color = VxTextMuted, fontSize = 12.sp, modifier = Modifier.width(60.dp).padding(start = 4.dp))
             TileTagBtn("modrinth", st.source == 0, pad = 8) { st.source = 0; st.page = 0 }
             TileTagBtn("curseforge", st.source == 1, pad = 8) { st.source = 1 }
         }

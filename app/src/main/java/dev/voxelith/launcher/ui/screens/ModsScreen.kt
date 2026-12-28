@@ -80,6 +80,7 @@ import dev.voxelith.launcher.ui.components.VxIcon
 import dev.voxelith.launcher.ui.components.WavyProgress
 import dev.voxelith.launcher.ui.components.appear
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -308,14 +309,16 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
         val h = st.selected ?: return@LaunchedEffect
         filesLoading = true; filesError = null
         try {
-            val r = withContext(Dispatchers.IO) {
-                val info = runCatching { ModrinthBrowse.project(h.id) }.getOrNull()
-                val vs = ModrinthBrowse.versions(
-                    h.id,
-                    if (onlyMc) st.mc.ifBlank { null } else null,
-                    if (onlyMc && h.type == "mod") st.loader else null
-                )
-                info to vs
+            val r = kotlinx.coroutines.coroutineScope {
+                val info = async(Dispatchers.IO) { runCatching { ModrinthBrowse.project(h.id) }.getOrNull() }
+                val vs = async(Dispatchers.IO) {
+                    ModrinthBrowse.versions(
+                        h.id,
+                        if (onlyMc) st.mc.ifBlank { null } else null,
+                        if (onlyMc && h.type == "mod") st.loader else null
+                    )
+                }
+                info.await() to vs.await()
             }
             detail = r.first; files = r.second
         } catch (e: CancellationException) {
