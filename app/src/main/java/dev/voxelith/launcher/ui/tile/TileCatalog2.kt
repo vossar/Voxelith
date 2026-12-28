@@ -2,6 +2,7 @@ package dev.voxelith.launcher.ui.tile
 
 import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.components.pingPong
+import dev.voxelith.launcher.ui.components.thinScrollbar
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -122,8 +123,40 @@ internal class TileFile(
     val meta: String,
     val installed: Boolean,
     val status: String?,
-    val onInstall: () -> Unit
+    val onInstall: () -> Unit,
+    val mc: List<String> = emptyList(),
+    val loaders: List<String> = emptyList()
 )
+
+private class VerGroup(val mc: String, val loader: String, val files: List<TileFile>) {
+    val key = "$mc|$loader"
+}
+
+/** Новые версии выше; снапшоты и прочие нечисловые в конце. */
+private fun verCmp(a: String, b: String): Int {
+    val x = a.split('.').map { it.toIntOrNull() }
+    val y = b.split('.').map { it.toIntOrNull() }
+    val xn = x.all { it != null }
+    val yn = y.all { it != null }
+    if (xn != yn) return if (xn) -1 else 1
+    if (!xn) return b.compareTo(a)
+    for (i in 0 until maxOf(x.size, y.size)) {
+        val d = (y.getOrNull(i) ?: 0) - (x.getOrNull(i) ?: 0)
+        if (d != 0) return d
+    }
+    return 0
+}
+
+private fun groupFiles(files: List<TileFile>, byLoader: Boolean): List<VerGroup> {
+    val m = LinkedHashMap<Pair<String, String>, MutableList<TileFile>>()
+    files.forEach { f ->
+        val vs = f.mc.distinct().ifEmpty { listOf("other") }
+        val ls = if (byLoader) f.loaders.distinct().ifEmpty { listOf("") } else listOf("")
+        vs.forEach { v -> ls.forEach { l -> m.getOrPut(v to l) { ArrayList() }.add(f) } }
+    }
+    return m.map { VerGroup(it.key.first, it.key.second, it.value) }
+        .sortedWith(Comparator { a, b -> verCmp(a.mc, b.mc).takeIf { it != 0 } ?: a.loader.compareTo(b.loader) })
+}
 
 @Composable
 private fun TileFileLine(f: TileFile) {
@@ -171,9 +204,29 @@ internal fun TileDetail(
     onToggleMc: () -> Unit,
     onToggleRelease: () -> Unit,
     onLink: (String) -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
+    byLoader: Boolean = false,
+    myMc: String = "",
+    myLoader: String? = null
 ) {
-    LazyColumn(modifier.padding(horizontal = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    val groups = groupFiles(files, byLoader)
+    val mine = groups.firstOrNull { it.mc == myMc && (!byLoader || myLoader == null || it.loader == myLoader) }?.key
+    val ls = androidx.compose.foundation.lazy.rememberLazyListState()
+    val opened = remember(title) { mutableStateMapOf<String, Boolean>() }
+    var jumped by remember(title) { mutableStateOf(false) }
+    LaunchedEffect(title, loading, files.size) {
+        if (!jumped && !loading && files.isNotEmpty()) {
+            kotlinx.coroutines.delay(100)
+            val i = groups.indexOfFirst { it.key == mine }
+            // 5 постоянных строк над списком версий
+            if (i >= 0) ls.animateScrollToItem(5 + i)
+            jumped = true
+        }
+    }
+    LazyColumn(
+        modifier.padding(horizontal = 2.dp).thinScrollbar(ls, VxGreen), state = ls,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 TileTagBtn("[<] back", false, pad = 8, onClick = onClose)
@@ -212,7 +265,23 @@ internal fun TileDetail(
         if (!loading && error == null && files.isEmpty()) {
             item { Text("no files for these filters, try clearing them", color = VxTextSecondary, fontSize = 12.sp, modifier = Modifier.padding(4.dp)) }
         }
-        items(files, key = { it.id }) { f -> TileFileLine(f) }
+        groups.forEach { g ->
+            val open = opened[g.key] ?: (g.key == mine)
+            item(key = "h/" + g.key) {
+                Row(
+                    Modifier.fillMaxWidth().tactile { opened[g.key] = !open }.heightIn(min = 40.dp).padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(if (open) "v" else ">", color = VxTextMuted, fontSize = 12.sp)
+                    Text(
+                        g.mc + (if (g.loader.isEmpty()) "" else " " + prettyLoader(g.loader)),
+                        color = if (g.key == mine) VxGreen else VxText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                    )
+                    Text("(${g.files.size})", color = VxTextMuted, fontSize = 11.sp)
+                }
+            }
+            if (open) items(g.files, key = { g.key + "/" + it.id }) { f -> TileFileLine(f) }
+        }
     }
 }
 

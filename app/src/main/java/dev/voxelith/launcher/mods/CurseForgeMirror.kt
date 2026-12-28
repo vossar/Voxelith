@@ -136,11 +136,18 @@ object CurseForgeMirror {
 
     /** Файлы проекта, новые первыми. */
     fun versions(id: String, mc: String?, loader: String?): List<FileVer> {
-        val sb = StringBuilder("$BASE/mods/${enc(id)}/files?pageSize=50&index=0")
+        val sb = StringBuilder("$BASE/mods/${enc(id)}/files?pageSize=50")
         if (!mc.isNullOrBlank()) sb.append("&gameVersion=").append(enc(mc))
         val lt = loaderType(loader)
         if (lt != 0) sb.append("&modLoaderType=").append(lt)
-        val arr = JsonParser.parseString(get(sb.toString())).asJsonObject.getAsJsonArray("data") ?: return emptyList()
+        val arr = com.google.gson.JsonArray()
+        var index = 0
+        while (index < 500) {
+            val page = JsonParser.parseString(get("$sb&index=$index")).asJsonObject.getAsJsonArray("data") ?: break
+            arr.addAll(page)
+            if (page.size() < 50) break
+            index += 50
+        }
         val mcRe = Regex("^\\d+\\.\\d+(\\.\\d+)?$")
         val known = setOf("forge", "fabric", "quilt", "neoforge")
         val out = ArrayList<FileVer>()

@@ -246,7 +246,7 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
     var files by remember { mutableStateOf<List<FileVer>>(emptyList()) }
     var filesLoading by remember { mutableStateOf(false) }
     var filesError by remember { mutableStateOf<String?>(null) }
-    var onlyMc by remember { mutableStateOf(true) }
+    var onlyMc by remember { mutableStateOf(false) }
     var onlyRelease by remember { mutableStateOf(false) }
     val fileStatus = remember { mutableStateMapOf<String, String>() }
     val listState = rememberLazyListState()
@@ -269,7 +269,7 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
     }
 
     LaunchedEffect(st.section, st.tab, st.query, st.mc, st.loader, st.category, st.sort, st.page, st.source, st.favOnly) {
-        if (st.tab != 0 || st.favOnly || SECS[st.section].type == "version") return@LaunchedEffect
+        if (st.tab != 0 || st.favOnly || SECS[st.section].type == "version") { loading = false; return@LaunchedEffect }
         val type = SECS[st.section].type
         val ck = "s|${st.source}|$type|${st.query}|${st.mc}|${st.loader}|${st.category}|${st.sort}|${st.page}"
         val cp = HubCache.getHits(ck)
@@ -277,8 +277,8 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
             hits = cp.first; total = cp.second; error = null; loading = false
             if (HubCache.age(ck) < HubCache.TTL) return@LaunchedEffect
         } else {
-            delay(300)
             loading = true
+            delay(300)
         }
         error = null
         try {
@@ -302,7 +302,7 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
         }
     }
 
-    LaunchedEffect(st.page, st.section) { listState.scrollToItem(0) }
+    LaunchedEffect(st.page, st.section, st.source) { listState.scrollToItem(0) }
 
     LaunchedEffect(st.selected?.id, onlyMc, st.mc, st.loader) {
         val h = st.selected ?: return@LaunchedEffect
@@ -395,7 +395,8 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
                 runCatching {
                     installWithDeps(
                         context, instanceId, hit.type, f,
-                        st.mc.ifBlank { null }, if (hit.type == "mod") st.loader else null
+                        st.mc.takeIf { it in f.mc } ?: f.mc.firstOrNull(),
+                        if (hit.type == "mod") (st.loader?.takeIf { it in f.loaders } ?: f.loaders.firstOrNull()) else null
                     )
                 }
             }
@@ -462,7 +463,7 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
         st.selected?.let { h ->
             DetailPanel(
                 hit = h, info = detail, files = files, loading = filesLoading, error = filesError, sec = sec,
-                fav = favs.any { it.id == h.id }, mc = st.mc, onlyMc = onlyMc, onlyRelease = onlyRelease,
+                fav = favs.any { it.id == h.id }, mc = st.mc, myMc = gameMc, myLoader = gameLoader, onlyMc = onlyMc, onlyRelease = onlyRelease,
                 dir = dir, status = fileStatus,
                 onClose = { st.selected = null }, onFav = { toggleFav(h) },
                 onToggleMc = { onlyMc = !onlyMc }, onToggleRelease = { onlyRelease = !onlyRelease },

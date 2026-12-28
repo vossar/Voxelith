@@ -232,6 +232,8 @@ internal fun DetailPanel(
     sec: Sec,
     fav: Boolean,
     mc: String,
+    myMc: String,
+    myLoader: String?,
     onlyMc: Boolean,
     onlyRelease: Boolean,
     dir: File?,
@@ -249,6 +251,7 @@ internal fun DetailPanel(
     val pageUrl = info?.pageUrl ?: "https://modrinth.com/${hit.type}/${info?.slug ?: hit.id}"
     if (LocalTile.current) {
         TileDetail(
+            byLoader = hit.type == "mod", myMc = myMc, myLoader = myLoader,
             title = hit.title, author = "${hit.author}", description = info?.description ?: hit.description,
             iconUrl = info?.iconUrl ?: hit.iconUrl, fav = fav, mc = mc, onlyMc = onlyMc, onlyRelease = onlyRelease,
             loading = loading, error = error,
@@ -259,7 +262,7 @@ internal fun DetailPanel(
             ),
             files = shownFiles.map { f ->
                 TileFile(
-                    id = f.id, name = f.name, channel = f.channel,
+                    id = f.id, name = f.name, channel = f.channel, mc = f.mc, loaders = f.loaders,
                     meta = fmt(f.downloads) + " · " + ago(f.date) + " · " + f.mc.take(3).joinToString(", ") +
                         (if (f.mc.size > 3) "…" else "") + " · " + f.loaders.joinToString(", ") { prettyLoader(it) },
                     installed = dir != null && (File(dir, f.fileName).exists() || File(dir, f.fileName + ".disabled").exists()),

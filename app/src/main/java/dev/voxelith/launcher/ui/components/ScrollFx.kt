@@ -74,21 +74,29 @@ fun Modifier.fadingEdgesH(start: Dp = 0.dp, end: Dp = 28.dp): Modifier = this
         )
     }
 
-/** Тонкая полоса прокрутки: видна только во время листания. */
+/** Тонкая полоса прокрутки: видна, пока список можно листать; при листании ярче. */
 @Composable
 fun Modifier.thinScrollbar(state: LazyListState, color: Color): Modifier {
-    val alpha by animateFloatAsState(if (state.isScrollInProgress) 0.75f else 0f, tween(450), label = "sbAlpha")
+    val alpha by animateFloatAsState(if (state.isScrollInProgress) 0.8f else 0.35f, tween(300), label = "sbAlpha")
+    val sizes = androidx.compose.runtime.remember(state) { HashMap<Any, Int>() }
     return drawWithContent {
         drawContent()
         val info = state.layoutInfo
-        val total = info.totalItemsCount
         val vis = info.visibleItemsInfo
-        if (alpha <= 0.01f || total == 0 || vis.isEmpty() || vis.size >= total) return@drawWithContent
+        if (vis.isEmpty() || (!state.canScrollForward && !state.canScrollBackward)) return@drawWithContent
+        if (sizes.size > info.totalItemsCount) sizes.clear()
+        vis.forEach { sizes[it.key] = it.size }
+        val row = (sizes.values.sum().toFloat() / sizes.size) + info.mainAxisItemSpacing
+        val view = (info.viewportEndOffset - info.viewportStartOffset).toFloat()
+        val content = (row * info.totalItemsCount).coerceAtLeast(view + 1f)
         val h = size.height
-        val thumb = (h * vis.size / total).coerceAtLeast(28.dp.toPx())
-        val first = vis.first()
-        val frac = ((state.firstVisibleItemIndex + state.firstVisibleItemScrollOffset / first.size.coerceAtLeast(1).toFloat()) /
-            (total - vis.size).coerceAtLeast(1)).coerceIn(0f, 1f)
+        val thumb = (h * view / content).coerceIn(28.dp.toPx().coerceAtMost(h), h)
+        val passed = state.firstVisibleItemIndex * row + state.firstVisibleItemScrollOffset
+        val frac = when {
+            !state.canScrollBackward -> 0f
+            !state.canScrollForward -> 1f
+            else -> (passed / (content - view)).coerceIn(0f, 1f)
+        }
         drawRoundRect(
             color.copy(alpha = alpha),
             topLeft = Offset(size.width - 4.dp.toPx(), (h - thumb) * frac),
