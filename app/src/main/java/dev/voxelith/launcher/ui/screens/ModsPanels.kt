@@ -208,7 +208,7 @@ internal fun ResultList(
                     item { Text(tr("Nothing found"), color = VxTextSecondary, modifier = Modifier.padding(vertical = 16.dp)) }
                 }
                 itemsIndexed(shown, key = { _, h -> h.id }) { i, h ->
-                    androidx.compose.foundation.layout.Box(Modifier.drumItem(listState, i)) {
+                    androidx.compose.foundation.layout.Box(Modifier.drumItem(listState, i + (if (source == 1) 1 else 0) + (if (error != null) 1 else 0))) {
                         HitCard(
                             hit = h, sec = sec, fav = favs.any { it.id == h.id },
                             installed = installed[h.id] == true, index = i, selected = h.id == selectedId,

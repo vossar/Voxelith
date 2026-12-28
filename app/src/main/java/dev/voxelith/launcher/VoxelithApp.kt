@@ -11,7 +11,14 @@ class VoxelithApp : Application(), coil.ImageLoaderFactory {
             if (android.os.Build.VERSION.SDK_INT >= 28) add(coil.decode.ImageDecoderDecoder.Factory())
             else add(coil.decode.GifDecoder.Factory())
             add(coil.decode.SvgDecoder.Factory())
-        }.build()
+        }
+            .okHttpClient {
+                okhttp3.OkHttpClient.Builder()
+                    .dispatcher(okhttp3.Dispatcher().apply { maxRequests = 64; maxRequestsPerHost = 32 })
+                    .build()
+            }
+            .respectCacheHeaders(false)
+            .build()
 
     override fun onCreate() {
         super.onCreate()

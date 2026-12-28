@@ -63,14 +63,16 @@ object ModrinthBrowse {
         c.readTimeout = 25000
         c.setRequestProperty("User-Agent", UA)
         c.setRequestProperty("Accept", "application/json")
+        var done = false
         try {
             val code = c.responseCode
             if (code !in 200..299) error("HTTP $code")
             val body = c.inputStream.bufferedReader().use { it.readText() }
             if (cacheIt) synchronized(cache) { cache[url] = body }
+            done = true
             return body
         } finally {
-            c.disconnect()
+            if (!done) c.disconnect()
         }
     }
 
