@@ -82,6 +82,14 @@ import java.util.Locale
 
 @Composable
 internal fun TopBar(st: BS, sec: Sec, installedCount: Int, wide: Boolean) {
+    androidx.compose.foundation.layout.Column {
+        TopBarRow(st, sec, installedCount, wide)
+        if (sec.type == "modpack") dev.voxelith.launcher.ui.tile.PackImportBar()
+    }
+}
+
+@Composable
+private fun TopBarRow(st: BS, sec: Sec, installedCount: Int, wide: Boolean) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             SECS.forEachIndexed { i, s ->

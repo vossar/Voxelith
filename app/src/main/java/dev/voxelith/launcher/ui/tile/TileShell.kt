@@ -115,6 +115,7 @@ fun TileShell(
     var programmatic by remember { mutableStateOf(false) }
     val builds = remember(version, VersionsRepo.revState.intValue) { tileBuilds(context) }
     InstallDoneDialog()
+    PackOverlay()
     dev.voxelith.launcher.terracotta.TerracottaVpnHost()
     val accName = Accounts.displayName(context, account)
 

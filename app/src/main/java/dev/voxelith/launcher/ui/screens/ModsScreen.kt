@@ -346,15 +346,7 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
 
     fun quickInstall(hit: BrowseHit, setStatus: (String) -> Unit) {
         if (hit.type == "modpack") {
-            scope.launch {
-                setStatus(tr("Loading…"))
-                val r = withContext(Dispatchers.IO) {
-                    runCatching { MrpackInstaller.install(context, hit.id, null, hit.iconUrl) { setStatus(it) } }
-                }
-                r.onSuccess { id ->
-                    dev.voxelith.launcher.versions.VersionsRepo.bump(); setStatus(tr("Installed: {0}", id)); installedIds[hit.id] = true; tick++; Unit
-                }.onFailure { setStatus(it.message ?: tr("Installation failed")) }
-            }
+            dev.voxelith.launcher.modpack.PackJob.fromBrowse(context, hit, null) { installedIds[hit.id] = true; tick++ }
             return
         }
         scope.launch {
@@ -381,15 +373,7 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
 
     fun installFile(hit: BrowseHit, f: FileVer) {
         if (hit.type == "modpack") {
-            scope.launch {
-                fileStatus[f.id] = tr("Loading…")
-                val r = withContext(Dispatchers.IO) {
-                    runCatching { MrpackInstaller.install(context, hit.id, f, hit.iconUrl) { fileStatus[f.id] = it } }
-                }
-                r.onSuccess { id ->
-                    dev.voxelith.launcher.versions.VersionsRepo.bump(); fileStatus[f.id] = tr("Installed: {0}", id); installedIds[hit.id] = true; tick++; Unit
-                }.onFailure { fileStatus[f.id] = it.message ?: tr("Error") }
-            }
+            dev.voxelith.launcher.modpack.PackJob.fromBrowse(context, hit, f) { installedIds[hit.id] = true; tick++ }
             return
         }
         scope.launch {

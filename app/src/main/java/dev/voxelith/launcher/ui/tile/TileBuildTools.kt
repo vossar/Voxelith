@@ -81,8 +81,6 @@ private fun MenuRow(v: ImageVector, label: String, color: Color = VxText, onClic
         Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(v, null, tint = color, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(12.dp))
         Text(label, color = color, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
     }
 }
@@ -131,7 +129,7 @@ fun BuildMenu(id: String, current: String, setVersion: (String) -> Unit, onDelet
                 if (step == 0) {
                     MenuRow(BuildIcons.Edit, "Rename") { name = id; step = 1 }
                     MenuRow(BuildIcons.Copy, "Copy") { name = ""; step = 2 }
-                    MenuRow(BuildIcons.Export, "Export build") { }
+                    MenuRow(BuildIcons.Export, "Export build") { onClose(); PackUi.export = id }
                     MenuRow(BuildIcons.Delete, "Delete", Color(0xFFF2625C)) { onClose(); onDelete() }
                 } else {
                     if (step == 2) Text("The copy gets version isolation turned on. \"All files\" also copies worlds, mods, resource packs and settings from the version folder.")

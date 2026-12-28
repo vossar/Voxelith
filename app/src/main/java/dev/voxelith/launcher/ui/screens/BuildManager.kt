@@ -227,6 +227,7 @@ private fun BmOverview(id: String, onDelete: (String) -> Unit) {
                     if (dev.voxelith.launcher.core.LaunchLog.exists(ctx, id)) logOpen = true
                     else Toast.makeText(ctx, tr("The log appears after this build is launched"), Toast.LENGTH_SHORT).show()
                 })
+                BmBtn(tr("Export build"), onClick = { dev.voxelith.launcher.ui.tile.PackUi.export = id })
                 BmBtn(tr("Delete build"), danger = true, onClick = { onDelete(id) })
             }
             if (vxEdit != 0) {
