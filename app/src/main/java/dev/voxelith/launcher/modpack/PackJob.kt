@@ -45,6 +45,9 @@ private class Pack(val format: String, val root: String) {
     var loaderVer = ""
     var ramMb = 0
     var jvmArgs = ""
+    var gameArgs = ""
+    var server = ""
+    var liteLoader = false
     var icon: String? = null
     var overrides = listOf<String>()
     val files = ArrayList<PackFile>()
@@ -66,13 +69,16 @@ object PackJob {
     var askName by mutableStateOf<String?>(null)
         private set
     val stages = mutableStateListOf<String>()
+    var hasArgs by mutableStateOf(false)
+        private set
+    private var withArgs = true
     private var answer: CompletableDeferred<String>? = null
     private var stop = false
     private var owns = false
 
     private val HOSTS = setOf("cdn.modrinth.com", "github.com", "raw.githubusercontent.com", "gitlab.com", "edge.forgecdn.net", "mediafilez.forgecdn.net")
 
-    fun setName(name: String) { askName = null; answer?.complete(name) }
+    fun setName(name: String, args: Boolean) { withArgs = args; askName = null; answer?.complete(name) }
 
     fun cancel() {
         stop = true
@@ -158,7 +164,7 @@ object PackJob {
                 "fabric", "fabric-loader", "net.fabricmc.fabric-loader" -> "fabric"
                 "quilt", "quilt-loader", "org.quiltmc.quilt-loader" -> "quilt"
                 "optifine" -> "optifine"
-                "liteloader", "com.mumfrey.liteloader" -> error(tr("LiteLoader packs are not supported"))
+                "liteloader", "com.mumfrey.liteloader" -> { p.liteLoader = true; return }
                 else -> return
             }
             if (p.loader == null || p.loader == "optifine") { p.loader = l; p.loaderVer = ver }
@@ -173,6 +179,7 @@ object PackJob {
                 j.o("launchInfo")?.let { l ->
                     p.ramMb = l.s("minMemory")?.toIntOrNull() ?: 0
                     p.jvmArgs = l.a("javaArgument").joinToString(" ") { it.asString }
+                    p.gameArgs = l.a("launchArgument").joinToString(" ") { it.asString }
                 }
                 p.overrides = listOf("overrides/")
             }
@@ -210,6 +217,7 @@ object PackJob {
                     text(e).lines().forEach { if ('=' in it) cfg[it.substringBefore('=').trim()] = it.substringAfter('=').trim() }
                 }
                 p.name = cfg["name"] ?: p.name
+                p.server = cfg["JoinServerOnLaunchAddress"] ?: ""
                 if (cfg["OverrideJavaArgs"] == "true") p.jvmArgs = cfg["JvmArgs"] ?: ""
                 if (cfg["OverrideMemory"] == "true") p.ramMb = cfg["MaxMemAlloc"]?.toIntOrNull() ?: 0
                 p.overrides = listOf(".minecraft/", "minecraft/")
@@ -239,6 +247,14 @@ object PackJob {
         }
     }
 
+    private fun serverArgs(p: Pack): String {
+        if (p.server.isBlank()) return ""
+        val v = p.mc.split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
+        if (v[0] > 1 || v.getOrElse(1) { 0 } >= 20) return "--quickPlayMultiplayer ${p.server}"
+        val port = p.server.substringAfter(':', "")
+        return "--server " + p.server.substringBefore(':') + if (port.isEmpty()) "" else " --port $port"
+    }
+
     private fun inside(root: File, f: File) = f.canonicalPath.startsWith(root.canonicalPath + File.separator)
 
     private fun install(ctx: Context, packFile: File, iconUrl: String?): String = ZipFile(packFile).use { zip ->
@@ -246,7 +262,8 @@ object PackJob {
         val p = parse(zip)
         title = p.name.ifBlank { title }
         val clean = title.filter { it !in "\\/:*?\"<>|" && it.code >= 32 }.trim()
-        val suggested = (p.mc + (p.loader?.let { "-$it" } ?: "") + " " + clean).trim().take(60).trimEnd('.', ' ')
+        val suggested = clean.ifBlank { p.mc }.take(100).trimEnd('.', ' ')
+        hasArgs = p.gameArgs.isNotBlank() || p.server.isNotBlank()
         stage(tr("Waiting for the build name…"))
         val wait = CompletableDeferred<String>()
         answer = wait
@@ -298,8 +315,10 @@ object PackJob {
                 it.isolation = SettingState.ENABLE
                 if (p.ramMb > 0) it.ramMb = minOf(p.ramMb, maxRam)
                 if (p.jvmArgs.isNotBlank()) it.jvmArgs = p.jvmArgs
+                if (withArgs) it.gameArgs = listOf(p.gameArgs, serverArgs(p)).filter { a -> a.isNotBlank() }.joinToString(" ")
             })
 
+            BuildInfo.mark(dir, p.mc, p.loader ?: "", p.loaderVer)
             resolveCf(p)
             val missing = downloadFiles(dir, p)
 
@@ -324,6 +343,7 @@ object PackJob {
             if (p.summary.isNotBlank()) VersionMeta.setDescription(ctx, name, p.summary.take(200))
             partial.delete()
             detail = if (missing.isEmpty()) detail else tr("Not downloaded: {0}", missing.joinToString(", "))
+            if (p.liteLoader) detail = (detail + "\n" + tr("LiteLoader was not installed (ZL2 does not install it either)")).trim()
             done = true
             name
         } finally {

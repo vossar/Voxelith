@@ -2,6 +2,7 @@ package dev.voxelith.launcher.ui.tile
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,6 +35,11 @@ import dev.voxelith.launcher.modpack.PackExport
 import dev.voxelith.launcher.modpack.PackJob
 import dev.voxelith.launcher.modpack.PackType
 import dev.voxelith.launcher.ui.*
+import dev.voxelith.launcher.ui.engine.TileSlider
+import dev.voxelith.launcher.ui.screens.DlSnap
+import dev.voxelith.launcher.ui.screens.InstStage
+import dev.voxelith.launcher.ui.screens.InstStageRow
+import dev.voxelith.launcher.ui.screens.dlLine
 import dev.voxelith.launcher.versions.DlCtl
 import dev.voxelith.launcher.versions.VersionMeta
 import dev.voxelith.launcher.versions.VersionRename
@@ -72,11 +78,11 @@ private fun Win(title: String, onDismiss: () -> Unit, content: @Composable Colum
     }
 
 @Composable
-private fun Field(label: String, value: String, onChange: (String) -> Unit) {
+private fun Field(label: String, value: String, lines: Int = 1, onChange: (String) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         T(label, VxTextSecondary, 11)
         BasicTextField(
-            value, onChange, singleLine = true,
+            value, onChange, singleLine = lines == 1, minLines = lines,
             textStyle = TextStyle(color = VxText, fontSize = 13.sp, fontFamily = FontFamily.Monospace),
             cursorBrush = SolidColor(VxGreen),
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(VxSurface2).padding(8.dp)
@@ -93,7 +99,7 @@ fun PackImportBar() {
         if (uri != null) PackJob.fromUri(ctx, uri)
     }
     Row(Modifier.fillMaxWidth()) {
-        if (PackJob.running) B(tr("installing… (open)")) { PackJob.shown = true }
+        if (PackJob.running) { if (!PackJob.shown) B(tr("installing… (open)")) { PackJob.shown = true } }
         else B(tr("+ import build")) { hint = true }
     }
     if (hint) Win(tr("import build"), { hint = false }) {
@@ -111,44 +117,77 @@ fun PackImportBar() {
 }
 
 @Composable
-private fun PackProgress() {
-    if (!PackJob.shown) return
+fun PackInstallScreen(modifier: Modifier) {
     val ctx = LocalContext.current
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(PackJob.running) { while (PackJob.running) { delay(300); tick++ } }
+    val dl = remember(tick) { DlSnap(DlCtl.done, DlCtl.total, DlCtl.speed) }
     val ask = PackJob.askName
-    Win(PackJob.title, { if (ask == null) PackJob.shown = false }) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+    androidx.activity.compose.BackHandler { PackJob.shown = false }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TileTagBtn("[<] back", false, pad = 8) { PackJob.shown = false }
+            Spacer(Modifier.width(6.dp))
+            Text(tr("Installing · {0}", PackJob.title), color = VxText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        val sc = rememberScrollState()
+        LaunchedEffect(PackJob.stages.size, ask, PackJob.result) {
+            delay(150) // дать новому блоку разложиться
+            sc.animateScrollTo(sc.maxValue, tween(600))
+        }
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(sc), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             PackJob.stages.forEachIndexed { i, s ->
-                val now = PackJob.running && i == PackJob.stages.lastIndex
-                T((if (now) "> " else if (PackJob.failed && i == PackJob.stages.lastIndex) "x " else "✓ ") + s, if (now) VxText else VxTextSecondary)
+                val last = i == PackJob.stages.lastIndex
+                val now = last && PackJob.running
+                val bad = last && !PackJob.running && PackJob.failed
+                val pct = if (now && dl.total > 0L) (dl.done.toFloat() / dl.total).coerceIn(0f, 1f) else -1f
+                InstStageRow(InstStage("p$i", s, pct, !now && !bad, bad, if (now) PackJob.detail else ""), now)
             }
             if (ask != null) {
                 var name by remember(ask) { mutableStateOf(ask) }
+                var args by remember(ask) { mutableStateOf(true) }
                 val problem = VersionRename.check(ctx, "", name)
-                Spacer(Modifier.height(8.dp))
-                Field(tr("Build name (keep the version and loader in it)"), name) { name = it }
+                Field(tr("Build name"), name) { name = it }
                 problem?.let { T(it, Color(0xFFFF5C5C)) }
-                B("ok", enabled = problem == null) { PackJob.setName(name) }
+                B((if (args) "x" else " ") + " " + tr("transfer game arguments")) { args = !args }
+                if (!PackJob.hasArgs) T(tr("This modpack has no game arguments"), VxTextMuted, 11)
+                B("ok", enabled = problem == null) { PackJob.setName(name, args) }
             }
             PackJob.result?.let { T(it, if (PackJob.failed) Color(0xFFFF5C5C) else VxGreen) }
         }
-        if (PackJob.running) {
-            key(tick) {
-                if (DlCtl.total > 0L) {
-                    val f = (DlCtl.done.toFloat() / DlCtl.total).coerceIn(0f, 1f)
-                    val n = (f * 24).toInt()
-                    T("[" + "#".repeat(n) + "-".repeat(24 - n) + "] " + (f * 100).toInt() + "%", VxGreen)
-                }
-            }
-            T(PackJob.detail, VxTextSecondary, 11)
+        if (PackJob.running && dl.total > 0L) {
+            val frac = (dl.done.toFloat() / dl.total).coerceIn(0f, 1f)
+            val n = (frac * 24).toInt()
+            Text("[" + "#".repeat(n) + "-".repeat(24 - n) + "] " + (frac * 100).toInt() + "%", color = VxGreen, fontSize = 12.sp)
+            // мелкие значения это счётчик файлов или проценты, а не байты
+            if (dl.total > 100_000L) Text(dlLine(dl), color = VxTextSecondary, fontSize = 11.sp)
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            if (PackJob.running) {
-                B(tr("cancel"), Color(0xFFFF5C5C)) { PackJob.cancel() }
-                if (ask == null) B(tr("hide"), VxTextSecondary) { PackJob.shown = false }
-            } else B("ok") { PackJob.shown = false }
-        }
+        if (PackJob.running) TileTagBtn("[ cancel ]", false, pad = 8) { PackJob.cancel() }
+        else TileTagBtn("[ ok ]", false, pad = 8) { PackJob.shown = false }
+    }
+}
+
+private val ALIAS = mapOf(
+    "config" to "Mod config folder", "mods" to "Mods folder", "saves" to "Worlds folder",
+    "resourcepacks" to "Resource pack folder", "shaderpacks" to "Shader folder", "options.txt" to "Game settings"
+)
+
+@Composable
+private fun Toggle(title: String, on: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(VxSurface).clickable(onClick = onClick).padding(10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        T(title, VxText, 12, Modifier.weight(1f))
+        T(if (on) "[x]" else "[ ]", if (on) VxGreen else VxTextMuted, 13)
+    }
+}
+
+@Composable
+private fun Hint(text: String) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).border(1.dp, VxSurface3, RoundedCornerShape(6.dp)).padding(10.dp)) {
+        T("? " + tr("Tip"), VxGreen, 12)
+        T(text, VxTextSecondary, 11)
     }
 }
 
@@ -185,7 +224,7 @@ private fun scan(root: File, id: String, shared: Boolean): List<Node> {
 }
 
 @Composable
-private fun ExportWindow(id: String) {
+fun PackExportScreen(id: String) {
     val ctx = LocalContext.current
     val scope = InstallNotice.scope
     var step by remember { mutableStateOf(0) }
@@ -198,13 +237,22 @@ private fun ExportWindow(id: String) {
     val open = remember { mutableStateMapOf<String, Boolean>() }
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    DisposableEffect(id) { onDispose { if (PackUi.export == id) PackUi.export = null } }
+    androidx.activity.compose.BackHandler { if (!busy) { if (step == 1 || step == 2) step-- else PackUi.export = null } }
+    val maxRam = remember {
+        val m = android.app.ActivityManager.MemoryInfo()
+        (ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(m)
+        (m.totalMem / 1048576L).toInt()
+    }
 
     LaunchedEffect(id) {
         val r = withContext(Dispatchers.IO) {
-            val d = PackExport.detect(ctx, id)
+            VersionsRepo.gameRoot(ctx)
+            val d = PackExport.detect(id)
             val cfg = VersionConfigStore.load(ctx, id)
             val i = ExportInfo(id, d[0], d[1], d[2], if (cfg.ramMb > 0) cfg.ramMb.toString() else "", cfg.jvmArgs)
             i.summary = VersionMeta.description(ctx, id)
+            i.gameArgs = cfg.gameArgs
             val game = VersionsRepo.gameDir(ctx, id)
             i to scan(game, id, game == VersionsRepo.gameRoot(ctx))
         }
@@ -228,9 +276,12 @@ private fun ExportWindow(id: String) {
         }
     }
 
-    Win(tr("Export build") + " · $id", { if (!busy) PackUi.export = null }) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        T(tr("Export build") + if (step > 0) " · " + type.label else "", size = 14)
         val i = info
-        if (i == null || loading) { T(tr("Loading…")); return@Win }
+        if (i == null || loading) { T(tr("Loading…")); return@Column }
+        val needAuthor = type != PackType.MODRINTH
+        val valid = rev >= 0 && i.name.isNotBlank() && i.version.isNotBlank() && (!needAuthor || i.author.isNotBlank())
         when (step) {
             0 -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 T(tr("Before exporting make sure the build launches without errors, is a stable release, and contains nothing that may not be shared or breaks the EULA."), VxTextSecondary, 11)
@@ -244,40 +295,68 @@ private fun ExportWindow(id: String) {
             }
             1 -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val r = rev
-                Field(tr("Name") + " *", i.name) { i.name = it; rev = r + 1 }
-                Field(tr("Pack version") + " *", i.version) { i.version = it; rev = r + 1 }
-                Field("Minecraft *", i.mc) { i.mc = it; rev = r + 1 }
-                Field(tr("Loader (fabric, quilt, forge, neoforge, empty)"), i.loader) { i.loader = it.trim().lowercase(); rev = r + 1 }
-                Field(tr("Loader version"), i.loaderVer) { i.loaderVer = it; rev = r + 1 }
-                if (type != PackType.MODRINTH) {
-                    Field(tr("Author"), i.author) { i.author = it; rev = r + 1 }
-                    Field(tr("Minimum memory, MB"), i.ramMb) { i.ramMb = it.filter(Char::isDigit); rev = r + 1 }
+                fun changed() { rev = r + 1 }
+                T("Minecraft " + i.mc + if (i.loader.isEmpty()) "" else " · " + i.loader + " " + i.loaderVer, VxTextMuted, 11)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Card(Modifier.weight(1.6f)) { Field(tr("Name"), i.name) { i.name = it; changed() }; Empty(i.name) }
+                    Card(Modifier.weight(1f)) { Field(tr("Pack version"), i.version) { i.version = it; changed() }; Empty(i.version) }
                 }
-                if (type != PackType.CURSEFORGE) Field(tr("Description"), i.summary) { i.summary = it; rev = r + 1 }
+                if (needAuthor) Card { Field(tr("Author"), i.author) { i.author = it; changed() }; Empty(i.author) }
+                if (type != PackType.CURSEFORGE) Card {
+                    Field(tr("Description"), i.summary, lines = 3) { i.summary = it; changed() }
+                    T(tr("Describe your build or write a changelog (Markdown is supported)"), VxTextMuted, 10)
+                }
                 if (type == PackType.MCBBS) {
-                    Field(tr("Game arguments"), i.gameArgs) { i.gameArgs = it; rev = r + 1 }
-                    Field(tr("Java arguments"), i.jvmArgs) { i.jvmArgs = it; rev = r + 1 }
-                    Field(tr("Website"), i.url) { i.url = it; rev = r + 1 }
-                    Field(tr("File API address"), i.fileApi) { i.fileApi = it; rev = r + 1 }
-                    B((if (i.forceUpdate) "x" else " ") + " " + tr("force update")) { i.forceUpdate = !i.forceUpdate; rev = r + 1 }
+                    Card { Field(tr("Game arguments"), i.gameArgs) { i.gameArgs = it; changed() } }
+                    Card { Field(tr("Java arguments"), i.jvmArgs) { i.jvmArgs = it; changed() } }
+                    Card { Field(tr("Website"), i.url) { i.url = it; changed() } }
                 }
-                if (type == PackType.MODRINTH) B((if (i.remote) "x" else " ") + " " + tr("link files from Modrinth")) { i.remote = !i.remote; rev = r + 1 }
-                if (type != PackType.MCBBS) B((if (i.remoteCf) "x" else " ") + " " + tr("link files from CurseForge")) { i.remoteCf = !i.remoteCf; rev = r + 1 }
-            }
-            2 -> LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
-                items(nodes.filter { n -> n.rel.split('/').dropLast(1).runningReduce { a, b -> "$a/$b" }.all { open[it] == true } }, key = { it.rel }) { n ->
-                    val on = n.files.count { picked[it] == true }
-                    val mark = if (on == 0) "[ ]" else if (on == n.files.size) "[x]" else "[-]"
-                    Row(Modifier.fillMaxWidth().padding(start = (n.depth * 14).dp), verticalAlignment = Alignment.CenterVertically) {
-                        T(mark, if (on > 0) VxGreen else VxTextMuted, 13,
-                            Modifier.clickable { val v = on != n.files.size; n.files.forEach { picked[it] = v } }.padding(6.dp))
-                        Text(
-                            (if (n.dir) (if (open[n.rel] == true) "v " else "> ") + n.name + "/" else n.name),
-                            color = if (n.dir) VxText else VxTextSecondary, fontSize = 12.sp, fontFamily = FontFamily.Monospace,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f).clickable(enabled = n.dir) { open[n.rel] = open[n.rel] != true }.padding(vertical = 6.dp)
-                        )
+                if (needAuthor) Card {
+                    val ram = i.ramMb.toIntOrNull() ?: 0
+                    T(tr("Minimum memory"), VxTextSecondary, 11)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.weight(1f)) {
+                            TileSlider(ram.toFloat(), 0f..maxRam.toFloat(), 0, { i.ramMb = (it.toInt() / 128 * 128).toString(); changed() }, {})
+                        }
+                        T("[ ${ram}MB ]", VxGreen, 12)
                     }
+                }
+                if (type == PackType.MODRINTH) {
+                    Toggle(tr("Load key resources from {0}", "Modrinth"), i.remote) { i.remote = !i.remote; changed() }
+                    Toggle(tr("Include remote CurseForge resources in the build"), i.remoteCf) { i.remoteCf = !i.remoteCf; changed() }
+                }
+                if (type == PackType.CURSEFORGE) Toggle(tr("Load key resources from {0}", "CurseForge"), i.remoteCf) { i.remoteCf = !i.remoteCf; changed() }
+                if (type == PackType.MODRINTH) Hint(tr("The launcher will look for your mods, resource packs and shaders on Modrinth and CurseForge and put links instead of the files, so the build gets smaller. Disabled mods are included as optional."))
+                if (type == PackType.CURSEFORGE) Hint(tr("The launcher will look for your mods, resource packs and shaders on CurseForge and put links instead of the files, so the build gets smaller."))
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    B(tr("select files"), enabled = valid) { step = 2 }
+                }
+            }
+            2 -> Column(Modifier.weight(1f).fillMaxWidth()) {
+                T(tr("Contents to pack"), VxText, 13)
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 44.dp)) {
+                        items(nodes.filter { n -> n.rel.split('/').dropLast(1).runningReduce { a, b -> "$a/$b" }.all { open[it] == true } }, key = { it.rel }) { n ->
+                            val on = n.files.count { picked[it] == true }
+                            val mark = if (on == 0) "[ ]" else if (on == n.files.size) "[x]" else "[-]"
+                            val alias = if (n.depth == 0) ALIAS[n.name] else null
+                            Row(Modifier.fillMaxWidth().padding(start = (n.depth * 18).dp), verticalAlignment = Alignment.CenterVertically) {
+                                T(if (!n.dir) " " else if (open[n.rel] == true) "v" else ">", VxTextSecondary, 13,
+                                    Modifier.width(26.dp).clickable(enabled = n.dir) { open[n.rel] = open[n.rel] != true }.padding(vertical = 8.dp, horizontal = 6.dp))
+                                T(mark, if (on > 0) VxGreen else VxTextMuted, 13,
+                                    Modifier.clickable { val v = on != n.files.size; n.files.forEach { picked[it] = v } }.padding(horizontal = 6.dp, vertical = 8.dp))
+                                Row(Modifier.weight(1f).clickable(enabled = n.dir) { open[n.rel] = open[n.rel] != true }.padding(vertical = 8.dp, horizontal = 4.dp)) {
+                                    if (alias != null) T(tr(alias) + "  ", VxTextMuted, 12)
+                                    Text(n.name, color = VxText, fontSize = 12.sp, fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                        }
+                    }
+                    val any = picked.values.any { it }
+                    T("[ " + tr("export to") + " ]", if (any) VxBackground else VxTextMuted, 13,
+                        Modifier.align(Alignment.BottomEnd).clip(RoundedCornerShape(6.dp)).background(if (any) VxGreen else VxSurface2)
+                            .clickable(enabled = any) { save.launch(i.name.replace('/', '_') + "." + type.ext) }
+                            .padding(horizontal = 14.dp, vertical = 10.dp))
                 }
             }
             else -> Column(Modifier.weight(1f)) { T(status, if (busy) VxText else VxGreen) }
@@ -285,16 +364,15 @@ private fun ExportWindow(id: String) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             if (step == 1 || step == 2) B(tr("back"), VxTextSecondary) { step-- }
             if (!busy) B(tr(if (step == 3) "close" else "cancel"), VxTextSecondary) { PackUi.export = null }
-            if (step == 1) B(tr("files"), enabled = rev >= 0 && i.name.isNotBlank() && i.version.isNotBlank() && i.mc.isNotBlank()) { step = 2 }
-            if (step == 2) B(tr("export"), enabled = picked.values.any { it }) {
-                save.launch(i.name.replace('/', '_') + "." + type.ext)
-            }
         }
     }
 }
 
 @Composable
-fun PackOverlay() {
-    PackProgress()
-    PackUi.export?.let { id -> key(id) { ExportWindow(id) } }
+private fun Card(modifier: Modifier = Modifier.fillMaxWidth(), content: @Composable ColumnScope.() -> Unit) =
+    Column(modifier.clip(RoundedCornerShape(6.dp)).background(VxSurface).padding(8.dp), content = content)
+
+@Composable
+private fun Empty(value: String) {
+    if (value.isBlank()) T(tr("Cannot be empty!"), Color(0xFFFF5C5C), 11)
 }

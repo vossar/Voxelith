@@ -171,7 +171,7 @@ internal object HubCache {
 }
 
 internal fun loaderIdOf(id: String): String? {
-    val l = id.lowercase()
+    val l = dev.voxelith.launcher.modpack.BuildInfo.hint(id).lowercase()
     return when {
         "neoforge" in l -> "neoforge"
         "quilt" in l -> "quilt"
@@ -232,7 +232,7 @@ internal class BS(startMc: String, startLoader: String?) {
 fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -> Unit = {}) {
     val scope = rememberCoroutineScope()
     val gameVersion = remember { Prefs.version }
-    val gameMc = remember { if (Regex("^(rd-|c0|inf-|[ab]\\d)").containsMatchIn(gameVersion)) "" else (Regex("\\d+\\.\\d+(\\.\\d+)?").find(gameVersion)?.value ?: "") }
+    val gameMc = remember { if (Regex("^(rd-|c0|inf-|[ab]\\d)").containsMatchIn(gameVersion)) "" else (Regex("\\d+\\.\\d+(\\.\\d+)?").find(dev.voxelith.launcher.modpack.BuildInfo.hint(gameVersion))?.value ?: "") }
     val gameLoader = remember { loaderIdOf(gameVersion) }
     val st = remember { BS(gameMc, gameLoader) }
     val sec = SECS[st.section]
@@ -520,6 +520,7 @@ fun ModsScreen(context: Context, instanceId: String, onSelectVersion: (String) -
                 ) { _ ->
                 when {
                     sec.type == "version" -> VersionsPane(sec, onSelectVersion, Modifier.fillMaxSize().vxEdit("mods.versions", tr("Version list")))
+                    sec.type == "modpack" && dev.voxelith.launcher.modpack.PackJob.shown -> dev.voxelith.launcher.ui.tile.PackInstallScreen(Modifier.fillMaxSize())
                     st.tab == 1 -> InstalledPane(context, instanceId, sec, tick, Modifier.fillMaxSize().vxEdit("mods.installed", tr("Installed items"))) { tick++ }
                     detailFull -> detailPanel(Modifier.fillMaxSize())
                     wide -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -553,7 +554,7 @@ internal fun currentMc(c: Context): String {
         val json = File(VersionsRepo.gameRoot(c), "versions/$id/$id.json").readText()
         com.google.gson.JsonParser.parseString(json).asJsonObject.get("inheritsFrom")?.asString
     }.getOrNull()
-    val name = parent ?: id
+    val name = parent ?: dev.voxelith.launcher.modpack.BuildInfo.hint(id)
     val mc = Regex("(?<![\\d.])(1\\.\\d+(\\.\\d+)?|[2-9]\\d\\.\\d+(\\.\\d+)?)")
     val all = mc.findAll(name).toList()
     return (all.firstOrNull { it.range.first == 0 } ?: all.lastOrNull())?.value ?: ""

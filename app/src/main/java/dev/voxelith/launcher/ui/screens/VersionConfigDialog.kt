@@ -196,6 +196,7 @@ fun VersionConfigBody(
         )
     }
 
+    var gameArgs by remember(versionId) { mutableStateOf(original.gameArgs) }
     var vkDriver by remember(versionId) { mutableStateOf(original.vulkanDriver) }
     var vibrateMs by remember(versionId) { mutableIntStateOf(original.touchVibrateMs) }
     var vibrateKind by remember(versionId) { mutableStateOf(original.touchVibrateKind) }
@@ -260,6 +261,8 @@ fun VersionConfigBody(
 
                 jvmArgs =
                     jvmArgs,
+
+                gameArgs = gameArgs,
 
                 isolation =
                     isolation,
@@ -582,6 +585,14 @@ if (LocalTile.current) {
                             tr("Empty = global JVM arguments")
                         )
                     }
+                )
+
+                VxField(
+                    value = gameArgs,
+                    onValueChange = { gameArgs = it; save() },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(tr("Game arguments")) },
+                    supportingText = { Text(tr("Added to the end of the game launch")) }
                 )
 
                 Text(

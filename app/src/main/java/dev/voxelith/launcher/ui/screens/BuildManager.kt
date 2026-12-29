@@ -70,13 +70,13 @@ import dev.voxelith.launcher.ui.components.*
 import java.io.File
 
 private fun bmLoader(id: String): String = when {
-    "legacy-fabric" in id -> "legacy-fabric"
-    "neoforge" in id -> "neoforge"
-    "quilt" in id -> "quilt"
-    "fabric" in id -> "fabric"
-    "forge" in id -> "forge"
-    "optifine" in id -> "optifine"
-    "cleanroom" in id -> "cleanroom"
+    "legacy-fabric" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "legacy-fabric"
+    "neoforge" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "neoforge"
+    "quilt" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "quilt"
+    "fabric" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "fabric"
+    "forge" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "forge"
+    "optifine" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "optifine"
+    "cleanroom" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "cleanroom"
     else -> ""
 }
 
@@ -103,7 +103,7 @@ fun BuildManagerDialog(versionId: String, onDelete: (String) -> Unit, onDismiss:
                     Modifier.width(if (LocalTile.current) 132.dp else 112.dp).fillMaxHeight().vxEdit("bm.rail", tr("Manager rail")).verticalScroll(rememberScrollState()).padding(vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    titles.forEachIndexed { i, t -> BmRail(t, glyphs[i], tab == i) { tab = i } }
+                    titles.forEachIndexed { i, t -> BmRail(t, glyphs[i], tab == i) { tab = i; dev.voxelith.launcher.ui.tile.PackUi.export = null } }
                 }
                 Column(Modifier.weight(1f).fillMaxHeight().padding(end = 14.dp, top = 12.dp, bottom = 12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -115,7 +115,8 @@ fun BuildManagerDialog(versionId: String, onDelete: (String) -> Unit, onDismiss:
                     }
                     Spacer(Modifier.height(8.dp))
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        AnimatedContent(tab, transitionSpec = {
+                        if (dev.voxelith.launcher.ui.tile.PackUi.export == versionId) dev.voxelith.launcher.ui.tile.PackExportScreen(versionId)
+                        else AnimatedContent(tab, transitionSpec = {
     val up = targetState > initialState
     (fadeIn(tween(220, delayMillis = 70)) + slideInVertically(tween(260)) { if (up) it / 14 else -it / 14 }) togetherWith
         (fadeOut(tween(110)) + slideOutVertically(tween(200)) { if (up) -it / 14 else it / 14 })

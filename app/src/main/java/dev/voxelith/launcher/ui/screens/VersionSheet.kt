@@ -51,7 +51,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private class InstStage(
+internal class InstStage(
     val key: String, val label: String, val pct: Float,
     val done: Boolean, val failed: Boolean = false, val detail: String = ""
 )
@@ -102,11 +102,11 @@ private fun finishStages(list: MutableList<InstStage>, id: String) {
     dev.voxelith.launcher.ui.tile.InstallNotice.done = id
 }
 
-private data class DlSnap(val done: Long, val total: Long, val speed: Long)
+internal data class DlSnap(val done: Long, val total: Long, val speed: Long)
 
 private fun fmtMb(b: Long) = String.format(java.util.Locale.US, "%.1f", b / 1048576.0) + " MB"
 
-private fun dlLine(s: DlSnap): String {
+internal fun dlLine(s: DlSnap): String {
     val sp = if (s.speed > 0) "  ·  " + String.format(java.util.Locale.US, "%.2f", s.speed / 1048576.0) + " MB/s" else ""
     val eta = if (s.speed > 0 && s.total > s.done) {
         val sec = (s.total - s.done) / s.speed
@@ -116,7 +116,7 @@ private fun dlLine(s: DlSnap): String {
 }
 
 @Composable
-private fun InstStageRow(s: InstStage, active: Boolean) {
+internal fun InstStageRow(s: InstStage, active: Boolean) {
     val spin by produceState("|") {
         val f = "|/-\\"
         var i = 0
@@ -782,13 +782,13 @@ private fun LoaderChip(e: LEntry, selected: Boolean, subColor: Color, onClick: (
 @Composable
 fun OwnBuildCard(id: String, selected: Boolean, onClick: () -> Unit) {
     val icon = when {
-        "legacy-fabric" in id -> "legacy-fabric"
-        "neoforge" in id -> "neoforge"
-        "quilt" in id -> "quilt"
-        "fabric" in id -> "fabric"
-        "forge" in id -> "forge"
-        "optifine" in id -> "optifine"
-        "cleanroom" in id -> "cleanroom"
+        "legacy-fabric" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "legacy-fabric"
+        "neoforge" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "neoforge"
+        "quilt" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "quilt"
+        "fabric" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "fabric"
+        "forge" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "forge"
+        "optifine" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "optifine"
+        "cleanroom" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "cleanroom"
         else -> ""
     }
     val shape = RoundedCornerShape(16.dp)

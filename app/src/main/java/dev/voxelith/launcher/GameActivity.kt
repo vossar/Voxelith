@@ -541,7 +541,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
             dev.voxelith.launcher.core.LaunchLog.begin(this, id)
             dev.voxelith.launcher.controls.HotbarCfg.optionsFile = java.io.File(effGameDir, "options.txt")
             runCatching {
-                if (id.contains("forge", ignoreCase = true)) {
+                if (dev.voxelith.launcher.modpack.BuildInfo.hint(id).contains("forge", ignoreCase = true)) {
                     val cfg = File(effGameDir, "config").also { it.mkdirs() }
                     val sp = File(cfg, "splash.properties")
                     val txt = if (sp.isFile) sp.readText() else ""
@@ -1108,6 +1108,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
             ) { log(it) }
             val cmd = jvmCmd.args
             val mainClass = jvmCmd.mainClass
+            cmd.addAll(dev.voxelith.launcher.instances.VersionConfigStore.load(this, id).gameArgs.split(Regex("\\s+")).filter { it.isNotBlank() })
             if (sfpewLib != null) {
                 cmd.removeAll { it.startsWith("-Dorg.lwjgl.opengl.libname=") }
                 cmd.add(1, "-Dorg.lwjgl.opengl.libname=$sfpewLib")
@@ -1212,7 +1213,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
                     val lines = if (of.exists()) of.readLines() else emptyList()
                     if (lines.none { it.startsWith("lang:") }) {
                         val loc = java.util.Locale.getDefault()
-                        val minor = Regex("(?<![\\d.])1\\.(\\d+)").find(Prefs.version)?.groupValues?.get(1)?.toIntOrNull()
+                        val minor = Regex("(?<![\\d.])1\\.(\\d+)").find(dev.voxelith.launcher.modpack.BuildInfo.hint(Prefs.version))?.groupValues?.get(1)?.toIntOrNull()
                         val country = if (minor != null && minor <= 10) loc.country.uppercase(java.util.Locale.ROOT)
                             else loc.country.lowercase(java.util.Locale.ROOT)
                         of.writeText((lines + "lang:${loc.language}_$country").joinToString("\n") + "\n")

@@ -25,6 +25,9 @@ data class VersionConfig(
     @SerializedName("jvmArgs")
     var jvmArgs: String = "",
 
+    @SerializedName("gameArgs")
+    var gameArgs: String = "",
+
     // ZL2-style state
     @SerializedName("isolation")
     var isolation: SettingState = SettingState.FOLLOW_GLOBAL,

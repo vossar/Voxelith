@@ -76,6 +76,9 @@ object VersionConfigStore {
                         ?.asString
                         ?: "",
 
+                gameArgs =
+                    obj.get("gameArgs")?.takeUnless { it.isJsonNull }?.asString ?: "",
+
                 jvmArgs =
                     obj.get("jvmArgs")
                         ?.takeUnless { it.isJsonNull }

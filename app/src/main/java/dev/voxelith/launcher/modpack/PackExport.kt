@@ -3,12 +3,10 @@ package dev.voxelith.launcher.modpack
 import android.content.Context
 import android.net.Uri
 import com.google.gson.GsonBuilder
-import com.google.gson.JsonParser
 import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.versions.VersionsRepo
 import java.io.File
 import java.util.zip.ZipEntry
-import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 enum class PackType(val label: String, val ext: String, val hint: String) {
@@ -20,7 +18,7 @@ enum class PackType(val label: String, val ext: String, val hint: String) {
 class ExportInfo(
     var name: String, var mc: String, var loader: String, var loaderVer: String, var ramMb: String, var jvmArgs: String
 ) {
-    var version = "1.0.0"
+    var version = "1.0"
     var author = ""
     var summary = ""
     var gameArgs = ""
@@ -34,28 +32,9 @@ class ExportInfo(
 object PackExport {
     private val REMOTE_DIRS = listOf("mods/", "resourcepacks/", "shaderpacks/")
 
-    /** Версия игры и загрузчик по json и jar сборки; пользователь может поправить в окне. */
-    fun detect(c: Context, id: String): List<String> {
-        val dir = File(VersionsRepo.gameRoot(c), "versions/$id")
-        val json = runCatching { File(dir, "$id.json").readText() }.getOrDefault("")
-        fun find(re: String) = Regex(re).find(json)?.groupValues?.get(1)
-        val mc = runCatching {
-            ZipFile(File(dir, "$id.jar")).use { z ->
-                JsonParser.parseString(z.getInputStream(z.getEntry("version.json")).bufferedReader().readText()).asJsonObject.s("id")
-            }
-        }.getOrNull()
-            ?: find("net\\.fabricmc:intermediary:([^\"]+)\"")
-            ?: find("net\\.minecraftforge:(?:forge|fmlloader):([0-9.]+)-")
-            ?: Regex("\\d+\\.\\d+(\\.\\d+)?").find(id)?.value ?: id
-        val found = listOf(
-            "fabric" to find("net\\.fabricmc:fabric-loader:([^\"]+)\""),
-            "quilt" to find("org\\.quiltmc:quilt-loader:([^\"]+)\""),
-            "neoforge" to (find("--fml\\.neoForgeVersion\"\\s*,\\s*\"([^\"]+)\"") ?: find("net\\.neoforged:neoforge:([^\":]+)")),
-            "forge" to (find("--fml\\.forgeVersion\"\\s*,\\s*\"([^\"]+)\"") ?: find("net\\.minecraftforge:(?:forge|fmlloader):[0-9.]+-([^\":-]+)")),
-            "optifine" to find("optifine:OptiFine:[0-9.]+_([^\"]+)\"")
-        ).firstOrNull { it.second != null }
-        return listOf(mc, found?.first ?: "", found?.second ?: "")
-    }
+    /** Версия игры, загрузчик и версия загрузчика. */
+    fun detect(id: String): List<String> =
+        BuildInfo.of(id)?.let { listOf(it.mc, it.loader, it.ver) } ?: listOf(id, "", "")
 
     fun write(c: Context, id: String, type: PackType, i: ExportInfo, selected: Collection<String>, out: Uri, status: (String) -> Unit) {
         val game = VersionsRepo.gameDir(c, id)
@@ -67,7 +46,7 @@ object PackExport {
         val remote = files.filter { (rel, _) -> REMOTE_DIRS.any { rel.startsWith(it) && '/' !in rel.removePrefix(it) } }
 
         val cf = HashMap<String, Triple<Long, Long, String?>>()
-        if (type != PackType.MCBBS && i.remoteCf && remote.isNotEmpty()) {
+        if (type != PackType.MCBBS && i.remoteCf && (type != PackType.MODRINTH || i.remote) && remote.isNotEmpty()) {
             status(tr("Looking up files on CurseForge…"))
             runCatching {
                 val prints = remote.associate { (rel, f) -> fingerprint(f) to rel }

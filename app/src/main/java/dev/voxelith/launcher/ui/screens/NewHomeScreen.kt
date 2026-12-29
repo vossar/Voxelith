@@ -50,13 +50,13 @@ private fun nhBuilds(ctx: Context): List<String> =
         .sortedDescending()
 
 private fun nhLoader(id: String): String = when {
-    "legacy-fabric" in id -> "legacy-fabric"
-    "neoforge" in id -> "neoforge"
-    "quilt" in id -> "quilt"
-    "fabric" in id -> "fabric"
-    "forge" in id -> "forge"
-    "optifine" in id -> "optifine"
-    "cleanroom" in id -> "cleanroom"
+    "legacy-fabric" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "legacy-fabric"
+    "neoforge" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "neoforge"
+    "quilt" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "quilt"
+    "fabric" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "fabric"
+    "forge" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "forge"
+    "optifine" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "optifine"
+    "cleanroom" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "cleanroom"
     else -> ""
 }
 
@@ -223,7 +223,7 @@ fun NewHomeScreen(
 @Composable
 private fun NhBuildCard(id: String, current: Boolean, modifier: Modifier, onClick: () -> Unit, onSettingsLine: () -> Unit) {
     val lk = remember(id) { nhLoader(id) }
-    val mc = remember(id) { Regex("^\\d+\\.\\d+(\\.\\d+)?").find(id)?.value ?: id }
+    val mc = remember(id) { Regex("^\\d+\\.\\d+(\\.\\d+)?").find(dev.voxelith.launcher.modpack.BuildInfo.hint(id))?.value ?: id }
     val extra = remember(id) { id.removePrefix(mc).trimStart('-') }
     val shape = RoundedCornerShape(24.dp)
     Column(

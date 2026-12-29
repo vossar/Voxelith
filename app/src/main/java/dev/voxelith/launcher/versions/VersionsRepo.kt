@@ -84,7 +84,7 @@ object VersionsRepo {
         bump()
     }
 
-    fun gameRoot(c: Context) = File(c.getExternalFilesDir(null), "game")
+    fun gameRoot(c: Context) = File(c.getExternalFilesDir(null), "game").also { dev.voxelith.launcher.modpack.BuildInfo.root = it }
     fun gameDir(c: Context, id: String): File =
         if (dev.voxelith.launcher.instances.VersionSettings
                 .resolve(c, id)

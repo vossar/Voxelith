@@ -129,7 +129,13 @@ fun BuildMenu(id: String, current: String, setVersion: (String) -> Unit, onDelet
                 if (step == 0) {
                     MenuRow(BuildIcons.Edit, "Rename") { name = id; step = 1 }
                     MenuRow(BuildIcons.Copy, "Copy") { name = ""; step = 2 }
-                    MenuRow(BuildIcons.Export, "Export build") { onClose(); PackUi.export = id }
+                    MenuRow(BuildIcons.Export, "Export build") {
+                        onClose()
+                        VersionConfigStore.ensureExists(ctx, id)
+                        dev.voxelith.launcher.ui.screens.BuildManagerHost.startTab = 0
+                        dev.voxelith.launcher.ui.screens.BuildManagerHost.open(id) { dev.voxelith.launcher.ui.screens.BuildManagerHost.close(); onDelete() }
+                        PackUi.export = id
+                    }
                     MenuRow(BuildIcons.Delete, "Delete", Color(0xFFF2625C)) { onClose(); onDelete() }
                 } else {
                     if (step == 2) Text("The copy gets version isolation turned on. \"All files\" also copies worlds, mods, resource packs and settings from the version folder.")

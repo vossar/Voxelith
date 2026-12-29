@@ -81,12 +81,12 @@ private fun tileBuilds(ctx: Context): List<String> =
         .sortedDescending()
 
 private fun tileLoader(id: String): String = when {
-    "neoforge" in id -> "neoforge"
-    "legacy-fabric" in id -> "legacy-fabric"
-    "quilt" in id -> "quilt"
-    "fabric" in id -> "fabric"
-    "forge" in id -> "forge"
-    "optifine" in id -> "optifine"
+    "neoforge" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "neoforge"
+    "legacy-fabric" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "legacy-fabric"
+    "quilt" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "quilt"
+    "fabric" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "fabric"
+    "forge" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "forge"
+    "optifine" in dev.voxelith.launcher.modpack.BuildInfo.hint(id) -> "optifine"
     else -> "vanilla"
 }
 
@@ -115,7 +115,6 @@ fun TileShell(
     var programmatic by remember { mutableStateOf(false) }
     val builds = remember(version, VersionsRepo.revState.intValue) { tileBuilds(context) }
     InstallDoneDialog()
-    PackOverlay()
     dev.voxelith.launcher.terracotta.TerracottaVpnHost()
     val accName = Accounts.displayName(context, account)
 
