@@ -85,6 +85,9 @@ private fun readLogTab(ctx: android.content.Context, tab: String): String {
         else -> logs.file(tab)
     }
     if (f == null || !f.isFile) return "(no file: $tab)"
+    if (tab == "latest_game.log")
+        return "== ${f.name}\n" + dev.voxelith.launcher.core.LaunchLog.mask(
+            dev.voxelith.launcher.core.LaunchLog.tail(f, 200 * 1024))
     val max = 200 * 1024
     val bytes = java.io.RandomAccessFile(f, "r").use { r ->
         val take = minOf(r.length(), max.toLong()).toInt()

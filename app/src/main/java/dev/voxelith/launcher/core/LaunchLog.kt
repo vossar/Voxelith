@@ -76,7 +76,22 @@ object LaunchLog {
         return top + "==================== Game Log ====================\n" + game
     }
 
-    private fun tail(f: File, max: Int): String {
+    /** Спам звуковой системы: без отладки не показываем и не отправляем. */
+    fun noise(line: String) = !LogPaths.debug && line.startsWith("[AudioTrack]")
+
+    fun tail(f: File, max: Int): String {
+        if (!LogPaths.debug) {
+            val q = ArrayDeque<String>()
+            var size = 0
+            f.bufferedReader().useLines { lines ->
+                lines.filterNot(::noise).forEach { l ->
+                    q.addLast(l)
+                    size += l.length + 1
+                    while (size > max && q.size > 1) size -= q.removeFirst().length + 1
+                }
+            }
+            return q.joinToString("\n")
+        }
         if (f.length() <= max) return f.readText()
         return java.io.RandomAccessFile(f, "r").use { r ->
             r.seek(r.length() - max)

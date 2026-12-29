@@ -110,7 +110,7 @@ class LogWindow(c: Context) : LinearLayout(c) {
                         val all = rest + b
                         val cut = all.lastIndexOf('\n'.code.toByte())
                         if (cut >= 0) {
-                            add = String(all, 0, cut, Charsets.UTF_8).split('\n').map { LaunchLog.mask(it) }
+                            add = String(all, 0, cut, Charsets.UTF_8).split('\n').filterNot { LaunchLog.noise(it) }.map { LaunchLog.mask(it) }
                             rest = all.copyOfRange(cut + 1, all.size)
                         } else rest = all
                         if (rest.size > 1024 * 1024) rest = ByteArray(0)
