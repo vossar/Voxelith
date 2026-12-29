@@ -193,36 +193,6 @@ private fun Toggle(title: String, on: Boolean, enabled: Boolean = true, onClick:
 }
 
 @Composable
-private fun MemoryInput(value: Int, max: Int, onDismiss: () -> Unit, onSet: (Int) -> Unit) {
-    var text by remember { mutableStateOf(TextFieldValue(value.toString(), TextRange(0, value.toString().length))) }
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    val v = text.text.toIntOrNull()
-    val ok = v != null && v in 0..max
-    Dialog(onDismissRequest = onDismiss) {
-        Column(
-            Modifier.clip(RoundedCornerShape(10.dp)).background(VxBackground).border(1.dp, VxSurface3, RoundedCornerShape(10.dp)).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            T(tr("Minimum memory"), size = 13)
-            T("0 – $max MB", if (ok) VxTextSecondary else Color(0xFFFF5C5C), 11)
-            BasicTextField(
-                text, { text = it.copy(text = it.text.filter(Char::isDigit).take(6)) }, singleLine = true,
-                textStyle = TextStyle(color = VxText, fontSize = 15.sp, fontFamily = FontFamily.Monospace),
-                cursorBrush = SolidColor(VxGreen),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { if (ok) onSet(v!!) }),
-                modifier = Modifier.fillMaxWidth().focusRequester(focus).clip(RoundedCornerShape(6.dp)).background(VxSurface2).padding(10.dp)
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                B(tr("cancel"), VxTextSecondary) { onDismiss() }
-                B("ok", enabled = ok) { onSet(v!!) }
-            }
-        }
-    }
-}
-
-@Composable
 private fun Hint(text: String) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).border(1.dp, VxSurface3, RoundedCornerShape(6.dp)).padding(10.dp)) {
         T("? " + tr("Tip"), VxGreen, 12)
@@ -360,7 +330,7 @@ fun PackExportScreen(id: String) {
                         }
                         T("[ ${ram}MB ]", VxGreen, 12, Modifier.clickable { input = true }.padding(vertical = 8.dp))
                     }
-                    if (input) MemoryInput(ram, maxRam, { input = false }) { i.ramMb = it.toString(); input = false; changed() }
+                    if (input) dev.voxelith.launcher.ui.screens.RamDialog(ram, { input = false }) { i.ramMb = it.toString(); input = false; changed() }
                 }
                 // как в ZL2: ссылки CurseForge в mrpack доступны, только пока включён Modrinth,
                 // а подсказка видна, только пока лаунчер будет искать файлы по ссылкам
