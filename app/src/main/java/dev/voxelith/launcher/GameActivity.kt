@@ -836,7 +836,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
             env["AWTSTUB_WIDTH"] = width.toString()
             env["AWTSTUB_HEIGHT"] = height.toString()
             env["MOD_ANDROID_RUNTIME"] = ""
-            env["_JAVA_LAUNCHER_DEBUG"] = "1"
+            if (LogPaths.debug) env["_JAVA_LAUNCHER_DEBUG"] = "1"
 
             // Pojav/Zalith native launcher needs the current Android VM and
             // Application object in its environment before launchJVM().
