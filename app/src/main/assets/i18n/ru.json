@@ -906,5 +906,7 @@
   "Worlds folder": "Папка миров",
   "Resource pack folder": "Папка ресурс-паков",
   "Shader folder": "Папка шейдеров",
-  "Game settings": "Настройки игры"
+  "Game settings": "Настройки игры",
+  "The launcher will look for your mods, resource packs and shaders on {0} and put links instead of the files, so the build gets smaller.": "Лаунчер попробует найти ваши моды, ресурс-паки и шейдеры на {0} и встроить ссылки вместо самих файлов, так сборка станет меньше.",
+  "Disabled mods are included as optional.": "Отключённые моды включаются как опциональные."
 }

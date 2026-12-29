@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -18,10 +20,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,6 +53,7 @@ import dev.voxelith.launcher.versions.VersionMeta
 import dev.voxelith.launcher.versions.VersionRename
 import dev.voxelith.launcher.versions.VersionsRepo
 import java.io.File
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -173,13 +182,43 @@ private val ALIAS = mapOf(
 )
 
 @Composable
-private fun Toggle(title: String, on: Boolean, onClick: () -> Unit) {
+private fun Toggle(title: String, on: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(VxSurface).clickable(onClick = onClick).padding(10.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(VxSurface).clickable(enabled = enabled, onClick = onClick).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        T(title, VxText, 12, Modifier.weight(1f))
-        T(if (on) "[x]" else "[ ]", if (on) VxGreen else VxTextMuted, 13)
+        T(title, if (enabled) VxText else VxTextMuted, 12, Modifier.weight(1f))
+        T(if (on) "[x]" else "[ ]", if (on && enabled) VxGreen else VxTextMuted, 13)
+    }
+}
+
+@Composable
+private fun MemoryInput(value: Int, max: Int, onDismiss: () -> Unit, onSet: (Int) -> Unit) {
+    var text by remember { mutableStateOf(TextFieldValue(value.toString(), TextRange(0, value.toString().length))) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    val v = text.text.toIntOrNull()
+    val ok = v != null && v in 0..max
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.clip(RoundedCornerShape(10.dp)).background(VxBackground).border(1.dp, VxSurface3, RoundedCornerShape(10.dp)).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            T(tr("Minimum memory"), size = 13)
+            T("0 – $max MB", if (ok) VxTextSecondary else Color(0xFFFF5C5C), 11)
+            BasicTextField(
+                text, { text = it.copy(text = it.text.filter(Char::isDigit).take(6)) }, singleLine = true,
+                textStyle = TextStyle(color = VxText, fontSize = 15.sp, fontFamily = FontFamily.Monospace),
+                cursorBrush = SolidColor(VxGreen),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { if (ok) onSet(v!!) }),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus).clip(RoundedCornerShape(6.dp)).background(VxSurface2).padding(10.dp)
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                B(tr("cancel"), VxTextSecondary) { onDismiss() }
+                B("ok", enabled = ok) { onSet(v!!) }
+            }
+        }
     }
 }
 
@@ -313,21 +352,32 @@ fun PackExportScreen(id: String) {
                 }
                 if (needAuthor) Card {
                     val ram = i.ramMb.toIntOrNull() ?: 0
+                    var input by remember { mutableStateOf(false) }
                     T(tr("Minimum memory"), VxTextSecondary, 11)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(Modifier.weight(1f)) {
-                            TileSlider(ram.toFloat(), 0f..maxRam.toFloat(), 0, { i.ramMb = (it.toInt() / 128 * 128).toString(); changed() }, {})
+                            TileSlider(ram.toFloat(), 0f..maxRam.toFloat(), 0, { i.ramMb = it.roundToInt().toString(); changed() }, {})
                         }
-                        T("[ ${ram}MB ]", VxGreen, 12)
+                        T("[ ${ram}MB ]", VxGreen, 12, Modifier.clickable { input = true }.padding(vertical = 8.dp))
                     }
+                    if (input) MemoryInput(ram, maxRam, { input = false }) { i.ramMb = it.toString(); input = false; changed() }
                 }
+                // как в ZL2: ссылки CurseForge в mrpack доступны, только пока включён Modrinth,
+                // а подсказка видна, только пока лаунчер будет искать файлы по ссылкам
                 if (type == PackType.MODRINTH) {
                     Toggle(tr("Load key resources from {0}", "Modrinth"), i.remote) { i.remote = !i.remote; changed() }
-                    Toggle(tr("Include remote CurseForge resources in the build"), i.remoteCf) { i.remoteCf = !i.remoteCf; changed() }
+                    Toggle(tr("Include remote CurseForge resources in the build"), i.remoteCf, enabled = i.remote) { i.remoteCf = !i.remoteCf; changed() }
                 }
                 if (type == PackType.CURSEFORGE) Toggle(tr("Load key resources from {0}", "CurseForge"), i.remoteCf) { i.remoteCf = !i.remoteCf; changed() }
-                if (type == PackType.MODRINTH) Hint(tr("The launcher will look for your mods, resource packs and shaders on Modrinth and CurseForge and put links instead of the files, so the build gets smaller. Disabled mods are included as optional."))
-                if (type == PackType.CURSEFORGE) Hint(tr("The launcher will look for your mods, resource packs and shaders on CurseForge and put links instead of the files, so the build gets smaller."))
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = (type == PackType.MODRINTH && i.remote) || (type == PackType.CURSEFORGE && i.remoteCf)
+                ) {
+                    val where = if (type == PackType.CURSEFORGE) "CurseForge" else if (i.remoteCf) "Modrinth, CurseForge" else "Modrinth"
+                    Hint(
+                        tr("The launcher will look for your mods, resource packs and shaders on {0} and put links instead of the files, so the build gets smaller.", where) +
+                            if (type == PackType.MODRINTH) " " + tr("Disabled mods are included as optional.") else ""
+                    )
+                }
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     B(tr("select files"), enabled = valid) { step = 2 }
                 }
