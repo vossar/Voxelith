@@ -1039,6 +1039,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
                 "Runtime loader will locate JLI/JVM directly"
             )
 
+        dev.voxelith.launcher.core.LaunchLog.section("DLOPEN Java Runtime")
         dlopenJavaRuntime(rtRoot, rtName)
             uiStatus("2/5 Java runtime OK")
 
@@ -1080,11 +1081,13 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
             log("RENDERER_SIZE=${if (rendererFile.isFile) rendererFile.length() else -1}")
             log("RENDERER_PATH=$rendererPath")
 
+            dev.voxelith.launcher.core.LaunchLog.section("DLOPEN Renderer")
             if (!ZLBridge.dlopen(rendererPath)) {
+                dev.voxelith.launcher.core.LaunchLog.dlopen(rendererPath, false)
                 throw IllegalStateException("renderer dlopen failed: $rendererPath")
             }
             log("RENDERER_DLOPEN_OK=$rendererPath")
-            dev.voxelith.launcher.core.LaunchLog.add("▷ DLOPEN: " + rendererPath.toString().substringAfterLast('/') + " , success")
+            dev.voxelith.launcher.core.LaunchLog.dlopen(rendererPath, true)
             log("========== RENDERER TEST END ==========")
 
             uiStatus("4/5 setupBridgeWindow...")
@@ -1545,6 +1548,7 @@ try {
         File(libRoot, "libtinyiconv.so").takeIf { it.isFile }?.let { f ->
             val ok = runCatching { ZLBridge.dlopen(f.absolutePath) }.getOrDefault(false)
             log("TINYICONV_PRELOAD=$ok")
+            dev.voxelith.launcher.core.LaunchLog.dlopen(f.absolutePath, ok)
         }
 
         val required = listOf(
@@ -1577,9 +1581,11 @@ try {
                     throw IllegalStateException("dlopen failed: ${file.absolutePath} :: $why")
                 }
                 log("SYSTEM_LOAD_OK=$relative")
+                dev.voxelith.launcher.core.LaunchLog.dlopen(file.absolutePath, true)
                 uiStatus("Loaded: $relative")
             } catch (e: Throwable) {
                 log("SYSTEM_LOAD_FAILED=$relative")
+                dev.voxelith.launcher.core.LaunchLog.dlopen(file.absolutePath, false, e.message)
                 log("SYSTEM_LOAD_ERROR=${e.stackTraceToString()}")
                 uiStatus("LOAD FAILED: $relative")
                 throw e
@@ -1595,6 +1601,7 @@ try {
             if (f.isFile) {
                 val ok = runCatching { ZLBridge.dlopen(f.absolutePath) }.getOrDefault(false)
                 log("AWT_PRELOAD $awt ok=$ok")
+                dev.voxelith.launcher.core.LaunchLog.dlopen(f.absolutePath, ok)
             }
         }
         log("SYSTEM_LOAD_EXTRA_SKIPPED")

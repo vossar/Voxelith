@@ -26,6 +26,11 @@ object LaunchLog {
 
     fun headText(): String = head?.takeIf { it.isFile }?.readText().orEmpty()
 
+    fun dlopen(path: String, ok: Boolean, why: String? = null) = add(
+        if (ok) "[DEBUG] DLOPEN: $path , success"
+        else "[ERROR] DLOPEN: $path , failed" + (why?.let { " ( $it )" } ?: "")
+    )
+
     fun section(title: String) = add("==================== $title ====================")
 
     fun header(
