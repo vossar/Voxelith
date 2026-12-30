@@ -196,6 +196,7 @@ fun VersionSheet(
     }
     var sel by InstallSession.selS
     val avail = remember { mutableStateMapOf<String, List<LV>>() }
+    val failed = remember { mutableStateMapOf<String, Boolean>() }
     val picks = InstallSession.picks
     var busy by InstallSession.busyS
     var status by InstallSession.statusS
@@ -218,9 +219,15 @@ fun VersionSheet(
     LaunchedEffect(mc) {
         listOf("fabric", "legacy-fabric", "quilt", "forge", "neoforge", "optifine").forEach { id ->
             launch {
-                avail[id] = withContext(Dispatchers.IO) {
-                    runCatching { LoaderExtras.versions(id, mc) }.getOrDefault(emptyList())
-                }
+                failed.remove(id)
+                withContext(Dispatchers.IO) { runCatching { LoaderExtras.versions(id, mc) } }
+                    .onSuccess { list ->
+                        avail[id] = list
+                        avail[id] = withContext(Dispatchers.IO) {
+                            runCatching { LoaderExtras.dated(id, mc, list) }.getOrDefault(list)
+                        }
+                    }
+                    .onFailure { failed[id] = true; avail[id] = emptyList() }
             }
         }
     }
@@ -236,7 +243,7 @@ fun VersionSheet(
         "cleanroom" -> if (mc != "1.12.2") tr("1.12.2 only") else null
         else -> when (avail[id]?.size) {
             null -> tr("checking…")
-            0 -> tr("unavailable")
+            0 -> if (failed[id] == true) tr("network error") else tr("unavailable")
             else -> null
         }
     }
@@ -257,7 +264,7 @@ fun VersionSheet(
         return when (r.rel) {
             LoaderCompat.Rel.OK -> tr("compatible") to VxGreen
             LoaderCompat.Rel.PARTIAL -> tr("not tested") to AMBER
-            LoaderCompat.Rel.NO -> tr("incompatible") to RED
+            LoaderCompat.Rel.NO -> tr("incompatible with {0}", nameOf(sel)) to RED
         }
     }
 
@@ -271,7 +278,7 @@ fun VersionSheet(
             it.name + (LoaderCompat.relation(sel, it.id)?.why?.let { w -> " ($w)" } ?: "")
         }).append(". ")
         if (part.isNotEmpty()) append(tr("Not tested: ")).append(part.joinToString(", ") { it.name }).append(". ")
-        if (no.isNotEmpty()) append(tr("Incompatible: ")).append(no.joinToString(", ") { it.name }).append(". ")
+        if (no.isNotEmpty()) append(tr("Incompatible with {0}: ", nameOf(sel))).append(no.joinToString(", ") { it.name }).append(". ")
         if ((sel == "forge" && !LoaderExtras.isLegacyForgeMc(mc)) || sel == "neoforge") {
             append(tr("Installation runs Java processors: Java 8 is needed, keep the launcher open, it takes a few minutes. "))
         }
