@@ -1,6 +1,6 @@
 # Voxelith Launcher
 
-English | [Русский](README_RU.md)
+English | [Русский](README_RU.md) | [हिन्दी](README.hi.md)
 
 
 [![Downloads](https://img.shields.io/github/downloads/vossar/VoxelithLauncher/total)](https://github.com/vossar/VoxelithLauncher/releases)

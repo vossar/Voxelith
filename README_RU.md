@@ -1,6 +1,6 @@
 # Voxelith Launcher
 
-[English](README.md) | Русский
+[English](README.md) | Русский | [हिन्दी](README.hi.md)
 
 Лаунчер Minecraft: Java Edition для Android.
 
