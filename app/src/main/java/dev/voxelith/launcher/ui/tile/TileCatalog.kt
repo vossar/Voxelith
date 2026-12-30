@@ -94,7 +94,7 @@ internal fun TilePager(page: Int, pages: Int, text: String, isWarn: Boolean, onP
             overflow = TextOverflow.Ellipsis, modifier = (Modifier.weight(1f)).pingPong()
         )
         TileTagBtn("<", false, enabled = page > 0, pad = 14) { onPage(page - 1) }
-        Text("${page + 1}/$pages", color = VxText, fontSize = 12.sp)
+        PageNumber(page, pages, "/", onPage)
         TileTagBtn(">", false, enabled = page < pages - 1, pad = 14) { onPage(page + 1) }
     }
 }

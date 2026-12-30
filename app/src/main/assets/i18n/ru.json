@@ -1,4 +1,7 @@
 {
+  "incompatible with {0}": "несовместим с {0}",
+  "Incompatible with {0}: ": "Несовместимы с {0}: ",
+  "network error": "ошибка сети",
  "@name": "Русский",
  "Language": "Язык",
  "System": "Системный",

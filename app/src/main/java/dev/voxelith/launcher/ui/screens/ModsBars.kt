@@ -193,7 +193,7 @@ internal fun PagerBar(page: Int, pages: Int, text: String, isWarn: Boolean, colo
         ) {
             IconBtn(Ic.CHEVRON_LEFT, if (page > 0) color else VxTextMuted, { onPage(page - 1) },
                 enabled = page > 0, box = 28.dp, icon = 16.dp)
-            Text("${page + 1} / $pages", color = VxText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            dev.voxelith.launcher.ui.tile.PageNumber(page, pages, " / ", onPage)
             IconBtn(Ic.CHEVRON_RIGHT, if (page < pages - 1) color else VxTextMuted, { onPage(page + 1) },
                 enabled = page < pages - 1, box = 28.dp, icon = 16.dp)
         }

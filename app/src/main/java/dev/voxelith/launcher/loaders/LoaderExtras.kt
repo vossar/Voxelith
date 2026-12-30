@@ -18,13 +18,66 @@ object LoaderExtras {
     private const val NEO_XML = "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml"
     private const val NEO_LEGACY_XML = "https://maven.neoforged.net/releases/net/neoforged/forge/maven-metadata.xml"
 
-    private val cache = HashMap<String, List<String>>()
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, List<String>>()
 
-    @Synchronized
+    private val netPool = java.util.concurrent.Executors.newCachedThreadPool()
+
+    private fun mirrored(official: String): String {
+        val mirror = official
+            .replace("https://meta.fabricmc.net", "$BMCL/fabric-meta")
+            .replace("https://maven.minecraftforge.net", "$BMCL/maven")
+            .replace("https://maven.neoforged.net/api/maven/versions", "$BMCL/neoforge/meta/api/maven/details")
+            .replace("https://maven.neoforged.net/releases", "$BMCL/maven")
+        if (mirror == official) return Net.getString(official)
+        val done = java.util.concurrent.ExecutorCompletionService<String>(netPool)
+        done.submit(java.util.concurrent.Callable { Net.getString(official) })
+        var pending = 1
+        var error: Throwable? = null
+        val early = done.poll(4, java.util.concurrent.TimeUnit.SECONDS)
+        if (early != null) {
+            pending--
+            try { return early.get() } catch (e: java.util.concurrent.ExecutionException) { error = e.cause }
+        }
+        done.submit(java.util.concurrent.Callable { Net.getString(mirror) })
+        pending++
+        while (pending > 0) {
+            val next = done.take()
+            pending--
+            try { return next.get() } catch (e: java.util.concurrent.ExecutionException) { error = error ?: e.cause }
+        }
+        throw java.io.IOException(error?.message, error)
+    }
+
+    /** Список NeoForge из JSON, а если не вышло, из maven-metadata.xml. */
+    private fun neoList(artifact: String, xml: String): List<String> {
+        cache["neo:$artifact"]?.let { return it }
+        val list = runCatching {
+            val o = JsonParser.parseString(
+                mirrored("https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/$artifact")
+            ).asJsonObject
+            val names = o.getAsJsonArray("versions")?.map { it.asString }
+                ?: o.getAsJsonArray("files").map { it.asJsonObject.get("name").asString }
+            names.filter { it.firstOrNull()?.isDigit() == true }
+        }.getOrDefault(emptyList()).ifEmpty { xmlVersions(xml) }
+        cache["neo:$artifact"] = list
+        return list
+    }
+
+    /** Версия игры по версии NeoForge: 21.1.x это 1.21.1, с 26.1 номер игры записан как есть. */
+    private fun neoMc(v: String): String {
+        if (v.startsWith("0.")) return v.removePrefix("0.").substringBefore('-').substringBeforeLast('.')
+        val n = v.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
+        val major = n.getOrElse(0) { 0 }
+        val minor = n.getOrElse(1) { 0 }
+        val build = n.getOrElse(2) { 0 }
+        return if (major >= 26) "$major.$minor" + (if (build > 0) ".$build" else "")
+        else "1.$major" + (if (minor != 0) ".$minor" else "")
+    }
+
     private fun xmlVersions(url: String): List<String> {
         cache[url]?.let { return it }
         val list = Regex("<version>(.*?)</version>")
-            .findAll(Net.getString(url)).map { it.groupValues[1].trim() }.toList()
+            .findAll(mirrored(url)).map { it.groupValues[1].trim() }.toList()
         cache[url] = list
         return list
     }
@@ -82,7 +135,7 @@ object LoaderExtras {
         }.distinct()
         fun key(p: String) = Regex("\\d+|\\D+").findAll(p.lowercase())
             .joinToString("") { m -> m.value.toIntOrNull()?.let { n -> "%08d".format(n) } ?: m.value }
-        val ofDates = ofDateMap()
+        val ofDates = ofPageCache ?: emptyMap()
         return items
             .sortedWith(compareBy<Pair<String, String>> { it.second.contains("pre", true) }.thenByDescending { key(it.second) })
             .map { val pre = it.second.contains("pre", true); LV(it.first + " " + it.second, forgeOf[it.first + " " + it.second].let { f -> if (f == null) "" else if (f.contains("N/A", true)) tr("✕ not compatible with Forge") else tr("✓ compatible with ") + f }, tag = if (pre) "preview" else "release", date = fileOf[it.first + " " + it.second]?.let { f -> ofDates[f] } ?: "", full = "OptiFine " + it.first + " " + it.second) }
@@ -117,15 +170,19 @@ object LoaderExtras {
     private fun forgeVersions(mc: String): List<LV> {
         val all = xmlVersions(FORGE_XML).filter { it.startsWith("$mc-") }.map { it.substringAfter('-') }.reversed()
         if (all.isEmpty()) return emptyList()
+        return all.map { v -> LV(v, full = "Forge $v") }
+    }
+
+    private fun forgeDetails(mc: String, list: List<LV>): List<LV> {
         val dates = bmclDates("forge/minecraft/" + URLEncoder.encode(mc, "UTF-8"))
         val promo = HashMap<String, String>()
         runCatching {
             val p = JsonParser.parseString(Net.getString(FORGE_PROMOS)).asJsonObject.getAsJsonObject("promos")
             for (k in listOf("latest", "recommended")) p.get("$mc-$k")?.asString?.let { promo[it] = k }
         }
-        return all.map { v ->
-            val core = v.substringBefore('-')
-            LV(v, tag = promo[core] ?: "", date = dates[v] ?: dates[core] ?: "", full = "Forge $v")
+        return list.map {
+            val core = it.version.substringBefore('-')
+            it.copy(tag = promo[core] ?: "", date = dates[it.version] ?: dates[core] ?: "")
         }
     }
 
@@ -172,23 +229,68 @@ object LoaderExtras {
         return list.map { v -> dates[v.version]?.let { v.copy(date = it) } ?: v }
     }
     
-    fun versions(id: String, mc: String): List<LV> {
-        val raw = versionsRaw(id, mc)
-        return when (id) {
-            "fabric", "legacy-fabric" -> withDates(raw) { "https://maven.fabricmc.net/net/fabricmc/fabric-loader/${it.version}/fabric-loader-${it.version}.pom" }
-            "quilt" -> withDates(raw) { "https://maven.quiltmc.org/repository/release/org/quiltmc/quilt-loader/${it.version}/quilt-loader-${it.version}.pom" }
-            "neoforge" -> withDates(raw) {
-                if (it.note == "legacy") "" else "https://maven.neoforged.net/releases/net/neoforged/neoforge/${it.version}/neoforge-${it.version}.pom"
-            }
-            else -> raw
+    private const val FRESH_MS = 6 * 60 * 60 * 1000L
+
+    private fun cacheFile(id: String, mc: String) = java.io.File(
+        System.getProperty("java.io.tmpdir"), "loaders/" + URLEncoder.encode("$id $mc", "UTF-8")
+    )
+
+    private fun load(f: java.io.File): List<LV> = runCatching {
+        f.readLines().map { it.split('\t') }.filter { it.size == 5 }.map { LV(it[0], it[1], it[2], it[3], it[4]) }
+    }.getOrDefault(emptyList())
+
+    private fun save(f: java.io.File, list: List<LV>, time: Long = System.currentTimeMillis()) {
+        if (list.isEmpty()) return
+        runCatching {
+            f.parentFile?.mkdirs()
+            f.writeText(list.joinToString("\n") { listOf(it.version, it.note, it.tag, it.date, it.full).joinToString("\t") })
+            f.setLastModified(time)
         }
     }
-    
+
+    /** Только список версий: из кэша или одним запросом. Ошибка сети бросается, а не выдаётся за «нет». */
+    fun versions(id: String, mc: String): List<LV> {
+        val f = cacheFile(id, mc)
+        val old = load(f)
+        if (old.isNotEmpty() && System.currentTimeMillis() - f.lastModified() < FRESH_MS) return old
+        return try {
+            versionsRaw(id, mc).also { save(f, it) }
+        } catch (e: Exception) {
+            when {
+                Regex("HTTP 4\\d\\d").containsMatchIn(e.message ?: "") -> emptyList()
+                old.isNotEmpty() -> old
+                else -> throw e
+            }
+        }
+    }
+
+    /** Даты и метки: долгая часть, вызывается после того, как список уже показан. */
+    fun dated(id: String, mc: String, list: List<LV>): List<LV> {
+        if (list.isEmpty() || list.any { it.date.isNotEmpty() }) return list
+        val result = when (id) {
+            "fabric", "legacy-fabric" -> withDates(list) { "https://maven.fabricmc.net/net/fabricmc/fabric-loader/${it.version}/fabric-loader-${it.version}.pom" }
+            "quilt" -> withDates(list) { "https://maven.quiltmc.org/repository/release/org/quiltmc/quilt-loader/${it.version}/quilt-loader-${it.version}.pom" }
+            "forge" -> forgeDetails(mc, list)
+            "neoforge" -> {
+                val nd = bmclDates("neoforge/list/" + URLEncoder.encode(mc, "UTF-8"))
+                val known = list.map { if (it.note == "legacy") it else it.copy(date = nd[it.version] ?: "") }
+                withDates(known) {
+                    if (it.note == "legacy") "" else "https://maven.neoforged.net/releases/net/neoforged/neoforge/${it.version}/neoforge-${it.version}.pom"
+                }
+            }
+            "optifine" -> { ofDateMap(); if (ofPageCache == null) list else optifineVersions(mc) }
+            else -> list
+        }
+        val f = cacheFile(id, mc)
+        save(f, result, f.lastModified().takeIf { it > 0L } ?: System.currentTimeMillis())
+        return result
+    }
+
     private fun versionsRaw(id: String, mc: String): List<LV> = when (id) {
         "optifine" -> optifineVersions(mc)
         "fabric" -> {
             val url = "https://meta.fabricmc.net/v2/versions/loader/" + URLEncoder.encode(mc, "UTF-8")
-            JsonParser.parseString(Net.getString(url)).asJsonArray.map {
+            JsonParser.parseString(mirrored(url)).asJsonArray.map {
                 val l = it.asJsonObject.getAsJsonObject("loader")
                 val v = l.get("version").asString
                 LV(v, tag = if (l.get("stable")?.asBoolean == false) "debug" else "stable", full = "Fabric Loader $v")
@@ -208,17 +310,13 @@ object LoaderExtras {
         }
         "forge" -> forgeVersions(mc)
         "neoforge" -> {
-            val m = Regex("^1\\.(\\d+)(?:\\.(\\d+))?").find(mc)
-            if (m == null) emptyList() else {
-                val prefix = m.groupValues[1] + "." + (m.groupValues[2].ifEmpty { "0" }) + "."
-                val nd = bmclDates("neoforge/list/" + URLEncoder.encode(mc, "UTF-8"))
-                val modern = xmlVersions(NEO_XML).filter { it.startsWith(prefix) }.map { LV(it, tag = neoTag(it), date = nd[it] ?: "", full = "NeoForge $it") }
-                val legacy = runCatching {
-                    xmlVersions(NEO_LEGACY_XML).filter { it.startsWith("$mc-") }
-                        .map { LV(it.substringAfter('-'), "legacy", tag = "release", full = "NeoForge ${it.substringAfter('-')}") }
-                }.getOrDefault(emptyList())
-                (modern + legacy).reversed()
-            }
+            val modern = neoList("neoforge", NEO_XML).filter { neoMc(it) == mc }
+                .map { LV(it, tag = neoTag(it), full = "NeoForge $it") }
+            val legacy = runCatching {
+                neoList("forge", NEO_LEGACY_XML).filter { it.startsWith("$mc-") }
+                    .map { LV(it.substringAfter('-'), "legacy", tag = "release", full = "NeoForge ${it.substringAfter('-')}") }
+            }.getOrDefault(emptyList())
+            (modern + legacy).reversed()
         }
         else -> emptyList()
     }
@@ -241,7 +339,7 @@ object LoaderCompat {
         setOf("neoforge", "fabric") to R(Rel.NO, tr("different loaders")),
         setOf("neoforge", "quilt") to R(Rel.NO, tr("different loaders")),
         setOf("neoforge", "legacy-fabric") to R(Rel.NO, tr("different loaders")),
-        setOf("fabric", "quilt") to R(Rel.OK, tr("Quilt runs most Fabric mods")),
+        setOf("fabric", "quilt") to R(Rel.NO, tr("different loaders")),
         setOf("fabric", "legacy-fabric") to R(Rel.NO, tr("Legacy Fabric is for old versions, mods differ")),
         setOf("fabric", "optifine") to R(Rel.NO, tr("use Sodium and Iris instead")),
         setOf("fabric", "cleanroom") to R(Rel.NO, tr("different loaders")),
