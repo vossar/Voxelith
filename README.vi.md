@@ -1,6 +1,6 @@
 # Voxelith Launcher
 
-[English](README.md) | [Русский](README_RU.md) | [Українська](README.uk.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Bahasa Indonesia](README.id.md) | Tiếng Việt | [हिन्दी](README.hi.md)
+[English](README.md) | [Русский](README_RU.md) | [Українська](README.uk.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Bahasa Indonesia](README.id.md) | Tiếng Việt | [हिन्दी](README.hi.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
 Trình khởi chạy Minecraft: Java Edition cho Android.
 

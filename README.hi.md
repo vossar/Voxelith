@@ -1,6 +1,6 @@
 # Voxelith Launcher
 
-[English](README.md) | [Русский](README_RU.md) | [Українська](README.uk.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Bahasa Indonesia](README.id.md) | [Tiếng Việt](README.vi.md) | हिन्दी
+[English](README.md) | [Русский](README_RU.md) | [Українська](README.uk.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Bahasa Indonesia](README.id.md) | [Tiếng Việt](README.vi.md) | हिन्दी | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
 Android के लिए Minecraft: Java Edition लॉन्चर।
 
