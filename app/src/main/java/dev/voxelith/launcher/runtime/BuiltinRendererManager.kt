@@ -152,7 +152,10 @@ object BuiltinRendererManager {
     ): File {
         val destination = dir(c, renderer)
 
-        if (isInstalled(c, renderer)) {
+        // после обновления приложения распаковываем заново, иначе останутся старые библиотеки
+        val stamp = File(destination, ".apk_stamp")
+        val apk = c.packageManager.getPackageInfo(c.packageName, 0).lastUpdateTime.toString()
+        if (isInstalled(c, renderer) && stamp.isFile && stamp.readText() == apk) {
             return destination
         }
 
@@ -175,6 +178,7 @@ object BuiltinRendererManager {
             output.setExecutable(true, false)
         }
 
+        stamp.writeText(apk)
         return destination
     }
 
