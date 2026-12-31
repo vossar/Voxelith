@@ -254,7 +254,7 @@ private fun SChoice(
     optSub: (String) -> String = { "" },
     onPick: (String) -> Unit
 ) {
-    if (LocalTile.current) { TileChoice(title, value, options, sub, onPick); return }
+    if (LocalTile.current) { TileChoice(title, value, options, sub, optSub, onPick); return }
     var open by remember { mutableStateOf(false) }
     val rot by animateFloatAsState(if (open) 180f else 0f, label = "chev")
     val shape = dev.voxelith.launcher.ui.engine.vxGroupShape()
@@ -364,15 +364,15 @@ private fun GamePage(ctx: Context, onAdvanced: () -> Unit) {
 
     var ramDlg by remember { mutableStateOf(false) }
     SSlider(
-        title = "Memory", valueText = "${ram.toInt()} MB", value = ram, range = 256f..rememberMaxRamMb().toFloat(), steps = 0,
-        sub = "Device: $total MB, $avail MB free",
+        title = tr("Memory"), valueText = "${ram.toInt()} MB", value = ram, range = 256f..rememberMaxRamMb().toFloat(), steps = 0,
+        sub = tr("Device: {0} MB, {1} MB free", total, avail),
         onValueClick = { ramDlg = true }, onChange = { ram = it }, onDone = { Prefs.ramMb = ram.toInt() }
     )
     if (ramDlg) RamDialog(ram.toInt(), { ramDlg = false }) { v -> ram = v.toFloat(); Prefs.ramMb = v; ramDlg = false }
 
     VxField(
         value = jvm, onValueChange = { jvm = it; Prefs.jvmArgs = it },
-        label = { Text("JVM arguments") }, singleLine = true,
+        label = { Text(tr("JVM arguments")) }, singleLine = true,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
     )
     SSwitch(tr("Version isolation"), tr("A separate data folder for each version"), iso) { iso = it; Prefs.versionIsolation = it }
@@ -417,8 +417,9 @@ private fun GfxPage(ctx: Context) {
     var dumpSh by remember { mutableStateOf(Prefs.dumpShaders) }
 
     val note = runCatching { DriverManager.info(renderer).note }.getOrDefault("")
-    SChoice(tr("Renderer"), renderer, DriverManager.NAMES.toList(), sub = note) { renderer = it; Prefs.renderer = it }
+    SChoice(tr("Renderer"), renderer, DriverManager.NAMES.toList(), optSub = { DriverManager.pluginInfo(it) }) { renderer = it; Prefs.renderer = it }
     dev.voxelith.launcher.ui.components.PluginAccessRow(renderer)
+    if (renderer == "MobileGlues") dev.voxelith.launcher.ui.tile.MgSettingsRow()
 
     SChoice(tr("Game resolution"), if (rule == 0) tr("Percent") else tr("Custom"), listOf(tr("Percent"), tr("Custom"))) {
         rule = if (it == tr("Custom")) 1 else 0; Prefs.resRule = rule
@@ -593,7 +594,7 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
         var auto by remember { mutableStateOf(sp.getBoolean("auto_java", true)) }
         SSwitch(t, tr("By game version, if the needed one is installed"), auto) { auto = it; sp.edit().putBoolean("auto_java", it).apply() }
     },
-    VxElement("game.ram", 0, "Memory") { t ->
+    VxElement("game.ram", 0, dev.voxelith.launcher.core.tr("Memory")) { t ->
         val ctx = LocalContext.current
         var ram by remember { mutableStateOf(Prefs.ramMb.toFloat().coerceAtLeast(256f)) }
         val total = remember { DeviceInfo.totalRamMb(ctx) }
@@ -602,13 +603,13 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
             var ramDlg by remember { mutableStateOf(false) }
             SSlider(
                 title = t, valueText = "${ram.toInt()} MB", value = ram, range = 256f..rememberMaxRamMb().toFloat(), steps = 0,
-                sub = "Device: $total MB, $avail MB free",
+                sub = tr("Device: {0} MB, {1} MB free", total, avail),
                 onValueClick = { ramDlg = true }, onChange = { ram = it }, onDone = { Prefs.ramMb = ram.toInt() }
             )
             if (ramDlg) RamDialog(ram.toInt(), { ramDlg = false }) { v -> ram = v.toFloat(); Prefs.ramMb = v; ramDlg = false }
         }
     },
-    VxElement("game.jvm", 0, "JVM arguments") { t ->
+    VxElement("game.jvm", 0, dev.voxelith.launcher.core.tr("JVM arguments")) { t ->
         var jvm by remember { mutableStateOf(Prefs.jvmArgs) }
         VxField(
             value = jvm, onValueChange = { jvm = it; Prefs.jvmArgs = it },
@@ -688,8 +689,9 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
         var renderer by remember { mutableStateOf(Prefs.renderer) }
         val note = runCatching { DriverManager.info(renderer).note }.getOrDefault("")
         Column {
-            SChoice(t, renderer, DriverManager.NAMES.toList(), sub = note) { renderer = it; Prefs.renderer = it; sfpewRendererState.value = it }
+            SChoice(t, renderer, DriverManager.NAMES.toList(), optSub = { DriverManager.pluginInfo(it) }) { renderer = it; Prefs.renderer = it; sfpewRendererState.value = it }
             dev.voxelith.launcher.ui.components.PluginAccessRow(renderer)
+            if (renderer == "MobileGlues") dev.voxelith.launcher.ui.tile.MgSettingsRow()
         }
     },
     VxElement("gfx.sfpew", 1, tr("SFPEW for plugins")) { t ->
@@ -711,8 +713,8 @@ private val SETTINGS_ELEMENTS: List<VxElement> = listOf(
             sfpewRendererState.value = Prefs.renderer
             sfpewLayerState.value = Prefs.sfpewPluginLayer
         }
-        val on = sfpewLayerState.value &&
-            dev.voxelith.launcher.runtime.DriverManager.isPlugin(ctx, sfpewRendererState.value)
+        val on = (sfpewLayerState.value && dev.voxelith.launcher.runtime.DriverManager.isPlugin(ctx, sfpewRendererState.value)) ||
+            (sfpewRendererState.value == "MobileGlues" && dev.voxelith.launcher.runtime.MgConfig.bool(ctx, "sfpewLayer"))
         SSwitch(t, tr("One GL context per thread without checks. Turn off if rendering breaks"), v, enabled = on) {
             v = it; Prefs.sfpewRelaxedContext = it
         }

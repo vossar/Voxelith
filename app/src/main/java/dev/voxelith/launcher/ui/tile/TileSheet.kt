@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.tile
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.components.pingPong
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -68,6 +69,6 @@ internal fun TileVersionPick(
             }
         }
         if (tag.isNotEmpty()) Text("[$tag]", color = if (warn) Color(0xFFFCD34D) else VxGreen, fontSize = 11.sp, maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong())
-        if (latest && tag != "latest") Text(" latest", color = VxGreen, fontSize = 11.sp)
+        if (latest && tag != "latest") Text(" " + tr("latest"), color = VxGreen, fontSize = 11.sp)
     }
 }

@@ -31,7 +31,7 @@ object I18n {
 
     fun init(c: Context) {
         try {
-            val want = pref(c).let { if (it != SYSTEM) it else when (val l = Locale.getDefault().language) { "in" -> "id"; "pt" -> "pt-BR"; else -> l } }
+            val want = pref(c).let { if (it != SYSTEM) it else when (val l = Locale.getDefault().language) { "in" -> "id"; "pt" -> "pt-BR"; "zh" -> if (Locale.getDefault().script == "Hant" || (Locale.getDefault().script != "Hans" && Locale.getDefault().country in setOf("TW", "HK", "MO"))) "zh-TW" else "zh-CN"; else -> l } }
             val t = if (want == "en") emptyMap() else load(c, want)
             code = if (t.isEmpty()) "en" else want
             table = t

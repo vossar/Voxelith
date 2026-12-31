@@ -107,11 +107,11 @@ object Net {
             if (code in 300..308 && code != 304 && code != 306) {
                 val loc = c.getHeaderField("Location")
                 release(c, false)
-                if (redirects++ >= MAX_REDIRECTS) throw IOException("Too many redirects: $url")
-                if (loc.isNullOrBlank()) throw IOException("Redirected to an empty location: $url")
+                if (redirects++ >= MAX_REDIRECTS) throw IOException(tr("Too many redirects: {0}", url))
+                if (loc.isNullOrBlank()) throw IOException(tr("Redirected to an empty location: {0}", url))
                 val target = URL(URL(u), loc)
                 if (!target.protocol.equals("http", true) && !target.protocol.equals("https", true)) {
-                    throw IOException("Redirected to non-HTTP URL: $target")
+                    throw IOException(tr("Redirected to non-HTTP URL: {0}", target))
                 }
                 u = target.toString()
                 continue
@@ -131,7 +131,7 @@ object Net {
             val data = when {
                 enc.isEmpty() || enc == "identity" -> raw.use { it.readBytes() }
                 enc == "gzip" -> java.util.zip.GZIPInputStream(raw).use { it.readBytes() }
-                else -> throw IOException("Unsupported content encoding: $enc")
+                else -> throw IOException(tr("Unsupported content encoding: {0}", enc))
             }
             ok = true
             data
@@ -196,7 +196,7 @@ object Net {
                 val gzip = when {
                     enc.isEmpty() || enc == "identity" -> false
                     enc == "gzip" -> true
-                    else -> throw IOException("Unsupported content encoding: $enc")
+                    else -> throw IOException(tr("Unsupported content encoding: {0}", enc))
                 }
                 val len = c.getHeaderField("Content-Length")?.trim()?.toLongOrNull() ?: -1L
                 if (resuming) {
@@ -241,13 +241,13 @@ object Net {
                     }
                 }
                 ok = true
-                if (!gzip && len >= 0 && written != len) throw IOException("Unexpected file size: $written, expected: $len")
+                if (!gzip && len >= 0 && written != len) throw IOException(tr("Unexpected file size: {0}, expected: {1}", written, len))
                 val dg = st.digest
                 if (sha1 != null && dg != null) {
                     val actual = dg.digest().joinToString("") { "%02x".format(it) }
                     if (!sha1.equals(actual, true)) {
                         st.discard()
-                        throw IOException("Checksum mismatch (SHA-1): expected=$sha1, actual=$actual")
+                        throw IOException(tr("Checksum mismatch (SHA-1): expected={0}, actual={1}", sha1, actual))
                     }
                 }
                 val tf = st.tmp!!

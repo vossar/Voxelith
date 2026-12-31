@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui
 
+import dev.voxelith.launcher.core.tr
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -40,7 +41,7 @@ private fun Mt(
     modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE
 ) {
     Text(
-        s, color = c, fontFamily = Mono, fontSize = size.sp,
+        tr(s), color = c, fontFamily = Mono, fontSize = size.sp,
         fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
         maxLines = maxLines, overflow = TextOverflow.Ellipsis, modifier = modifier
     )
@@ -68,7 +69,7 @@ fun ThemeStoreDialog(onClose: () -> Unit) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
-            error = e.message ?: "no network"
+            error = e.message ?: tr("no network")
         }
     }
     val shown = files?.filter { q.isBlank() || it.contains(q.trim(), true) }
@@ -105,7 +106,7 @@ fun ThemeStoreDialog(onClose: () -> Unit) {
                     TileSearch(q, "search theme", { q = it }, Modifier.fillMaxWidth())
                     when {
                         error != null -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Mt("failed to load list: " + error, VxTextSecondary, 12)
+                            Mt(tr("failed to load list: ") + error, VxTextSecondary, 12)
                             TileAct("[retry]", true) { attempt++ }
                         }
                         shown == null -> Mt("loading list...", VxTextSecondary, 12)
@@ -129,7 +130,7 @@ private fun ThemeLinkDialog(url: String, onDismiss: () -> Unit) {
     var note by remember { mutableStateOf("") }
     TileAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("open link") },
+        title = { Text(tr("open link")) },
         text = {
             Column {
                 Text(url)
@@ -150,7 +151,7 @@ private fun ThemeLinkDialog(url: String, onDismiss: () -> Unit) {
         },
         confirmButton = {
             TileAct("[open]", true) {
-                if (runCatching { uri.openUri(url) }.isSuccess) onDismiss() else note = "no app can open this link"
+                if (runCatching { uri.openUri(url) }.isSuccess) onDismiss() else note = tr("no app can open this link")
             }
         }
     )

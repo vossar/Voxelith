@@ -166,7 +166,7 @@ fun JavaManagePanel() {
         }
         if (jarOpen) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Execute Jar", color = VxText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text(tr("Execute Jar"), color = VxText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 TileTagBtn("[ close ]", false, pad = 8) {
                     if (!jarRunning) { jarOpen = false; jarFile = null; jarName = ""; jarLog = "" }
                 }

@@ -283,8 +283,8 @@ object VersionsRepo {
         if (failures.isNotEmpty()) {
             val lines = failures.entries.map { it.key + ": " + (it.value.message ?: it.value.javaClass.simpleName) }
             val head = lines.take(20).joinToString("\n")
-            val more = if (lines.size > 20) "\n... and " + (lines.size - 20) + " more lines" else ""
-            val prefix = if (aborted.get()) "Batch aborted after 5 consecutive failures with no successful download\n" else "Failed downloads:\n"
+            val more = if (lines.size > 20) "\n" + dev.voxelith.launcher.core.tr("... and {0} more lines", lines.size - 20) else ""
+            val prefix = if (aborted.get()) dev.voxelith.launcher.core.tr("Batch aborted after 5 consecutive failures with no successful download") + "\n" else dev.voxelith.launcher.core.tr("Failed downloads:") + "\n"
             throw java.io.IOException(prefix + head + more, failures.values.first())
         }
         partial.delete()
@@ -456,6 +456,6 @@ object VersionsRepo {
                 }
             }
         }
-        if (failures.get() > 0) throw java.io.IOException("assets: ${failures.get()} files failed")
+        if (failures.get() > 0) throw java.io.IOException(dev.voxelith.launcher.core.tr("assets: {0} files failed", failures.get()))
     }
 }

@@ -114,7 +114,7 @@ private fun MicDialog(onClose: () -> Unit) {
             Modifier.width(320.dp).background(VxSurface, shape).border(1.dp, VxBorder, shape).padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("> mic test", color = VxText, fontSize = 14.sp, fontFamily = FontFamily.Monospace)
+            Text(tr("> mic test"), color = VxText, fontSize = 14.sp, fontFamily = FontFamily.Monospace)
             Text(
                 if (failed) tr("The microphone did not open: it may be used by another app")
                 else tr("Say something, the bar should jump"),

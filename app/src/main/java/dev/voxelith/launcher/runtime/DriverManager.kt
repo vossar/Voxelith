@@ -20,6 +20,31 @@ object DriverManager {
         contextForNames = c.applicationContext
     }
 
+    fun pluginInfo(name: String): String {
+        val p = RendererPluginManager.find(contextForNames, name) ?: return builtinInfo(name)
+        val label = runCatching {
+            val pm = contextForNames.packageManager
+            pm.getApplicationLabel(pm.getApplicationInfo(p.packageName, 0)).toString()
+        }.getOrNull() ?: p.description.substringBefore(" (").ifBlank { p.id }
+        val parts = mutableListOf(tr("From plugin {0}, version {1}", label, p.versionName))
+        val range = listOfNotNull(
+            p.minMcVer?.takeIf { it.isNotBlank() }?.let { ">= $it" },
+            p.maxMcVer?.takeIf { it.isNotBlank() }?.let { "<= $it" }
+        ).joinToString(", ")
+        if (range.isNotEmpty()) parts += tr("Supported MC versions: {0}", range)
+        return parts.joinToString("  ")
+    }
+
+    private fun builtinInfo(name: String): String {
+        fun mc(range: String) = tr("Supported MC versions: {0}", range)
+        return when (name) {
+            "GL4ES", "Panfrost (Mali)" -> mc("<= 1.21.4")
+            "Krypton Wrapper", "Kopper Zink", "VirGLRenderer", "Freedreno (Adreno)" -> mc("<= 26.3-snapshot-3")
+            "MobileGlues" -> "OpenGL 4.0"
+            else -> ""
+        }
+    }
+
     data class R(
         val glLib: String,
         val env: Map<String, String>,

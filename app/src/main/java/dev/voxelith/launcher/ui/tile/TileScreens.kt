@@ -59,7 +59,7 @@ import kotlinx.coroutines.withContext
 @Composable
 private fun TileTag(label: String, hot: Boolean = false, onClick: () -> Unit) {
     Text(
-        label, color = if (hot) VxGreen else VxTextSecondary, fontSize = 12.sp, maxLines = 1,
+        tr(label), color = if (hot) VxGreen else VxTextSecondary, fontSize = 12.sp, maxLines = 1,
         modifier = (Modifier.tactile(onClick = onClick).clip(RoundedCornerShape(5.dp)).padding(horizontal = 8.dp, vertical = 7.dp)).pingPong()
     )
 }
@@ -84,7 +84,7 @@ private fun readLogTab(ctx: android.content.Context, tab: String): String {
         "crash" -> java.io.File("/sdcard/Download/crash_last.txt")
         else -> logs.file(tab)
     }
-    if (f == null || !f.isFile) return "(no file: $tab)"
+    if (f == null || !f.isFile) return tr("(no file: {0})", tab)
     if (tab == "latest_game.log")
         return "== ${f.name}\n" + dev.voxelith.launcher.core.LaunchLog.mask(
             dev.voxelith.launcher.core.LaunchLog.tail(f, 200 * 1024))
@@ -140,9 +140,9 @@ private fun TileLogsBody(
 
     LaunchedEffect(tab, tick) {
         note = ""
-        text = "loading..."
+        text = tr("loading...")
         text = withContext(Dispatchers.IO) {
-            runCatching { readLogTab(ctx, tab) }.getOrElse { "read error: ${it.message}" }
+            runCatching { readLogTab(ctx, tab) }.getOrElse { tr("read error: {0}", it.message) }
         }
     }
     val shown = remember(text, onlyErr) {
@@ -187,15 +187,15 @@ private fun TileLogsBody(
             TileTag("[copy]") { Diagnostics.copy(ctx, text); note = "copied" }
             TileTag("[save]") {
                 note = runCatching {
-                    if (tab == "report") "saved: " + Diagnostics.save(ctx, text) else {
+                    if (tab == "report") tr("saved: ") + Diagnostics.save(ctx, text) else {
                         val out = java.io.File("/sdcard/Download/vx_saved_" + tab.removeSuffix(".log") + ".txt")
                         out.writeText(text)
-                        "saved: " + out.absolutePath
+                        tr("saved: ") + out.absolutePath
                     }
                 }.getOrElse { "error: ${it.message}" }
             }
-            TileTag("[share]") { if (text != "loading...") note = dev.voxelith.launcher.core.LogStore.shareText(ctx, tab, text) }
-            TileTag("[link]") { if (text != "loading...") link = true }
+            TileTag("[share]") { if (text != tr("loading...")) note = dev.voxelith.launcher.core.LogStore.shareText(ctx, tab, text) }
+            TileTag("[link]") { if (text != tr("loading...")) link = true }
             TileTag(if (onlyErr) "[x] errors" else "[ ] errors", hot = onlyErr) { onErr() }
         }
         if (note.isNotEmpty()) Text(note, color = VxTextSecondary, fontSize = 11.sp)
@@ -230,9 +230,9 @@ private fun TileLinkDialog(tab: String, text: String, onNote: (String) -> Unit, 
             Modifier.fillMaxWidth().background(VxSurface, RoundedCornerShape(8.dp)).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("upload $tab", color = VxGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+            Text(tr("upload {0}", tab), color = VxGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
             Text(
-                if (busy) "uploading to mclo.gs..." else tr("The log will be uploaded to the public site mclo.gs. Anyone with the link can see it."),
+                if (busy) tr("uploading to mclo.gs...") else tr("The log will be uploaded to the public site mclo.gs. Anyone with the link can see it."),
                 color = VxText, fontSize = 12.sp, fontFamily = FontFamily.Monospace
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -243,7 +243,7 @@ private fun TileLinkDialog(tab: String, text: String, onNote: (String) -> Unit, 
                         val res = withContext(Dispatchers.IO) {
                             runCatching { dev.voxelith.launcher.ui.screens.upload(dev.voxelith.launcher.core.LaunchLog.mask(text)) }
                         }
-                        res.onSuccess { Diagnostics.copy(ctx, it); onNote("copied: $it") }
+                        res.onSuccess { Diagnostics.copy(ctx, it); onNote(tr("copied: {0}", it)) }
                             .onFailure { onNote("error: ${it.message}") }
                         onClose()
                     }
@@ -283,7 +283,7 @@ fun TileAccounts(selected: String, onSelect: (String) -> Unit) {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Throwable) {
-            msMsg = e.message ?: "sign-in failed"
+            msMsg = e.message ?: tr("sign-in failed")
         }
         msCode = null
         msActive = false
@@ -294,7 +294,7 @@ fun TileAccounts(selected: String, onSelect: (String) -> Unit) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        if (list.isEmpty()) Text("no accounts yet", color = VxTextSecondary, fontSize = 12.sp, modifier = Modifier.padding(6.dp))
+        if (list.isEmpty()) Text(tr("no accounts yet"), color = VxTextSecondary, fontSize = 12.sp, modifier = Modifier.padding(6.dp))
         list.forEach { acc ->
             val sel = acc.key == selected
             Row(
@@ -311,17 +311,17 @@ fun TileAccounts(selected: String, onSelect: (String) -> Unit) {
                 )
                 Text(AccountProviders.of(acc.type).title.lowercase(), color = VxTextMuted, fontSize = 11.sp)
                 if (acc.type != AccountType.OFFLINE) TileTag("[refresh]") {
-                    msMsg = "refreshing " + acc.name + "..."
+                    msMsg = tr("refreshing {0}...", acc.name)
                     kotlin.concurrent.thread {
                         try {
                             val n = dev.voxelith.launcher.account.microsoft.MicrosoftAuth.refresh(acc)
                             Accounts.put(ctx, n)
                             list = Accounts.list(ctx).toList()
-                            msMsg = "refreshed: " + n.name
+                            msMsg = tr("refreshed: ") + n.name
                         } catch (e: dev.voxelith.launcher.account.microsoft.MsAuthException) {
-                            msMsg = (e.message ?: "refresh failed") + (if (e.needRelogin) " - sign in again" else "")
+                            msMsg = (e.message ?: tr("refresh failed")) + (if (e.needRelogin) tr(" - sign in again") else "")
                         } catch (e: Throwable) {
-                            msMsg = e.message ?: "refresh failed"
+                            msMsg = e.message ?: tr("refresh failed")
                         }
                     }
                 }
@@ -335,7 +335,7 @@ fun TileAccounts(selected: String, onSelect: (String) -> Unit) {
         TileLine()
         AccountProviders.all.forEach { pr ->
             if (pr.type == AccountType.OFFLINE) {
-                TileTag("[+] " + pr.title.lowercase()) { name = ""; adding = true }
+                TileTag("[+] " + tr(pr.title.lowercase())) { name = ""; adding = true }
             } else if (!pr.available) {
                 Text(
                     tr("microsoft - sign-in not available yet"),
@@ -345,13 +345,13 @@ fun TileAccounts(selected: String, onSelect: (String) -> Unit) {
                 val dc = msCode
                 if (dc == null) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("requesting code...", color = VxTextMuted, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                        Text(tr("requesting code..."), color = VxTextMuted, fontSize = 12.sp, modifier = Modifier.weight(1f))
                         TileTag("[cancel]") { msActive = false; msCode = null; msKey++ }
                     }
                 } else {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp)) {
-                        Text("1. open " + dc.verificationUri, color = VxTextSecondary, fontSize = 12.sp)
-                        Text("2. enter the code:", color = VxTextSecondary, fontSize = 12.sp)
+                        Text(tr("1. open ") + dc.verificationUri, color = VxTextSecondary, fontSize = 12.sp)
+                        Text(tr("2. enter the code:"), color = VxTextSecondary, fontSize = 12.sp)
                         Text(dc.userCode, color = VxGreen, fontSize = 20.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(vertical = 4.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             TileTag("[open]", hot = true) {
@@ -370,11 +370,11 @@ fun TileAccounts(selected: String, onSelect: (String) -> Unit) {
                             }
                             TileTag("[cancel]") { msActive = false; msCode = null; msKey++ }
                         }
-                        Text("waiting for sign-in...", color = VxTextMuted, fontSize = 11.sp)
+                        Text(tr("waiting for sign-in..."), color = VxTextMuted, fontSize = 11.sp)
                     }
                 }
             } else {
-                TileTag("[+] " + pr.title.lowercase()) { msMsg = null; msActive = true; msKey++ }
+                TileTag("[+] " + tr(pr.title.lowercase())) { msMsg = null; msActive = true; msKey++ }
             }
         }
         msMsg?.let { Text(it, color = Color(0xFFE57373), fontSize = 11.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) }
@@ -382,7 +382,7 @@ fun TileAccounts(selected: String, onSelect: (String) -> Unit) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("> ", color = VxGreen, fontSize = 13.sp)
                 Box(Modifier.weight(1f)) {
-                    if (name.isEmpty()) Text("nickname", color = VxTextMuted, fontSize = 13.sp)
+                    if (name.isEmpty()) Text(tr("nickname"), color = VxTextMuted, fontSize = 13.sp)
                     BasicTextField(
                         value = name, onValueChange = { name = it.take(16) }, singleLine = true,
                         textStyle = TextStyle(color = VxText, fontSize = 13.sp, fontFamily = FontFamily.Monospace),

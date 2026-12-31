@@ -228,20 +228,20 @@ internal val APRIL_FOOLS_IDS = setOf(
 internal fun isAprilFool(id: String) = id.lowercase() in APRIL_FOOLS_IDS
 
 internal fun verTypeLabel(v: String) = when (v) {
-    "release" -> "Releases"
-    "snapshot" -> "Snapshots"
-    "april_fools" -> "April Fools"
-    "old_beta" -> "Beta"
-    "old_alpha" -> "Alpha"
+    "release" -> tr("Releases")
+    "snapshot" -> tr("Snapshots")
+    "april_fools" -> tr("April Fools")
+    "old_beta" -> tr("Beta")
+    "old_alpha" -> tr("Alpha")
     else -> v
 }
 
 internal fun verTypeShort(v: String) = when (v) {
-    "release" -> "release"
-    "snapshot" -> "snapshot"
-    "april_fools" -> "april fools"
-    "old_beta" -> "beta"
-    "old_alpha" -> "alpha"
+    "release" -> tr("release")
+    "snapshot" -> tr("snapshot")
+    "april_fools" -> tr("april fools")
+    "old_beta" -> tr("beta")
+    "old_alpha" -> tr("alpha")
     else -> v
 }
 

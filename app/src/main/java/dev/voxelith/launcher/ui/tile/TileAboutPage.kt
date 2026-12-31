@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.tile
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.components.pingPong
 import dev.voxelith.launcher.ui.engine.tactile
 import androidx.compose.foundation.background
@@ -96,8 +97,8 @@ private fun AboutBody(full: Boolean, onToggle: () -> Unit) {
                 )
             }
         }
-        Text("Minecraft: Java Edition launcher for Android", color = VxText, fontSize = 12.sp)
-        Text("Licensed under GPL-3.0. Tap a line for its link, [license] for the text.", color = VxTextMuted, fontSize = 11.sp)
+        Text(tr("Minecraft: Java Edition launcher for Android"), color = VxText, fontSize = 12.sp)
+        Text(tr("Licensed under GPL-3.0. Tap a line for its link, [license] for the text."), color = VxTextMuted, fontSize = 11.sp)
         ABOUT_LIBS.groupBy { it.group }.forEach { (g, items) ->
             Spacer(Modifier.height(8.dp))
             Box(Modifier.fillMaxWidth().height(1.dp).background(VxSurface3))
@@ -132,7 +133,7 @@ private fun AboutBody(full: Boolean, onToggle: () -> Unit) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(VxSurface3))
         Spacer(Modifier.height(6.dp))
         Text(
-            "Minecraft is a trademark of Mojang Studios. Voxelith is not affiliated with Mojang or Microsoft.",
+            tr("Minecraft is a trademark of Mojang Studios. Voxelith is not affiliated with Mojang or Microsoft."),
             color = VxTextMuted, fontSize = 11.sp
         )
     }
@@ -159,7 +160,7 @@ private fun AboutLinkDialog(lib: AboutLib, onDismiss: () -> Unit) {
                     val ok = runCatching {
                         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(lib.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }.isSuccess
-                    note = if (ok) "" else "no app can open this link"
+                    note = if (ok) "" else tr("no app can open this link")
                 }
                 TileAct("[copy]", false) { Diagnostics.copy(ctx, lib.url); note = "copied" }
                 TileAct("[cancel]", false) { onDismiss() }

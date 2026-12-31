@@ -46,12 +46,12 @@ private val DRed = Color(0xFFFF5C5C)
 
 @Composable
 private fun DText(t: String, color: Color = VxText, size: Int = 13, bold: Boolean = false) =
-    Text(t, color = color, fontSize = size.sp, fontFamily = FontFamily.Monospace,
+    Text(tr(t), color = color, fontSize = size.sp, fontFamily = FontFamily.Monospace,
         fontWeight = if (bold) FontWeight.Bold else null, lineHeight = (size * 1.4f).sp)
 
 @Composable
 private fun DBtn(label: String, color: Color = VxGreen, onClick: () -> Unit) =
-    Text("[ $label ]", color = color, fontSize = 13.sp, fontFamily = FontFamily.Monospace,
+    Text("[ ${tr(label)} ]", color = color, fontSize = 13.sp, fontFamily = FontFamily.Monospace,
         modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp))
 
 @Composable
@@ -103,7 +103,7 @@ fun TileDeleteVersionDialog(id: String, onConfirm: () -> Unit, onCancel: () -> U
         DText("Delete version", bold = true, size = 15)
         Spacer(Modifier.height(8.dp))
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            DText("Deleting removes every file in ./versions/$id, including important data: saves, resource packs, mods and more for this version.", VxTextSecondary, 12)
+            DText(tr("Deleting removes every file in ./versions/{0}, including important data: saves, resource packs, mods and more for this version.", id), VxTextSecondary, 12)
             Spacer(Modifier.height(8.dp))
             DText("With version isolation on, related files live only in this folder, so they are deleted with the version.", VxTextSecondary, 12)
             Spacer(Modifier.height(8.dp))

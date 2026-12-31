@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.tile
 
+import dev.voxelith.launcher.core.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -72,6 +73,6 @@ fun DlgBtn(label: String, onClick: () -> Unit, enabled: Boolean = true, danger: 
         muted -> VxTextSecondary
         else -> VxGreen
     }
-    Text("[ $label ]", color = c, fontSize = 13.sp, fontFamily = FontFamily.Monospace,
+    Text("[ ${tr(label)} ]", color = c, fontSize = 13.sp, fontFamily = FontFamily.Monospace,
         modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp))
 }

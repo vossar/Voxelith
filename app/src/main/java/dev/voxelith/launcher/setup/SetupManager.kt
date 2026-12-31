@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.setup
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.core.Prefs
 import dev.voxelith.launcher.runtime.BuiltinRendererManager
 import dev.voxelith.launcher.runtime.LwjglPort
@@ -42,7 +43,7 @@ class SetupController(private val appCtx: Context, private val demo: Boolean = f
         private set
     var error by mutableStateOf<String?>(null)
         private set
-    var status by mutableStateOf("Ready to install")
+    var status by mutableStateOf(tr("Ready to install"))
         private set
     var currentIndex by mutableStateOf(-1)
         private set
@@ -56,7 +57,7 @@ class SetupController(private val appCtx: Context, private val demo: Boolean = f
         }
         if (items.isNotEmpty() && items.all { it.state == ItemState.DONE }) {
             phase = SetupPhase.DONE
-            status = "All installed"
+            status = tr("All installed")
         }
     }
 
@@ -89,7 +90,7 @@ class SetupController(private val appCtx: Context, private val demo: Boolean = f
                 workers.add(thread(name = "voxelith-setup-" + item.id) {
                     try {
                         item.install(appCtx) { p -> item.progress = p.coerceIn(0f, 1f) }
-                        if (!item.check(appCtx)) throw IOException("${item.title}: files not found after installation")
+                        if (!item.check(appCtx)) throw IOException(tr("{0}: files not found after installation", item.title))
                         item.progress = 1f
                         item.state = ItemState.DONE
                     } catch (e: Throwable) {
@@ -102,11 +103,11 @@ class SetupController(private val appCtx: Context, private val demo: Boolean = f
             val f = failed.get()
             if (f == null) {
                 if (!demo) Prefs.runtimesInitialized = true
-                status = "All installed"
+                status = tr("All installed")
                 phase = SetupPhase.DONE
             } else {
                 error = f.second.message ?: f.second.javaClass.simpleName
-                status = "Failed to install ${f.first.title}"
+                status = tr("Failed to install {0}", f.first.title)
                 phase = SetupPhase.ERROR
             }
         }
@@ -138,18 +139,18 @@ object SetupManager {
         val list = ArrayList<SetupItem>()
 
         val javaDesc = mapOf(
-            "8" to "Java 8 runtime (required for Minecraft 1.16 and below)",
-            "17" to "Java 17 runtime (required for Minecraft 1.17+)",
-            "21" to "Java 21 runtime (required for Minecraft 1.20.5+)",
-            "25" to "Java 25 runtime (required for Minecraft 26.1+)"
+            "8" to tr("Java 8 runtime (required for Minecraft 1.16 and below)"),
+            "17" to tr("Java 17 runtime (required for Minecraft 1.17+)"),
+            "21" to tr("Java 21 runtime (required for Minecraft 1.20.5+)"),
+            "25" to tr("Java 25 runtime (required for Minecraft 26.1+)")
         )
         for (name in RuntimeManager.NAMES) {
             val v = name.substringAfter("Internal ").trim()
             list.add(
                 SetupItem(
                     id = "rt-$v", title = "Internal-$v",
-                    subtitle = javaDesc[v] ?: "Java runtime",
-                    emoji = "java", weight = 10f, activity = "Unpacking lib/modules",
+                    subtitle = javaDesc[v] ?: tr("Java runtime"),
+                    emoji = "java", weight = 10f, activity = tr("Unpacking lib/modules"),
                     check = { ctx -> RuntimeManager.isInstalled(ctx, name) },
                     install = { ctx, p -> installRuntime(ctx, name, p) }
                 )
@@ -162,8 +163,8 @@ object SetupManager {
             list.add(
                 SetupItem(
                     id = "lwjgl-$v", title = "LWJGL $v",
-                    subtitle = "Lightweight Java game library (required by Minecraft)",
-                    emoji = "lib", weight = 3f, activity = "Installing LWJGL $v...",
+                    subtitle = tr("Lightweight Java game library (required by Minecraft)"),
+                    emoji = "lib", weight = 3f, activity = tr("Installing LWJGL {0}...", v),
                     check = { ctx ->
                         val d = LwjglPort.dir(ctx, v)
                         File(d, "lwjgl.jar").length() > 0 && File(d, "natives/arm64-v8a/liblwjgl.so").length() > 0
@@ -178,8 +179,8 @@ object SetupManager {
             list.add(
                 SetupItem(
                     id = "cacio8", title = "Caciocavallo",
-                    subtitle = "Portable GUI backend for OpenJDK",
-                    emoji = "window", weight = 1f, activity = "Installing Caciocavallo...",
+                    subtitle = tr("Portable GUI backend for OpenJDK"),
+                    emoji = "window", weight = 1f, activity = tr("Installing Caciocavallo..."),
                     check = { ctx ->
                         cacioNames.all { n -> File(ctx.filesDir, "components/cacio8/$n").let { it.isFile && it.length() > 0 } }
                     },
@@ -202,7 +203,7 @@ object SetupManager {
             list.add(
                 SetupItem(
                     id = "gfx-${r.id}", title = r.name, subtitle = rendererDesc(r.id.toString()),
-                    emoji = "gpu", weight = 1f, activity = "Installing ${r.name}...",
+                    emoji = "gpu", weight = 1f, activity = dev.voxelith.launcher.core.tr("Installing {0}...", r.name),
                     check = { ctx -> BuiltinRendererManager.isInstalled(ctx, r) },
                     install = { ctx, p ->
                         var i = 0
@@ -239,13 +240,13 @@ object SetupManager {
     }
 
     private fun rendererDesc(id: String): String = when (id.lowercase()) {
-        "gl4es" -> "OpenGL over GLES: fast and compatible"
-        "kopper" -> "Zink: OpenGL over Vulkan"
+        "gl4es" -> tr("OpenGL over GLES: fast and compatible")
+        "kopper" -> tr("Zink: OpenGL over Vulkan")
         "virgl" -> "VirGL (Mesa)"
-        "freedreno" -> "Mesa Freedreno for Adreno"
-        "panfrost" -> "Mesa Panfrost for Mali"
+        "freedreno" -> tr("Mesa Freedreno for Adreno")
+        "panfrost" -> tr("Mesa Panfrost for Mali")
         "krypton" -> "Krypton Wrapper"
-        else -> "Graphics renderer"
+        else -> tr("Graphics renderer")
     }
 
     private fun countAssets(c: Context, path: String): Int {
@@ -333,7 +334,7 @@ object SetupManager {
         }
         val javaBin = RuntimeManager.findJava(dest) ?: run {
             dest.deleteRecursively()
-            throw IOException("$name: Android JRE not found in archive")
+            throw IOException(tr("{0}: Android JRE not found in archive", name))
         }
         javaBin.parentFile?.listFiles()?.forEach { it.setExecutable(true, false) }
         onProgress(1f)

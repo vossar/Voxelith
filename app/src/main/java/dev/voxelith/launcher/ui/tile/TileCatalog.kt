@@ -41,7 +41,7 @@ internal fun TileTagBtn(label: String, selected: Boolean, enabled: Boolean = tru
     Box(
         Modifier.tactile(enabled, onClick).heightIn(min = 34.dp).clip(RoundedCornerShape(6.dp)).background(bg).padding(horizontal = pad.dp),
         contentAlignment = Alignment.Center
-    ) { Text(label, color = fg, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong()) }
+    ) { Text(tr(label), color = fg, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong()) }
 }
 
 @Composable
@@ -55,7 +55,7 @@ internal fun TileSectionTab(s: Sec, selected: Boolean, onClick: () -> Unit) {
 @Composable
 internal fun TileModeBtn(ic: Ic, selected: Boolean, badge: Int?, onClick: () -> Unit) {
     val base = if (ic == Ic.DOWNLOAD) "browse" else if (ic == Ic.FOLDER) "installed" else if (ic == Ic.FILTER) "filter" else "fav"
-    TileTagBtn(if (badge != null) "$base $badge" else base, selected, onClick = onClick)
+    TileTagBtn(if (badge != null) "${tr(base)} $badge" else base, selected, onClick = onClick)
 }
 
 @Composable
@@ -71,7 +71,7 @@ internal fun TileSearch(value: String, hint: String, onChange: (String) -> Unit,
     ) {
         Text("> ", color = VxGreen, fontSize = 13.sp)
         Box(Modifier.weight(1f)) {
-            if (value.isEmpty()) Text(hint, color = VxTextMuted, fontSize = 13.sp)
+            if (value.isEmpty()) Text(tr(hint), color = VxTextMuted, fontSize = 13.sp)
             BasicTextField(
                 value = value, onValueChange = onChange, singleLine = true,
                 textStyle = TextStyle(color = VxText, fontSize = 13.sp, fontFamily = FontFamily.Monospace),

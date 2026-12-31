@@ -44,6 +44,21 @@ object BuiltinRendererManager {
         ),
 
         Renderer(
+            name = "MobileGlues",
+            id = "opengles3_mobileglues",
+            library = "libmobileglues.so",
+            eglLibrary = "libmobileglues.so",
+            env = mapOf(
+                "LIBGL_ES" to "3",
+                "LIBGL_EGL" to "libmobileglues.so",
+                "MG_COUNT_LAUNCH" to "1"
+            ),
+            files = listOf(
+                "mobileglues/libmobileglues.so"
+            )
+        ),
+
+        Renderer(
             name = "Kopper Zink",
             id = "opengles3_desktopgl_zink_kopper",
             library = "libglxshim.so",

@@ -20,6 +20,7 @@ internal val ABOUT_LIBS = listOf(
     AboutLib("GRAPHICS", "Vulkan Memory Allocator (in LWJGL natives)", "MIT", "Copyright © Advanced Micro Devices, Inc.", "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator"),
     AboutLib("NATIVE", "Terracotta (multiplayer)", "AGPL-3.0", "Copyright © 2025 Burning_TNT", "https://github.com/burningtnt/Terracotta"),
     AboutLib("NATIVE", "SimpleFPEWrapper", "LGPL-3.0", "Copyright © 2026 MobileGL-Dev", "https://github.com/MobileGL-Dev/SimpleFPEWrapper"),
+    AboutLib("GRAPHICS", "MobileGlues", "LGPL-2.1", "Copyright © 2025-2026 MobileGL-Dev", "https://github.com/MobileGL-Dev/MobileGlues"),
     AboutLib("NATIVE", "ByteHook", "MIT", "Copyright © 2020-2024 ByteDance, Inc.", "https://github.com/bytedance/bhook"),
     AboutLib("NATIVE", "OpenAL Soft", "LGPL-2.0-or-later (HRTF data: Apache-2.0)", "Copyright © Chris Robinson and the OpenAL team", "https://github.com/kcat/openal-soft"),
     AboutLib("NATIVE", "LLVM libc++", "Apache-2.0 with LLVM exception", "Copyright © LLVM Project contributors", "https://libcxx.llvm.org/"),
@@ -37,5 +38,6 @@ internal val ABOUT_LIBS = listOf(
     AboutLib("GRAPHICS", "iTerm2-Color-Schemes (theme store)", "MIT (catalog); each theme has its own license", "Copyright © 2011 to Present Mark Badolato. Each theme belongs to its author (see licenses.yml)", "https://github.com/mbadolato/iTerm2-Color-Schemes"),
     AboutLib("SERVICES", "Modrinth App", "GPL-3.0", "API and content belong to their authors", "https://github.com/modrinth/code"),
     AboutLib("SERVICES", "MCIM (CurseForge mirror)", "service", "Content belongs to its authors", "https://mod.mcimirror.top"),
-    AboutLib("SERVICES", "Minecraft / Mojang services", "Minecraft EULA", "Minecraft is a trademark of Mojang Studios", "https://www.minecraft.net/")
+    AboutLib("SERVICES", "Minecraft / Mojang services", "Minecraft EULA", "Minecraft is a trademark of Mojang Studios", "https://www.minecraft.net/"),
+    AboutLib("SERVICES", "BMCL API (download mirror)", "Service", "© bangbang93", "https://ifdian.net/a/bangbang93"),
 )

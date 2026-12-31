@@ -106,7 +106,7 @@ object Defaults {
         val move = listOf(
             b("Q", 10000, 10000, -6961, 0, 1194, 1194, "round", k(Glfw.Q))
         )
-        return Layout("default", "", "Built-in layout (read-only)",
+        return Layout("default", "", dev.voxelith.launcher.core.tr("Built-in layout (read-only)"),
             listOf(Layer(1, "gui", true, gui), Layer(2, "control", true, control), Layer(3, "move", true, move)), styles(), font = "mono")
     }
 }
@@ -141,7 +141,7 @@ object ControlsStore {
 
     fun list(ctx: Context): List<Info> {
         val out = ArrayList<Info>()
-        out.add(Info(DEFAULT, DEFAULT, "", "Built-in layout (read-only)"))
+        out.add(Info(DEFAULT, DEFAULT, "", dev.voxelith.launcher.core.tr("Built-in layout (read-only)")))
         dir(ctx).listFiles { f -> f.name.endsWith(".json") }?.sortedBy { it.name }?.forEach { f ->
             runCatching {
                 val o = JSONObject(f.readText())

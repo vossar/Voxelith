@@ -397,6 +397,8 @@ fun VersionConfigBody(
                     }
                 )
 
+                if (renderer.ifBlank { Prefs.renderer } == "MobileGlues") dev.voxelith.launcher.ui.tile.MgSettingsRow(versionId)
+
                 val vkList = remember { dev.voxelith.launcher.runtime.VxTurnip.list(context) }
                 val vkOptions = listOf("" to tr("Global"), "system" to tr("System")) + vkList.map { d ->
                     d.id to (if (vkList.count { it.name == d.name } > 1) d.name + " [" + d.id + "]" else d.name)
@@ -420,6 +422,8 @@ fun VersionConfigBody(
                     SettingState.ENABLE -> true
                     SettingState.DISABLE -> false
                 }
+                val relaxedOn = (sfpewPlugin && layerOn) || (renderer.ifBlank { Prefs.renderer } == "MobileGlues" &&
+                    dev.voxelith.launcher.runtime.MgConfig.bool(context, "sfpewLayer", versionId))
                 fun sfpewText(s: SettingState) = when (s) {
                     SettingState.FOLLOW_GLOBAL -> tr("Global")
                     SettingState.ENABLE -> tr("Enabled")
@@ -440,12 +444,12 @@ fun VersionConfigBody(
                 )
                 }
 
-                Box(Modifier.alpha(if (sfpewPlugin && layerOn) 1f else 0.4f)) {
+                Box(Modifier.alpha(if (relaxedOn) 1f else 0.4f)) {
                 SettingCard(
                     title = "Relaxed Context",
                     value = sfpewText(sfpewRelaxed),
                     description = tr("Relaxed SFPEW context mode"),
-                    onClick = { if (sfpewPlugin && layerOn) { sfpewRelaxed = sfpewNext(sfpewRelaxed); save() } }
+                    onClick = { if (relaxedOn) { sfpewRelaxed = sfpewNext(sfpewRelaxed); save() } }
                 )
                 }
 

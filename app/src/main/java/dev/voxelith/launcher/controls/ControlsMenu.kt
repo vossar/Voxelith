@@ -62,12 +62,12 @@ private val Mono = FontFamily.Monospace
 
 @Composable
 private fun MT(t: String, color: Color = MText, size: Int = 13, bold: Boolean = false, modifier: Modifier = Modifier) =
-    Text(t, color = color, fontSize = size.sp, fontFamily = Mono,
+    Text(tr(t), color = color, fontSize = size.sp, fontFamily = Mono,
         fontWeight = if (bold) FontWeight.Bold else null, modifier = modifier)
 
 @Composable
 private fun MBtn(label: String, color: Color = MGreen, onClick: () -> Unit) =
-    Text("[ $label ]", color = color, fontSize = 13.sp, fontFamily = Mono,
+    Text("[ ${tr(label)} ]", color = color, fontSize = 13.sp, fontFamily = Mono,
         modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 9.dp))
 
 @Composable
@@ -216,7 +216,7 @@ private fun MChoice(title: String, names: List<String>, sel: Int, onPick: (Int) 
     MCaption(title)
     Row {
         names.forEachIndexed { i, n ->
-            Text(if (i == sel) "[$n]" else " $n ", color = if (i == sel) MGreen else MMuted, fontSize = 13.sp, fontFamily = Mono,
+            Text(if (i == sel) "[${tr(n)}]" else " ${tr(n)} ", color = if (i == sel) MGreen else MMuted, fontSize = 13.sp, fontFamily = Mono,
                 modifier = Modifier.clickable { onPick(i) }.padding(horizontal = 4.dp, vertical = 9.dp))
         }
     }
@@ -272,10 +272,10 @@ private fun TabScreen(onScale: (Int) -> Unit) {
 
 @Composable
 private fun TabGame(ctx: Context) {
-    MT("version  ${Prefs.version}", MMuted)
+    MT(tr("version") + "  ${Prefs.version}", MMuted)
     MT("java     ${Prefs.javaVer}", MMuted)
     MT("renderer ${Prefs.renderer}", MMuted)
-    MT("memory   ${Prefs.ramMb} MB", MMuted)
+    MT(tr("memory") + "   ${Prefs.ramMb} MB", MMuted)
     var q by remember { mutableStateOf(ControlsSettings.stackQueue(ctx)) }
     MToggle("input queue", q) {
         q = it

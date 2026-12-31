@@ -63,14 +63,14 @@ object LogStore {
     }.getOrElse { "error: ${it.message}" }
 
     fun shareZip(c: Context) {
-        Toast.makeText(c, "packing logs...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(c, tr("packing logs..."), Toast.LENGTH_SHORT).show()
         Thread {
             runCatching {
                 val dir = LogPaths.dir()
                 val names = setOf("voxelith.log", "jvm_install.log", "voxelith_crash.txt", "hs_err_last.log")
                 val files = (dir.listFiles()?.filter { it.isFile && (it.name in names || OLD.matches(it.name)) } ?: emptyList()) +
                     listOf(LogPaths.file("latest_game.log"), File("/sdcard/Download/crash_last.txt")).filter { it.isFile }
-                check(files.isNotEmpty()) { "no log files" }
+                check(files.isNotEmpty()) { tr("no log files") }
                 val zip = File(c.cacheDir, "share/logs.zip")
                 zip.parentFile?.mkdirs()
                 ZipOutputStream(zip.outputStream()).use { z ->
@@ -82,7 +82,7 @@ object LogStore {
                 }
                 send(c, zip, "application/zip")
             }.onFailure { e ->
-                Handler(Looper.getMainLooper()).post { Toast.makeText(c, "error: ${e.message}", Toast.LENGTH_LONG).show() }
+                Handler(Looper.getMainLooper()).post { Toast.makeText(c, tr("error: {0}", e.message), Toast.LENGTH_LONG).show() }
             }
         }.start()
     }

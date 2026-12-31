@@ -116,7 +116,7 @@ private fun tsBar(p: Float, n: Int = 16): String {
 @Composable
 private fun TsText(t: String, color: Color = SuText, size: Int = 13, bold: Boolean = false) =
     Text(
-        t, color = color, fontSize = size.sp, fontFamily = TsMono,
+        tr(t), color = color, fontSize = size.sp, fontFamily = TsMono,
         fontWeight = if (bold) FontWeight.Bold else null, lineHeight = (size * 1.4f).sp
     )
 
@@ -167,10 +167,10 @@ private fun TsHeader(c: SetupController) {
 @Composable
 private fun TsInfo(c: SetupController) {
     val t = when (c.phase) {
-        SetupPhase.READY -> "The launcher needs to unpack these files to run Minecraft. They are bundled with the app and must be extracted before first use. Press install to begin."
-        SetupPhase.RUNNING -> "Unpacking files. You will be taken to the home screen automatically when it finishes. Please wait."
-        SetupPhase.DONE -> "All set. Opening the home screen..."
-        SetupPhase.ERROR -> "Installation failed." + (c.error?.let { "\n" + it } ?: "")
+        SetupPhase.READY -> tr("The launcher needs to unpack these files to run Minecraft. They are bundled with the app and must be extracted before first use. Press install to begin.")
+        SetupPhase.RUNNING -> tr("Unpacking files. You will be taken to the home screen automatically when it finishes. Please wait.")
+        SetupPhase.DONE -> tr("All set. Opening the home screen...")
+        SetupPhase.ERROR -> tr("Installation failed.") + (c.error?.let { "\n" + it } ?: "")
     }
     TsText(t, SuText, 13)
 }
@@ -192,7 +192,7 @@ private fun TsFooter(c: SetupController, onFinish: () -> Unit) {
             Modifier.fillMaxWidth().height(52.dp).clip(shape).border(1.dp, col, shape)
                 .clickable(enabled = !running) { if (c.phase == SetupPhase.DONE) onFinish() else c.start() },
             contentAlignment = Alignment.Center
-        ) { TsText("[ $label ]", col, 15, true) }
+        ) { TsText("[ ${tr(label)} ]", col, 15, true) }
     }
 }
 

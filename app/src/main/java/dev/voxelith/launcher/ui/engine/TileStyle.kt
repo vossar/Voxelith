@@ -56,7 +56,7 @@ fun TileRow(title: String, sub: String, onClick: (() -> Unit)?, trailing: @Compo
 
 /** Выбор из списка: значение справа, по нажатию раскрывается список с маркером выбранного. */
 @Composable
-fun TileChoice(title: String, value: String, options: List<String>, sub: String, onPick: (String) -> Unit) {
+fun TileChoice(title: String, value: String, options: List<String>, sub: String, optSub: (String) -> String = { "" }, onPick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().animateContentSize()) {
         VxRow(title, sub, { open = !open }) {
@@ -74,7 +74,11 @@ fun TileChoice(title: String, value: String, options: List<String>, sub: String,
                 ) {
                     Text(if (o == value) ">" else " ", color = VxGreen, fontSize = 13.sp)
                     Spacer(Modifier.width(8.dp))
-                    Text(o, color = if (o == value) VxText else VxTextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Column {
+                        Text(o, color = if (o == value) VxText else VxTextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        val info = optSub(o)
+                        if (info.isNotEmpty()) Text(info, color = VxTextSecondary, fontSize = 10.sp)
+                    }
                 }
             }
         }

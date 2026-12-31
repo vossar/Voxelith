@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.mods
 
+import dev.voxelith.launcher.core.tr
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
@@ -358,13 +359,13 @@ class ModrinthRepository : ModRepository {
                     JsonElement::class.java
                 )
                     ?: throw IOException(
-                        "Modrinth returned an empty JSON response"
+                        tr("Modrinth returned an empty JSON response")
                     )
 
             } catch (e: Exception) {
 
                 throw IOException(
-                    "Invalid JSON from Modrinth",
+                    tr("Invalid JSON from Modrinth"),
                     e
                 )
             }

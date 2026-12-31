@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.controls
 
+import dev.voxelith.launcher.core.tr
 import android.content.Context
 import android.util.Log
 import android.view.HapticFeedbackConstants
@@ -122,7 +123,7 @@ class ControlsHost(ctx: Context, private val isActive: () -> Boolean) : FrameLay
     private fun onAct(a: Act) {
         if (a == Act.MENU) { engine.releaseAll(); menuOpen.value = true; return }
         if (a == Act.KEYBOARD) { ime.toggle(); return }
-        Toast.makeText(context, "$a: not yet", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, tr("{0}: not yet", a), Toast.LENGTH_SHORT).show()
     }
 
     override fun onAttachedToWindow() {

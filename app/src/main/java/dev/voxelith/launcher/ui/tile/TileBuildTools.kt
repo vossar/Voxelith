@@ -47,7 +47,7 @@ private fun copyBuild(c: Context, old: String, name: String, all: Boolean) {
     val tmp = File(src.parentFile, ".vx_copy_" + System.nanoTime())
     try {
         if (all) {
-            check(src.copyRecursively(tmp)) { "couldn't copy the files" }
+            check(src.copyRecursively(tmp)) { tr("couldn't copy the files") }
             listOf("launch_head.log", "launch_game.log", "vx_pinned").forEach { File(tmp, it).delete() }
             File(tmp, "$old.json").renameTo(File(tmp, "$name.json"))
             File(tmp, "$old.jar").renameTo(File(tmp, "$name.jar"))
@@ -59,7 +59,7 @@ private fun copyBuild(c: Context, old: String, name: String, all: Boolean) {
                 File(src, n).takeIf { it.isFile }?.copyTo(File(tmp, n))
             }
         }
-        check(!vdir(c, name).exists() && tmp.renameTo(vdir(c, name))) { "couldn't create the build folder" }
+        check(!vdir(c, name).exists() && tmp.renameTo(vdir(c, name))) { tr("couldn't create the build folder") }
     } finally {
         if (tmp.exists()) tmp.deleteRecursively()
     }
@@ -81,7 +81,7 @@ private fun MenuRow(v: ImageVector, label: String, color: Color = VxText, onClic
         Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, color = color, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
+        Text(tr(label), color = color, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
     }
 }
 
@@ -123,7 +123,7 @@ fun BuildMenu(id: String, current: String, setVersion: (String) -> Unit, onDelet
 
     TileAlertDialog(
         onDismissRequest = { if (!busy) onClose() },
-        title = { Text(if (step == 1) "Rename build" else if (step == 2) "Copy version" else id) },
+        title = { Text(if (step == 1) tr("Rename build") else if (step == 2) tr("Copy version") else id) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (step == 0) {
@@ -138,11 +138,11 @@ fun BuildMenu(id: String, current: String, setVersion: (String) -> Unit, onDelet
                     }
                     MenuRow(BuildIcons.Delete, "Delete", Color(0xFFF2625C)) { onClose(); onDelete() }
                 } else {
-                    if (step == 2) Text("The copy gets version isolation turned on. \"All files\" also copies worlds, mods, resource packs and settings from the version folder.")
+                    if (step == 2) Text(tr("The copy gets version isolation turned on. \"All files\" also copies worlds, mods, resource packs and settings from the version folder."))
                     NameField(name) { name = it; fail = null }
                     (fail ?: problem)?.let { Text(en(it), color = Color(0xFFF2B8B5)) }
-                    if (step == 2) DlgBtn((if (all) "✓ " else "  ") + "copy all files", { all = !all }, enabled = !busy)
-                    if (busy) Text("copying…")
+                    if (step == 2) DlgBtn((if (all) "✓ " else "  ") + tr("copy all files"), { all = !all }, enabled = !busy)
+                    if (busy) Text(tr("copying…"))
                 }
             }
         },

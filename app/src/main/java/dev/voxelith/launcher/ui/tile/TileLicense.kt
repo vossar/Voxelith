@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.ui.tile
 
+import dev.voxelith.launcher.core.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -42,7 +43,7 @@ internal fun TileLicense(lib: AboutLib, onClose: () -> Unit) {
     val lines = remember(lib) {
         runCatching {
             ctx.assets.open("licenses/" + licenseKey(lib.license) + ".txt").bufferedReader().readLines()
-        }.getOrDefault(listOf("license text is missing"))
+        }.getOrDefault(listOf(tr("license text is missing")))
             .map { if ("[year]" in it) lib.copyright else it }
     }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {

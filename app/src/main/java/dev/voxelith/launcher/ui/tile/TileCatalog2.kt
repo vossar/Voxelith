@@ -44,7 +44,7 @@ private val RED = Color(0xFFF87171)
 @Composable
 internal fun TileAct(label: String, hot: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     Box(Modifier.tactile(enabled, onClick).widthIn(min = 40.dp).heightIn(min = 36.dp), contentAlignment = Alignment.Center) {
-        Text(label, color = if (hot) VxGreen else VxTextMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong())
+        Text(tr(label), color = if (hot) VxGreen else VxTextMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = androidx.compose.ui.Modifier.pingPong())
     }
 }
 
@@ -85,7 +85,7 @@ private fun TileDrop(label: String, current: String, options: List<Pair<String, 
 internal fun TileFilters(st: BS, sec: Sec, onReset: () -> Unit, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         SearchField(st.query, "search", { st.query = it; st.page = 0 }, Modifier.fillMaxWidth())
-        Text("source", color = VxTextMuted, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
+        Text(tr("source"), color = VxTextMuted, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             TileTagBtn("modrinth", st.source == 0, pad = 8) { st.source = 0; st.page = 0 }
             TileTagBtn("curseforge", st.source == 1, pad = 8) { st.source = 1 }
@@ -243,7 +243,7 @@ internal fun TileDetail(
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(title, color = VxText, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = androidx.compose.ui.Modifier.pingPong())
-                    Text("by $author", color = VxTextMuted, fontSize = 10.sp)
+                    Text(tr("by {0}", author), color = VxTextMuted, fontSize = 10.sp)
                     Text(description, color = VxTextSecondary, fontSize = 11.sp, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -255,15 +255,15 @@ internal fun TileDetail(
         }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState())) {
-                if (mc.isNotBlank()) TileTagBtn(if (onlyMc) "[x] only $mc" else "[ ] only $mc", onlyMc, pad = 8, onClick = onToggleMc)
+                if (mc.isNotBlank()) TileTagBtn(if (onlyMc) tr("[x] only {0}", mc) else tr("[ ] only {0}", mc), onlyMc, pad = 8, onClick = onToggleMc)
                 TileTagBtn(if (onlyRelease) "[x] releases" else "[ ] releases", onlyRelease, pad = 8, onClick = onToggleRelease)
             }
         }
         item { Box(Modifier.fillMaxWidth().height(1.dp).background(VxSurface3)) }
-        if (loading) item { Text("loading...", color = VxTextSecondary, fontSize = 12.sp, modifier = Modifier.padding(4.dp)) }
+        if (loading) item { Text(tr("loading..."), color = VxTextSecondary, fontSize = 12.sp, modifier = Modifier.padding(4.dp)) }
         error?.let { e -> item { Text(e, color = RED, fontSize = 12.sp, modifier = Modifier.padding(4.dp)) } }
         if (!loading && error == null && files.isEmpty()) {
-            item { Text("no files for these filters, try clearing them", color = VxTextSecondary, fontSize = 12.sp, modifier = Modifier.padding(4.dp)) }
+            item { Text(tr("no files for these filters, try clearing them"), color = VxTextSecondary, fontSize = 12.sp, modifier = Modifier.padding(4.dp)) }
         }
         groups.forEach { g ->
             val open = opened[g.key] ?: (g.key == mine)

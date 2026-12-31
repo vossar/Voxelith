@@ -132,7 +132,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
         Prefs.controlLayout = false  // слой в стиле ZL2 отключён: один слой управления
 
         status = TextView(this).apply {
-            text = "Voxelith\nPreparing Minecraft..."
+            text = "Voxelith\n" + tr("Preparing Minecraft...")
             setTextColor(Color.WHITE)
             textSize = 16f
             setPadding(24, 24, 24, 24)
@@ -577,7 +577,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
             }.onFailure {
                 log("LWJGL $lwjglVersion: ${it.stackTraceToString()}")
                 uiStatus(
-                    "LWJGL ERROR:\n" +
+                    tr("LWJGL ERROR:") + "\n" +
                     "${it.javaClass.simpleName}\n" +
                     "${it.message}"
                 )
@@ -585,7 +585,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
                 throw it
             }
 
-            uiStatus("Java selection...")
+            uiStatus(tr("Java selection..."))
 
             val versionSettings =
                   dev.voxelith.launcher.instances.VersionSettings.resolve(
@@ -637,7 +637,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
                 }
             }
 
-            uiStatus("JRE found")
+            uiStatus(tr("JRE found"))
 
             uiStatus(
                 "JRE:\\n" +
@@ -880,6 +880,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
                 }
             }
 
+
             if (env["MESA_LOADER_DRIVER_OVERRIDE"] == "zink" &&
                 !dev.voxelith.launcher.runtime.DriverManager.isPlugin(this, Prefs.renderer)) {
                 env["MESA_GLSL_CACHE_DIR"] = cacheDir.absolutePath
@@ -975,7 +976,10 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
                 }
                 val plugin = builtinRenderer == null && pluginRenderer != null
                 val fpeMod = dev.voxelith.launcher.mods.FpeMods.detect(File(effGameDir, "mods"))
-                val layer = plugin && !fpeMod && on(vc.sfpewPluginLayer, Prefs.sfpewPluginLayer)
+                val mg = builtinRenderer?.id == "opengles3_mobileglues"
+                if (mg) dev.voxelith.launcher.runtime.MgConfig.apply(this@GameActivity, env, id)
+                val layer = !fpeMod && if (mg) dev.voxelith.launcher.runtime.MgConfig.bool(this@GameActivity, "sfpewLayer", id)
+                    else plugin && on(vc.sfpewPluginLayer, Prefs.sfpewPluginLayer)
                 log("SFPEW plugin=$plugin fpeMod=$fpeMod layer=$layer")
                 if (!layer) return@run null
                 val lib = File(applicationInfo.nativeLibraryDir, "libSimpleFPEWrapper.so").absolutePath
@@ -1023,12 +1027,12 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
 
             uiStatus("NATIVE 2: environment ready")
 
-            uiStatus("1/5 Loading Java runtime...")
+            uiStatus(tr("1/5 Loading Java runtime..."))
 
             /*
              * ZL2 dlopenJavaRuntime().
              */
-            uiStatus("2/5 dlopen Java runtime...")
+            uiStatus(tr("2/5 dlopen Java runtime..."))
             uiStatus(
                 "JLI/JVM scan:\\n" +
                 rtRoot.absolutePath
@@ -1041,7 +1045,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
 
         dev.voxelith.launcher.core.LaunchLog.section("DLOPEN Java Runtime")
         dlopenJavaRuntime(rtRoot, rtName)
-            uiStatus("2/5 Java runtime OK")
+            uiStatus(tr("2/5 Java runtime OK"))
 
             /*
              * ZL2 dlopenEngine().
@@ -1062,7 +1066,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
             /*
              * Renderer must be loaded before JVM launch.
              */
-            uiStatus("3/5 Loading renderer: ${versionSettings.renderer}")
+            uiStatus(tr("3/5 Loading renderer: {0}", versionSettings.renderer))
 
             val rendererFile = File(drvDir, rendererGlLib)
 
@@ -1090,9 +1094,9 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
             dev.voxelith.launcher.core.LaunchLog.dlopen(rendererPath, true)
             log("========== RENDERER TEST END ==========")
 
-            uiStatus("4/5 setupBridgeWindow...")
+            uiStatus(tr("4/5 setupBridgeWindow..."))
             ZLBridge.setupBridgeWindow(surface)
-            uiStatus("4/5 bridge OK")
+            uiStatus(tr("4/5 bridge OK"))
             log("========== BRIDGE TEST ==========")
             log("SETUP_BRIDGE_WINDOW_OK")
             log("SURFACE=$surface")
@@ -1172,7 +1176,7 @@ class GameActivity : Activity(), android.view.TextureView.SurfaceTextureListener
             /*
              * Pojav/ZL2 launch order.
              */
-            uiStatus("5/5 native hooks")
+            uiStatus(tr("5/5 native hooks"))
 
             com.movtery.zalithlauncher.bridge.ZLNativeInvoker.registerExitCallback(
                 object : com.movtery.zalithlauncher.bridge.ZLNativeInvoker.ExitCallback {

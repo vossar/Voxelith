@@ -1,5 +1,6 @@
 package dev.voxelith.launcher.controls
 
+import dev.voxelith.launcher.core.tr
 import dev.voxelith.launcher.ui.engine.TileSlider
 import android.content.Context
 import android.widget.Toast
@@ -354,12 +355,12 @@ private class EdState(init: Layout) {
 // ---------- мелкие Tile-компоненты ----------
 @Composable
 private fun ET(t: String, color: Color = KText, size: Int = 13, bold: Boolean = false, modifier: Modifier = Modifier) =
-    Text(t, color = color, fontSize = size.sp, fontFamily = KMono,
+    Text(tr(t), color = color, fontSize = size.sp, fontFamily = KMono,
         fontWeight = if (bold) FontWeight.Bold else null, modifier = modifier)
 
 @Composable
 private fun EBtn(label: String, color: Color = KGreen, onClick: () -> Unit) =
-    Text("[ $label ]", color = color, fontSize = 13.sp, fontFamily = KMono,
+    Text("[ ${tr(label)} ]", color = color, fontSize = 13.sp, fontFamily = KMono,
         modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 8.dp))
 
 @Composable
@@ -405,7 +406,7 @@ private fun ESlider(title: String, value: Float, range: ClosedFloatingPointRange
             }
         }
         if (editing) {
-            ET("allowed: " + trimNum(range.start) + " .. " + trimNum(range.endInclusive), KMuted, 10)
+            ET(tr("allowed: ") + trimNum(range.start) + " .. " + trimNum(range.endInclusive), KMuted, 10)
             LaunchedEffect(Unit) { fr.requestFocus() }
         }
         TileSlider(value.coerceIn(range.start, range.endInclusive), range, 0, onChange, {})
@@ -417,7 +418,7 @@ private fun EChips(options: List<String>, sel: Int, perRow: Int = 3, onPick: (In
     options.withIndex().chunked(perRow).forEach { row ->
         Row(Modifier.fillMaxWidth()) {
             row.forEach { (i, n) ->
-                Text(if (i == sel) "[$n]" else " $n ", color = if (i == sel) KGreen else KMuted,
+                Text(if (i == sel) "[${tr(n)}]" else " ${tr(n)} ", color = if (i == sel) KGreen else KMuted,
                     fontSize = 12.sp, fontFamily = KMono, maxLines = 1,
                     modifier = Modifier.weight(1f).clickable { onPick(i) }.padding(vertical = 8.dp))
             }
@@ -558,7 +559,7 @@ private fun LayerEvent(st: EdState, onPick: (Ev) -> Unit) {
 private fun Inspector(st: EdState, w: Widget) {
     val id = w.id
     var picker by remember(id) { mutableStateOf(false) }
-    ECap("selected: ${w.kind.name.lowercase()} #$id" + (st.layerOfWidget(id)?.let { lid -> " in " + (st.layout.layers.firstOrNull { it.id == lid }?.name ?: "") } ?: ""))
+    ECap(tr("selected: {0}", "${w.kind.name.lowercase()} #$id") + (st.layerOfWidget(id)?.let { lid -> tr(" in ") + (st.layout.layers.firstOrNull { it.id == lid }?.name ?: "") } ?: ""))
     if (w.kind == WKind.BUTTON) EField(w.label) { v -> st.upd(id) { it.copy(label = v) } }
     val rr = widgetRect(w, st.sw, st.sh)
     val freeX = st.sw - rr.width()
@@ -611,7 +612,7 @@ private fun LeftContent(ctx: Context, st: EdState, layoutId: String, onClose: ()
     fun save() {
         ControlsStore.save(ctx, layoutId, st.layout)
         st.dirty = false
-        Toast.makeText(ctx, "saved", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, tr("saved"), Toast.LENGTH_SHORT).show()
     }
     ET("editor" + if (st.dirty) " *" else "", bold = true, size = 15)
     EField(st.layout.name) { v -> st.layout = st.layout.copy(name = v); st.dirty = true }
@@ -765,7 +766,7 @@ private fun FontImportButton(ctx: Context, st: EdState) {
     ) { uri ->
         if (uri != null) {
             val k = ControlsFonts.importFont(ctx, uri)
-            Toast.makeText(ctx, if (k != null) "font imported" else "not a valid .ttf/.otf font", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, if (k != null) tr("font imported") else tr("not a valid .ttf/.otf font"), Toast.LENGTH_SHORT).show()
             if (k != null) st.fontRev++
         }
     }
@@ -934,7 +935,7 @@ private fun Float.clampF(lo: Float, hi: Float): Float = if (hi < lo) lo else if 
 
 @Composable
 private fun Pill(label: String, color: Color = KGreen, onClick: () -> Unit) =
-    Text("[ $label ]", color = color, fontSize = 13.sp, fontFamily = KMono,
+    Text("[ ${tr(label)} ]", color = color, fontSize = 13.sp, fontFamily = KMono,
         modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xF2101114))
             .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp))
 
@@ -1054,7 +1055,7 @@ private fun EFine(title: String, value: Float, range: ClosedFloatingPointRange<F
                 }
             }
         }
-        if (editing) ET("allowed: " + trimNum(range.start) + " .. " + trimNum(range.endInclusive), KMuted, 10)
+        if (editing) ET(tr("allowed: ") + trimNum(range.start) + " .. " + trimNum(range.endInclusive), KMuted, 10)
     }
 }
 
@@ -1091,7 +1092,7 @@ private fun TabInfo(st: EdState, w: Widget) {
     val id = w.id
     val stick = w.kind == WKind.STICK
     val dd = CDens.d
-    st.layerOfWidget(id)?.let { lid -> ET("layer: " + (st.layout.layers.firstOrNull { it.id == lid }?.name ?: ""), KMuted, 11) }
+    st.layerOfWidget(id)?.let { lid -> ET(tr("layer: ") + (st.layout.layers.firstOrNull { it.id == lid }?.name ?: ""), KMuted, 11) }
     EDrop("visibility scenario", listOf("always visible", "visible in game", "visible out of game"), w.show.ordinal) { i ->
         st.upd(id) { it.copy(show = Show.values()[i]) }
     }

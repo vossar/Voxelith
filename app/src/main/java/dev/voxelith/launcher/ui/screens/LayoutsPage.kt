@@ -33,7 +33,7 @@ fun LayoutsPage() {
         if (uri != null) {
             val txt = runCatching { ctx.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } }.getOrNull()
             val nid = txt?.let { ControlsStore.importText(ctx, it) }
-            Toast.makeText(ctx, if (nid != null) "layout imported" else "not a layout file (v4)", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, if (nid != null) tr("layout imported") else tr("not a layout file (v4)"), Toast.LENGTH_SHORT).show()
             if (nid != null) { ControlsStore.select(ctx, nid); tick++ }
         }
     }
@@ -45,7 +45,7 @@ fun LayoutsPage() {
             val ok = runCatching {
                 ctx.contentResolver.openOutputStream(uri)?.use { it.write(ControlsStore.exportText(ctx, exportId).toByteArray()) }
             }.isSuccess
-            Toast.makeText(ctx, if (ok) "layout exported" else "export failed", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, if (ok) tr("layout exported") else tr("export failed"), Toast.LENGTH_SHORT).show()
         }
     }
     if (LocalTile.current) TileLayouts(
