@@ -42,8 +42,24 @@ class BridgeSink : InputSink {
         if (BridgeReady.check()) runCatching { CallbackBridge.nativeSendMouseButton(button, if (down) 1 else 0, 0) }
     }
 
+    private var lastX = Float.NaN
+    private var lastY = Float.NaN
+    private var sentX = 0f
+    private var sentY = 0f
+
     override fun cursor(x: Float, y: Float) {
-        if (BridgeReady.check()) runCatching { CallbackBridge.nativeSendCursorPos(gameX(x), gameY(y)) }
+        // При захваченной мыши (камера) игра получает смещение пальца как есть,
+        // чтобы чувствительность не зависела от масштаба рендера. В меню нужны координаты окна игры.
+        if (CallbackBridge.isGrabbed && !lastX.isNaN()) {
+            sentX += x - lastX
+            sentY += y - lastY
+        } else {
+            sentX = gameX(x)
+            sentY = gameY(y)
+        }
+        lastX = x
+        lastY = y
+        if (BridgeReady.check()) runCatching { CallbackBridge.nativeSendCursorPos(sentX, sentY) }
     }
 
     override fun scroll(dy: Double) {
